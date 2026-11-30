@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">360</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">363</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1700,6 +1700,9 @@
             { id: "app-358", company: "Bourntec Solutions ME", role: "Scrum Master – Strategic Program", location: "Dubai, UAE (6M Contract)", platform: "Direct Recruiter Outreach", stage: "applied", date: "2026-11-28", contact: "vijin.a@bourntec.com", notes: "Sent direct 0-day notice pitch with live resume to Vijin Appukuttan. Verified in Sent box." },
             { id: "app-359", company: "Atain (Dubai)", role: "Scrum Master – Airline Domain", location: "Dubai, UAE", platform: "Direct Recruiter Outreach", stage: "applied", date: "2026-11-28", contact: "meenakshi.gill@atain.com", notes: "Sent direct 0-day notice pitch with live resume to recruiter Meenakshi Gill. Verified in Sent box." },
             { id: "app-360", company: "ITCAN", role: "Scrum Master – Insurance", location: "Kuala Lumpur / APAC Remote", platform: "Direct Recruiter Outreach", stage: "applied", date: "2026-11-28", contact: "rehan@itcan.biz", notes: "Sent direct 0-day notice pitch with live resume to recruiter Rehan. Verified in Sent box." },
+            { id: "app-361", company: "Ko Innovation Software Solutions", role: "Junior Scrum Master", location: "On-site • Trichy / Tamil Nadu", platform: "Indeed", stage: "applied", date: "2026-11-30", contact: "", notes: "Submitted via Indeed Smart Apply. Full candidate profile & ATS resume submitted. 0-day notice." },
+            { id: "app-362", company: "NTT DATA, Inc.", role: "Scrum Master (Req R-152975)", location: "Hybrid • Bengaluru East", platform: "Direct ATS / Careers", stage: "applied", date: "2026-11-30", contact: "Careers NTT DATA", notes: "Successfully submitted 4-step direct ATS application. Candidate ID: CAND-3768046, Job Application ID: a08a05b80ef99000b54c615b017f0002." },
+            { id: "app-363", company: "Azodha", role: "Project manager Cum Scrum master(Healthcare Tech)", location: "Hybrid • Pune Division", platform: "LinkedIn", stage: "applied", date: "2026-11-30", contact: "", notes: "Submitted via LinkedIn Easy Apply. Completed screening: Scrum 5y, Agile PM 5y, 0 Days notice (Immediate Joiner), CTC 20L/23L." },
         ];
 
   const STAGES_CONFIG = [
@@ -1721,7 +1724,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v25");
+      const stored = localStorage.getItem("apptracker_data_v26");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1742,7 +1745,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v25", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v26", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
