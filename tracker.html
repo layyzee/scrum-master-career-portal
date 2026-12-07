@@ -1780,6 +1780,7 @@
   { id: "app-435", company: "Orcapod", role: "Scrum Master (ADO)", location: "Hyderabad, India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-05", contact: "sariya.aiman@orcapod.work", notes: "8+ yrs total / 5+ yrs SM, ADO; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-436", company: "Kudzu Infotech / Deloitte", role: "Scrum Master", location: "Sewri, Mumbai, India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-05", contact: "supriya.c@kudzuinfotech.com", notes: "6+ yrs, Immediate Joiner; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-437", company: "Advance Agility", role: "Scrum Master", location: "Bengaluru, India (Onsite)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-05", contact: "richa.p@advanceagility.com", notes: "From LinkedIn 24h job digest; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-438", company: "SATCON Inc", role: "Scrum Master", location: "Pan India (Hybrid)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-07", contact: "mounika.v@satconus.com", notes: "6+ yrs exp, Immediate Joiner, Database/Infra, RAID logs, Jira & Confluence; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
         ];
 
   const STAGES_CONFIG = [
@@ -1801,7 +1802,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v28");
+      const stored = localStorage.getItem("apptracker_data_v29");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1822,7 +1823,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v28", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v29", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
