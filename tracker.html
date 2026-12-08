@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">440</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">444</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1781,6 +1781,10 @@
   { id: "app-436", company: "Kudzu Infotech / Deloitte", role: "Scrum Master", location: "Sewri, Mumbai, India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-05", contact: "supriya.c@kudzuinfotech.com", notes: "6+ yrs, Immediate Joiner; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-437", company: "Advance Agility", role: "Scrum Master", location: "Bengaluru, India (Onsite)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-05", contact: "richa.p@advanceagility.com", notes: "From LinkedIn 24h job digest; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-438", company: "SATCON Inc", role: "Scrum Master", location: "Pan India (Hybrid)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-07", contact: "mounika.v@satconus.com", notes: "6+ yrs exp, Immediate Joiner, Database/Infra, RAID logs, Jira & Confluence; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-439", company: "FortekServices", role: "Senior Scrum Master", location: "Pune, Maharashtra (Hybrid)", platform: "Indeed", stage: "applied", date: "2026-12-08", contact: "Indeed Apply", notes: "48h JobSpy match; verified 'Your application has been submitted!' on Indeed. URL: https://in.indeed.com/viewjob?jk=9bad248e94ac63f3" },
+  { id: "app-440", company: "HDFC Bank", role: "Senior Scrum Master", location: "Bengaluru, India", platform: "Naukri", stage: "applied", date: "2026-12-08", contact: "Naukri 1-Click Apply", notes: "8-12 yrs; verified Applied to 'Senior Scrum Master' on Naukri. URL: https://www.naukri.com/job-listings-senior-scrum-master-hdfc-bank-bengaluru-8-to-12-years-071226033273" },
+  { id: "app-441", company: "Infogine", role: "Certified Scrum Master (Payments)", location: "Any Location (India / Remote)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-08", contact: "saibhargavi@infogine.com", notes: "6+ yrs, CSM/PSM, Instant Payments & Jira; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-442", company: "Synkriom", role: "Windchill PLM Scrum Master", location: "India (Hybrid / Onsite)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-08", contact: "utkarsh.raghav@synkriom.com", notes: "8-10 yrs, PTC Windchill PLM, SAFe ART/PI Planning, Scrum of Scrums, Jira & Confluence; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
         ];
 
   const STAGES_CONFIG = [
@@ -1802,7 +1806,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v29");
+      const stored = localStorage.getItem("apptracker_data_v30");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1823,7 +1827,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v29", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v30", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
