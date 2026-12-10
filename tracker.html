@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">463</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">467</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1803,6 +1803,10 @@
   { id: "app-458", company: "Agivant Technologies", role: "Scrum Master - Agile Delivery", location: "Pune, India", platform: "Hirist", stage: "applied", date: "2026-12-09", contact: "", notes: "https://www.hirist.com/j/agivant-technologies-scrum-master-agile-delivery-1688662 — Submitted via Hirist; verified 'Your application has been submitted successfully!'." },
   { id: "app-459", company: "Securespunk Technologies Private Limited", role: "Senior Scrum Master", location: "Pune, India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-09", contact: "careers@securespunktechnologies.com", notes: "LinkedIn Post (linkedin.com/company/securespunk-technologies-pvt-ltd/). 8-12 yrs IT, 5+ yrs SM, Scrum/Kanban/SAFe/Lean, Jira/Confluence/Azure DevOps; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-460", company: "Trend Solution", role: "Scrum Master", location: "Chennai, India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-09", contact: "nandhini@trendsolution.com", notes: "Recruiter: Nandhini Priya (linkedin.com/in/nandhini-priya-504347236/). 5+ yrs exp, Scrum ceremonies, impediment removal, stakeholder management; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-461", company: "4S Advisory Consultancy", role: "Scrum Master (SAFe Environment)", location: "Hybrid • Coimbatore, India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "swetha@4sadvisory.com", notes: "Posted by VijayaSaradhi Peddinti (linkedin.com/in/vijayasaradhi-peddinti-261727340/) for Swetha. 8-10 yrs IT / SAFe ART Scrum Master, Jira/Confluence/Miro/ADO/Rally/ServiceNow Agile; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-462", company: "Tecdata IT Services Pvt. Ltd.", role: "Scrum Master", location: "Chennai, Tamil Nadu (WFO)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "hr@tecdata.co.in", notes: "Recruiter: Nandhini / Mohamed Abusin (linkedin.com/in/abu-sde/). 4+ yrs exp, B.E. CS/IT, Jira/Confluence, Scrum ceremonies & Agile metrics, CSM; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-463", company: "Hexaware Technologies", role: "Lead Scrum Master", location: "Chennai / Pune / Mumbai / Bangalore / Noida", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "Sowmyaj@hexaware.com", notes: "Posted by Lakshmi Padmanabhan (linkedin.com/in/lakshmi-padmanabhan-a22216180/) for Sai Dhanvi Agile Corp / Hexaware. Azure DevOps, SAFe/Scrum, multi-team cloud & AI-enabled delivery, immediate joiner; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-464", company: "InfoBeans Technologies", role: "Senior Scrum Master", location: "India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "mahak.jain@infobeans.com", notes: "Recruiter: Mahak Jain (linkedin.com/in/mahak-jain-367b00278/). Multi-team Scrum facilitation, Jira sprint reporting/metrics, CSM, practical AI productivity tools exposure; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
         ];
 
   const STAGES_CONFIG = [
@@ -1824,7 +1828,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v33");
+      const stored = localStorage.getItem("apptracker_data_v34");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1845,7 +1849,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v33", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v34", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
