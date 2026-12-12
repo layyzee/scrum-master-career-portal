@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">467</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">472</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1807,6 +1807,11 @@
   { id: "app-462", company: "Tecdata IT Services Pvt. Ltd.", role: "Scrum Master", location: "Chennai, Tamil Nadu (WFO)", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "hr@tecdata.co.in", notes: "Recruiter: Nandhini / Mohamed Abusin (linkedin.com/in/abu-sde/). 4+ yrs exp, B.E. CS/IT, Jira/Confluence, Scrum ceremonies & Agile metrics, CSM; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-463", company: "Hexaware Technologies", role: "Lead Scrum Master", location: "Chennai / Pune / Mumbai / Bangalore / Noida", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "Sowmyaj@hexaware.com", notes: "Posted by Lakshmi Padmanabhan (linkedin.com/in/lakshmi-padmanabhan-a22216180/) for Sai Dhanvi Agile Corp / Hexaware. Azure DevOps, SAFe/Scrum, multi-team cloud & AI-enabled delivery, immediate joiner; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
   { id: "app-464", company: "InfoBeans Technologies", role: "Senior Scrum Master", location: "India", platform: "LinkedIn Post + Email", stage: "applied", date: "2026-12-10", contact: "mahak.jain@infobeans.com", notes: "Recruiter: Mahak Jain (linkedin.com/in/mahak-jain-367b00278/). Multi-team Scrum facilitation, Jira sprint reporting/metrics, CSM, practical AI productivity tools exposure; sent via Mac Mail (balajinia@gmail.com) with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached (SENT)." },
+  { id: "app-465", company: "Vonage", role: "Scrum Master", location: "Bengaluru, Karnataka, India (Hybrid)", platform: "LinkedIn", stage: "applied", date: "2026-12-12", contact: "LinkedIn Easy Apply", notes: "Submitted via LinkedIn Easy Apply (Job ID 4501348020; Prior Ericsson Group: No; Work Auth India: Yes); verified Application submitted." },
+  { id: "app-466", company: "BI3 Technologies", role: "Scrum Master - IT Operations & Application Support", location: "Chennai, Tamil Nadu, India (On-site)", platform: "LinkedIn", stage: "applied", date: "2026-12-12", contact: "LinkedIn Easy Apply", notes: "Submitted via LinkedIn Easy Apply (Job ID 4498371900; Scrum exp: 5, Notice: 0, CCTC: 20, ECTC: 24); verified Application submitted." },
+  { id: "app-467", company: "Crewlia", role: "Scrum Master (Remote)", location: "India (Remote)", platform: "LinkedIn", stage: "applied", date: "2026-12-12", contact: "LinkedIn Easy Apply", notes: "Submitted via LinkedIn Easy Apply from India past-48h sweep (Job ID 4501324783); verified Application submitted & Applied badge." },
+  { id: "app-468", company: "Edge Client (EDGE Executive Search)", role: "Scrum Master - Life science", location: "Hybrid - Hyderabad, Pune, Bengaluru", platform: "Naukri", stage: "applied", date: "2026-12-12", contact: "Naukri Native Apply", notes: "Native Naukri apply (job ID 101226015316); answered '0' to Life Science domain experience chatbot question; confirmed Applied on saveApply confirmation page." },
+  { id: "app-469", company: "AlgoLeap Technologies", role: "Technical Scrum Master", location: "Hyderabad, India", platform: "Hirist", stage: "applied", date: "2026-12-12", contact: "Hirist Apply", notes: "Submitted via Hirist (job ID 1689173); verified 'Your application has been submitted successfully!'." },
         ];
 
   const STAGES_CONFIG = [
@@ -1828,7 +1833,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v34");
+      const stored = localStorage.getItem("apptracker_data_v35");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1849,7 +1854,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v34", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v35", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
