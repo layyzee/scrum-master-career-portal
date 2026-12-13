@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">472</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">479</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1812,6 +1812,13 @@
   { id: "app-467", company: "Crewlia", role: "Scrum Master (Remote)", location: "India (Remote)", platform: "LinkedIn", stage: "applied", date: "2026-12-12", contact: "LinkedIn Easy Apply", notes: "Submitted via LinkedIn Easy Apply from India past-48h sweep (Job ID 4501324783); verified Application submitted & Applied badge." },
   { id: "app-468", company: "Edge Client (EDGE Executive Search)", role: "Scrum Master - Life science", location: "Hybrid - Hyderabad, Pune, Bengaluru", platform: "Naukri", stage: "applied", date: "2026-12-12", contact: "Naukri Native Apply", notes: "Native Naukri apply (job ID 101226015316); answered '0' to Life Science domain experience chatbot question; confirmed Applied on saveApply confirmation page." },
   { id: "app-469", company: "AlgoLeap Technologies", role: "Technical Scrum Master", location: "Hyderabad, India", platform: "Hirist", stage: "applied", date: "2026-12-12", contact: "Hirist Apply", notes: "Submitted via Hirist (job ID 1689173); verified 'Your application has been submitted successfully!'." },
+            { id: "app-470", company: "JRD Systems", role: "Scrum Master – Customer MDM", platform: "LinkedIn Easy Apply", location: "Bengaluru (On-site)", date: "2026-12-13", status: "Applied", link: "https://www.linkedin.com/jobs/view/4501726464/" },
+            { id: "app-471", company: "Siemens", role: "Scrum Master (5-7 Yrs)", platform: "Foundit Quick Apply", location: "Bengaluru, India", date: "2026-12-13", status: "Applied", link: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1&searchId=af678e7b-aa18-40bc-a9f9-c404605229c9" },
+            { id: "app-472", company: "Cognizant", role: "Scrum Master (5-10 Yrs)", platform: "Foundit Quick Apply", location: "Hyderabad", date: "2026-12-13", status: "Applied", link: "https://www.foundit.in/srp/results?start=15&sort=1&limit=15&query=%22Scrum+Master%22&searchId=5b5aa3f4-9873-48ea-859e-fe93fde5b51f" },
+            { id: "app-473", company: "Examroomai India", role: "Scrum Master (2-3 Yrs)", platform: "Naukri", location: "Bengaluru", date: "2026-12-13", status: "Applied", link: "https://www.naukri.com/job-listings-scrum-master-examroomai-india-bengaluru-2-to-3-years-101226013554" },
+            { id: "app-474", company: "LTIMindtree", role: "Scrum Master (6+ yrs)", platform: "Direct Email (LinkedIn Post)", location: "Mumbai", date: "2026-12-13", status: "Applied", link: "mailto:rahuly.referral@gmail.com" },
+            { id: "app-475", company: "SRVC Technologies Pvt. Ltd", role: "Senior Scrum Master (5-10 yrs)", platform: "Direct Email (LinkedIn Post)", location: "India", date: "2026-12-13", status: "Applied", link: "mailto:admin@srvctechnologies.com" },
+            { id: "app-476", company: "Matrix HR Services", role: "Scrum Master / Project Manager (ADO/Scrum)", platform: "Direct Email (LinkedIn Post)", location: "Remote", date: "2026-12-13", status: "Applied", link: "mailto:ta57@matrixhrservices.com" },
         ];
 
   const STAGES_CONFIG = [
@@ -1833,7 +1840,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v35");
+      const stored = localStorage.getItem("apptracker_data_v36");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1854,7 +1861,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v35", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v36", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
