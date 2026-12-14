@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">479</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">481</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1819,6 +1819,11 @@
             { id: "app-474", company: "LTIMindtree", role: "Scrum Master (6+ yrs)", platform: "Direct Email (LinkedIn Post)", location: "Mumbai", date: "2026-12-13", status: "Applied", link: "mailto:rahuly.referral@gmail.com" },
             { id: "app-475", company: "SRVC Technologies Pvt. Ltd", role: "Senior Scrum Master (5-10 yrs)", platform: "Direct Email (LinkedIn Post)", location: "India", date: "2026-12-13", status: "Applied", link: "mailto:admin@srvctechnologies.com" },
             { id: "app-476", company: "Matrix HR Services", role: "Scrum Master / Project Manager (ADO/Scrum)", platform: "Direct Email (LinkedIn Post)", location: "Remote", date: "2026-12-13", status: "Applied", link: "mailto:ta57@matrixhrservices.com" },
+            { id: "app-477", company: "Infosys", role: "Senior Scrum Master", platform: "Foundit (Quick Apply)", location: "Hyderabad, India", date: "2026-12-14", status: "Applied", link: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1&searchId=074b26f0-055c-4d9e-8ad7-b445bbc8aceb" },
+            { id: "app-478", company: "Ascendion", role: "Scrum Master", platform: "Foundit (Quick Apply)", location: "Bengaluru, India", date: "2026-12-14", status: "Applied", link: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1&searchId=074b26f0-055c-4d9e-8ad7-b445bbc8aceb" },
+            { id: "app-479", company: "BearingPoint", role: "SAP Agile Delivery Lead / Scrum Master", platform: "Foundit (Quick Apply)", location: "Bengaluru, India", date: "2026-12-14", status: "Applied", link: "https://www.foundit.in/srp/results?start=15&sort=1&limit=15&query=%22Scrum+Master%22&searchId=cb4cb52d-03de-4799-aafd-2f280d03cd0c" },
+            { id: "app-480", company: "AMK Technology", role: "Senior Scrum Master (Banking)", platform: "Direct Email (LinkedIn Post)", location: "Remote / APAC", date: "2026-12-14", status: "Applied", link: "mailto:shafa@amktechnology.com" },
+            { id: "app-481", company: "AMK Group", role: "Scrum Master", platform: "Direct Email (LinkedIn Post)", location: "Jakarta (Onsite)", date: "2026-12-14", status: "Applied", link: "mailto:anisyasmin@amktechnology.com" },
         ];
 
   const STAGES_CONFIG = [
@@ -1840,7 +1845,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v36");
+      const stored = localStorage.getItem("apptracker_data_v37");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1861,7 +1866,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v36", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v37", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
