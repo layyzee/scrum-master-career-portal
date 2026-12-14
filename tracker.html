@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">481</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">484</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1824,6 +1824,9 @@
             { id: "app-479", company: "BearingPoint", role: "SAP Agile Delivery Lead / Scrum Master", platform: "Foundit (Quick Apply)", location: "Bengaluru, India", date: "2026-12-14", status: "Applied", link: "https://www.foundit.in/srp/results?start=15&sort=1&limit=15&query=%22Scrum+Master%22&searchId=cb4cb52d-03de-4799-aafd-2f280d03cd0c" },
             { id: "app-480", company: "AMK Technology", role: "Senior Scrum Master (Banking)", platform: "Direct Email (LinkedIn Post)", location: "Remote / APAC", date: "2026-12-14", status: "Applied", link: "mailto:shafa@amktechnology.com" },
             { id: "app-481", company: "AMK Group", role: "Scrum Master", platform: "Direct Email (LinkedIn Post)", location: "Jakarta (Onsite)", date: "2026-12-14", status: "Applied", link: "mailto:anisyasmin@amktechnology.com" },
+            { id: "app-482", company: "GridCrest by Kaynes", role: "Scrum Master", platform: "LinkedIn Easy Apply", location: "Kolkata, India (On-site)", date: "2026-12-14", status: "Applied", link: "https://www.linkedin.com/jobs/view/4500972054/" },
+            { id: "app-483", company: "Capgemini", role: "FBS Scrum Master III - Guidewire", platform: "LinkedIn Easy Apply", location: "Pune, India (Hybrid)", date: "2026-12-14", status: "Applied", link: "https://www.linkedin.com/jobs/view/4499941906/" },
+            { id: "app-484", company: "Dow Chemical International Private Limited", role: "SCRUM Master - Senior IT Analyst", platform: "Foundit Quick Apply", location: "Mumbai, India", date: "2026-12-14", status: "Applied", link: "https://www.foundit.in/job/70275540" },
         ];
 
   const STAGES_CONFIG = [
@@ -1845,7 +1848,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v37");
+      const stored = localStorage.getItem("apptracker_data_v38");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1866,7 +1869,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v37", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v38", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
