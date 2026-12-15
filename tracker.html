@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">487</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">493</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1829,7 +1829,13 @@
             { id: "app-484", company: "Dow Chemical International Private Limited", role: "SCRUM Master - Senior IT Analyst", platform: "Foundit Quick Apply", location: "Mumbai, India", date: "2026-12-14", status: "Applied", link: "https://www.foundit.in/job/70275540" },
             { id: "app-485", company: "Jobgether", role: "Scrum Master", location: "India (Remote)", status: "applied", date: "2026-12-15", platform: "LinkedIn Easy Apply", url: "https://www.linkedin.com/jobs/view/4501412486/" },
             { id: "app-486", company: "Capgemini", role: "FBS Scrum Master III", location: "Pune, India", status: "applied", date: "2026-12-15", platform: "Foundit Quick Apply", url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1" },
-            { id: "app-487", company: "Cognizant", role: "Scrum Master", location: "Hyderabad, India", status: "applied", date: "2026-12-15", platform: "Foundit Quick Apply", url: "https://www.foundit.in/srp/results?start=15&sort=1&limit=15&query=%22Scrum+Master%22&searchId=5d3a5498-529b-4bbd-be8a-167a79efd56a" }
+            { id: "app-487", company: "Cognizant", role: "Scrum Master", location: "Hyderabad, India", status: "applied", date: "2026-12-15", platform: "Foundit Quick Apply", url: "https://www.foundit.in/srp/results?start=15&sort=1&limit=15&query=%22Scrum+Master%22&searchId=5d3a5498-529b-4bbd-be8a-167a79efd56a" },
+            { id: "app-488", company: "American Airlines", role: "Scrum Lead - IT Aamn005", location: "Hyderabad, India", status: "applied", date: "2026-12-15", platform: "Instahyre", url: "https://www.instahyre.com/job-441764-scrum-lead-it-aamn005-at-american-airlines-hyderabad/" },
+            { id: "app-489", company: "American Airlines", role: "Scrum Lead - IT", location: "Hyderabad, India", status: "applied", date: "2026-12-15", platform: "Instahyre", url: "https://www.instahyre.com/job-438393-scrum-lead-it-at-american-airlines-hyderabad/" },
+            { id: "app-490", company: "Marriott International", role: "Scrum Master", location: "Hyderabad, India", status: "applied", date: "2026-12-15", platform: "Instahyre", url: "https://www.instahyre.com/job-429525-scrum-master-at-marriott-international-hyderabad/" },
+            { id: "app-491", company: "Diksha Technologies", role: "Scrum Master - Mobile Application", location: "India (WFO)", status: "applied", date: "2026-12-15", platform: "LinkedIn Post (Mac Mail: bhuvana.b@dikshatech.com)", url: "https://www.linkedin.com/in/bhuvana-bandari-43936b384/" },
+            { id: "app-492", company: "Thoughtwave Software", role: "Scrum Master - Data Engineering", location: "Remote, India", status: "applied", date: "2026-12-15", platform: "LinkedIn Post (Mac Mail: suma.n@thoughtwavesoft.com)", url: "https://www.linkedin.com/in/suma-nichanametla-982797230/" },
+            { id: "app-493", company: "Great Grant Solutions", role: "Scrum Master", location: "Pune / Bangalore, India", status: "applied", date: "2026-12-15", platform: "LinkedIn Post (Mac Mail: HR@GREATGSOLUTIONS.COM)", url: "https://www.linkedin.com/company/greatgrantgolutions/" }
         ];
 
   const STAGES_CONFIG = [
@@ -1851,7 +1857,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v39");
+      const stored = localStorage.getItem("apptracker_data_v40");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1872,7 +1878,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v39", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v40", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
