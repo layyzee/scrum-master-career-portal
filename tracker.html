@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">496</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">498</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1838,7 +1838,29 @@
             { id: "app-493", company: "Great Grant Solutions", role: "Scrum Master", location: "Pune / Bangalore, India", status: "applied", date: "2026-12-15", platform: "LinkedIn Post (Mac Mail: HR@GREATGSOLUTIONS.COM)", url: "https://www.linkedin.com/company/greatgrantgolutions/" },
             { id: "app-494", company: "Deloitte", role: "Scrum Master - PSM/CSM Certified", location: "Gurugram, India (Hybrid)", status: "applied", date: "2026-12-15", platform: "LinkedIn Easy Apply", url: "https://www.linkedin.com/jobs/view/4500706790/" },
             { id: "app-495", company: "Accenture", role: "Scrum Master", location: "Pune, India", status: "applied", date: "2026-12-15", platform: "Foundit", url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1" },
-            { id: "app-496", company: "InfoBeans Technologies", role: "Senior Scrum Master", location: "Remote", status: "applied", date: "2026-12-15", platform: "Hirist", url: "https://www.hirist.com/j/infobeans-technologies-senior-scrum-master-1689732?ref=sp&jobPos=1" }
+            { id: "app-496", company: "InfoBeans Technologies", role: "Senior Scrum Master", location: "Remote", status: "applied", date: "2026-12-15", platform: "Hirist", url: "https://www.hirist.com/j/infobeans-technologies-senior-scrum-master-1689732?ref=sp&jobPos=1" },
+  {
+    id: "app-497",
+    company: "Insight Global",
+    role: "Scrum Master",
+    location: "Hyderabad, India (On-site, Contract)",
+    platform: "LinkedIn Easy Apply",
+    date: "2026-12-16",
+    status: "Applied",
+    url: "https://www.linkedin.com/jobs/view/4501823724/",
+    notes: "Verified: Application submitted"
+  },
+  {
+    id: "app-498",
+    company: "Siemens",
+    role: "Scrum Master",
+    location: "Bengaluru, India",
+    platform: "Foundit",
+    date: "2026-12-16",
+    status: "Applied",
+    url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1",
+    notes: "Foundit Quick Apply (ID 158054439) - Verified Applied"
+  }
         ];
 
   const STAGES_CONFIG = [
@@ -1860,7 +1882,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v41");
+      const stored = localStorage.getItem("apptracker_data_v42");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1881,7 +1903,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v41", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v42", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
