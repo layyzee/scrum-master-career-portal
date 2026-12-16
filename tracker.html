@@ -1340,6 +1340,16 @@
   // 2. Applications Database & State
   // ----------------------------------------------------
   const defaultApplications = [
+            {
+                id: 'app-499',
+                company: 'Voltanova',
+                role: 'Fractional Scrum / 5-Day Sprint Audit',
+                platform: 'Startup Audit + Email',
+                location: 'Bengaluru, India',
+                dateApplied: '2026-12-16',
+                status: 'Applied',
+                notes: 'Sent Free 5-Day Sprint Health Audit email to careers@voltanova.in (Jaicky Kumar, Co-founder & CEO) via Mac Mail.'
+            },
             { id: "app-1", company: "ITC Infotech", role: "Senior Scrum Master", location: "Hybrid • Bengaluru", platform: "DirectEmail", stage: "screening", date: "2026-11-06", contact: "Kartheek G (kartheek.g@itcinfotech.com)", notes: "Direct outreach email sent to recruiter with full candidate profile and resume reference. Follow-up scheduled." },
             { id: "app-2", company: "Themesoft Inc.", role: "Scrum Master", location: "Remote • Ontario / Global", platform: "LinkedIn", stage: "applied", date: "2026-11-06", contact: "", notes: "Submitted via LinkedIn Easy Apply. Global remote client delivery." },
             { id: "app-3", company: "Miratech (Req 4482521057)", role: "Scrum Master", location: "Remote • India / Global", platform: "LinkedIn", stage: "applied", date: "2026-11-06", contact: "", notes: "Applied via LinkedIn Easy Apply with full notice and gross compensation details." },
@@ -1882,7 +1892,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v42");
+      const stored = localStorage.getItem("apptracker_data_v43");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1903,7 +1913,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v42", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v43", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
