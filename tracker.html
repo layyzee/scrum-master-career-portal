@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">498</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">503</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1341,6 +1341,62 @@
   // ----------------------------------------------------
   const defaultApplications = [
             {
+                id: 'app-502',
+                company: 'Yoda Technologies Pty Ltd',
+                role: 'Senior Scrum Master',
+                location: 'Remote / India',
+                platform: 'Indeed India',
+                appliedDate: '2026-12-17',
+                status: 'Applied',
+                url: 'https://in.indeed.com/viewjob?jk=0d87f8442dc12d50',
+                notes: 'Verified via smartapply.indeed.com post-apply confirmation.'
+            },
+            {
+                id: 'app-503',
+                company: 'Deloitte Consulting India Private Limited',
+                role: 'Senior Consultant | Agile Scrum Master',
+                location: 'Bengaluru, India',
+                platform: 'Foundit',
+                appliedDate: '2026-12-17',
+                status: 'Applied',
+                url: 'https://www.foundit.in/job/senior-consultant-agile-scrum-master-deloitte-consulting-india-private-limited-bengaluru-bangalore-70308652',
+                notes: 'Verified Applied button state on Foundit.'
+            },
+            {
+                id: 'app-504',
+                company: 'VARITE India Private Limited',
+                role: 'Scrum Master',
+                location: 'Bengaluru, India',
+                platform: 'Direct Email (LinkedIn Post)',
+                appliedDate: '2026-12-17',
+                status: 'Applied',
+                url: 'https://www.linkedin.com/in/suman-dey-9a1604145/',
+                notes: 'Sent tailored email + ATS resume via Mac Mail to Mamatha.R@varite.com.'
+            },
+            {
+                id: 'app-505',
+                company: 'Techno-Facts Solutions',
+                role: 'Scrum Master',
+                location: 'Bengaluru, India',
+                platform: 'Direct Email (LinkedIn Post)',
+                appliedDate: '2026-12-17',
+                status: 'Applied',
+                url: 'https://www.linkedin.com/groups/3732032/?q=highlightedFeedForGroups&highlightedUpdateUrn=urn%3Ali%3Aactivity%3A7539276322083139584',
+                notes: 'Sent tailored email + ATS resume via Mac Mail to manikanta.vantipally@techno-facts.com.'
+            },
+            {
+                id: 'app-506',
+                company: 'Optimhire',
+                role: 'Scrum Master / Release Train Engineer (RTE)',
+                location: 'Chennai / Bangalore / Hyderabad (Hybrid)',
+                platform: 'Direct Email (LinkedIn Post)',
+                appliedDate: '2026-12-17',
+                status: 'Applied',
+                url: 'https://www.linkedin.com/in/rajasri-ch-256371281/',
+                notes: 'Sent tailored email + ATS resume via Mac Mail to rajasrinetha11@gmail.com.'
+            },
+
+            {
                 id: 'app-501',
                 company: 'SRS Infoway',
                 role: 'Scrum Master (5-7 Yrs)',
@@ -1914,7 +1970,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v44");
+      const stored = localStorage.getItem("apptracker_data_v45");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -1935,7 +1991,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v44", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v45", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
