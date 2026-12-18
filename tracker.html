@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">508</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">509</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1382,6 +1382,7 @@
             },
             {
                 id: "app-511",
+            { id: "app-512", company: "Strac", role: "Fractional Scrum Master / 5-Day Sprint Audit", location: "Remote • India", platform: "Startup Audit + Email", stage: "applied", date: "2026-12-18", contact: "Aatish Mandelecha (atishm@strac.io)", notes: "Sent Free 5-Day Sprint Health Audit email via Mac Mail (balajinia@gmail.com) with ATS resume attached. Verified SENT." },
                 company: "Srivoryx Technologies",
                 role: "Scrum Master",
                 location: "India",
@@ -2021,7 +2022,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v46");
+      const stored = localStorage.getItem("apptracker_data_v47");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2042,7 +2043,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v46", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v47", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
