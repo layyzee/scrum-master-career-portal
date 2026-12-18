@@ -2000,9 +2000,48 @@
     status: "Applied",
     url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1",
     notes: "Foundit Quick Apply (ID 158054439) - Verified Applied"
-  }
+            },
+            {
+                id: "app-513",
+                company: "Genpact India Pvt. Ltd.",
+                role: "Scrum Master, Technology Delivery 4B",
+                location: "Mumbai, Maharashtra (Hybrid)",
+                platform: "Indeed (SmartApply)",
+                dateApplied: "2026-12-18",
+                status: "Applied",
+                url: "https://in.indeed.com/jobs?q=%22Scrum+Master%22&l=India&fromage=3&sort=date&vjk=b71f28b15f92a2e3"
+            },
+            {
+                id: "app-514",
+                company: "Deloitte Consulting India Private Limited",
+                role: "Senior Associate – Scrum Master",
+                location: "Bengaluru, India",
+                platform: "Foundit (Quick Apply)",
+                dateApplied: "2026-12-18",
+                status: "Applied",
+                url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1&searchId=c1c6f71b-62b0-4b12-b70a-d687c18cd33e"
+            },
+            {
+                id: "app-515",
+                company: "Shuru",
+                role: "Scrum Master",
+                location: "India",
+                platform: "Direct Email (LinkedIn Hiring Post)",
+                dateApplied: "2026-12-18",
+                status: "Applied",
+                url: "mailto:priyanka.roy@shurutech.com"
+            },
+            {
+                id: "app-516",
+                company: "RWS Group",
+                role: "Scrum Master",
+                location: "Mumbai / Indore",
+                platform: "Direct Email (LinkedIn Hiring Post)",
+                dateApplied: "2026-12-18",
+                status: "Applied",
+                url: "mailto:fareen.khan@rws.com"
+            }
         ];
-
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
     { id: "screening", title: "Recruiter Screening" },
@@ -2022,7 +2061,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v47");
+      const stored = localStorage.getItem("apptracker_data_v48");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2043,7 +2082,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v47", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v48", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
