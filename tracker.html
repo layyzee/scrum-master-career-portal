@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">514</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">515</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1341,6 +1341,17 @@
   // ----------------------------------------------------
   const defaultApplications = [
             {
+                id: "app-522",
+                company: "ANZ Digital",
+                role: "Senior Scrum Master / Delivery Coach",
+                location: "Remote / India",
+                platform: "LinkedIn Post (Mac Mail)",
+                date: "2026-12-19",
+                status: "Applied",
+                url: "https://www.linkedin.com/company/anz-digital/",
+                notes: "Direct email sent to people.team@anzdigital.com via Mac Mail with ATS resume attached."
+            },
+            {
                 id: "app-507",
                 company: "Mizuho",
                 role: "Scrum Master",
@@ -2111,7 +2122,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v49");
+      const stored = localStorage.getItem("apptracker_data_v50");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2132,7 +2143,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v49", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v50", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
