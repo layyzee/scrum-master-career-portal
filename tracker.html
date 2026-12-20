@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">515</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">517</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1341,6 +1341,28 @@
   // ----------------------------------------------------
   const defaultApplications = [
             {
+                id: "app-524",
+                company: "Randstad Sourceright",
+                role: "Scrum Master",
+                location: "Hyderabad, India",
+                platform: "Foundit",
+                date: "2026-12-20",
+                status: "Applied",
+                url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1",
+                notes: "Job ID: 158405583. Quick Apply verified (button changed to disabled Applied)."
+            },
+            {
+                id: "app-523",
+                company: "Atyeti",
+                role: "Senior Scrum Master with Infra security domain",
+                location: "Bengaluru, India",
+                platform: "Naukri",
+                date: "2026-12-20",
+                status: "Applied",
+                url: "https://www.naukri.com/job-listings-senior-scrum-master-with-infra-security-domain-atyeti-bengaluru-8-to-13-years-191226017594",
+                notes: "Verified confirmation: Applied to Senior Scrum Master with Infra security domain."
+            },
+            {
                 id: "app-522",
                 company: "ANZ Digital",
                 role: "Senior Scrum Master / Delivery Coach",
@@ -2122,7 +2144,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v50");
+      const stored = localStorage.getItem("apptracker_data_v51");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2143,7 +2165,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v50", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v51", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
