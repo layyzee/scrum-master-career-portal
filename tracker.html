@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">524</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">529</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1341,6 +1341,61 @@
   // ----------------------------------------------------
   const defaultApplications = [
             {
+                id: "app-534",
+                company: "Talent Arabia",
+                role: "IT Project Manager / Scrum Master - Core Banking",
+                location: "Abu Dhabi, UAE",
+                platform: "Direct Email / LinkedIn Post",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.linkedin.com/search/results/content/?keywords=%22hiring%22%20%22Scrum%20Master%22&datePosted=%22past-24h%22&sortBy=%22date_posted%22",
+                notes: "Emailed Vaishali (vaishali@talent-arabia.com) via Mac Mail with ATS resume."
+            },
+            {
+                id: "app-533",
+                company: "Vitim Cloud Technologies",
+                role: "Scrum Master - Salesforce QA",
+                location: "Bengaluru, India (Hybrid)",
+                platform: "Direct Email / LinkedIn Post",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.linkedin.com/search/results/content/?keywords=%22hiring%22%20%22Scrum%20Master%22&datePosted=%22past-24h%22&sortBy=%22date_posted%22",
+                notes: "Emailed Aarti Patel (aarti.patel@vitimcloud.com) via Mac Mail with ATS resume."
+            },
+            {
+                id: "app-532",
+                company: "V4 Info",
+                role: "Scrum Master - SAP Analytics & Datasphere",
+                location: "Multiple Locations, India",
+                platform: "Hirist",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.hirist.com/j/scrum-master-sap-analytics-and-datasphere-1690870?ref=sp&jobPos=1",
+                notes: "Applied directly on Hirist; confirmed submission."
+            },
+            {
+                id: "app-531",
+                company: "Talent Toppers",
+                role: "Scrum Master - Life Science Domain",
+                location: "Bangalore Urban, Karnataka, India (On-site)",
+                platform: "LinkedIn Easy Apply",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.linkedin.com/jobs/view/4504577973",
+                notes: "Applied via LinkedIn Easy Apply; confirmed sent."
+            },
+            {
+                id: "app-530",
+                company: "Teamware Solutions",
+                role: "Scrum Master – SAP Analytics",
+                location: "Chennai, Tamil Nadu, India (On-site)",
+                platform: "LinkedIn Easy Apply",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.linkedin.com/jobs/view/4504586014",
+                notes: "Applied via LinkedIn Easy Apply; confirmed sent."
+            },
+            {
                 id: "app-529",
                 company: "Ness Digital Engineering",
                 role: "Scrum Master",
@@ -2219,7 +2274,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v53");
+      const stored = localStorage.getItem("apptracker_data_v54");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2240,7 +2295,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v53", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v54", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
