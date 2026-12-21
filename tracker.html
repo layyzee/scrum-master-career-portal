@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">517</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">522</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1341,6 +1341,61 @@
   // ----------------------------------------------------
   const defaultApplications = [
             {
+                id: "app-529",
+                company: "Ness Digital Engineering",
+                role: "Scrum Master",
+                location: "Bengaluru, India",
+                platform: "Instahyre / Jobvite",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.instahyre.com/job-598216-scrum-master-at-ness-digital-engineering-2-bangalore/",
+                notes: "Applied via company ATS (Jobvite) from Instahyre."
+            },
+            {
+                id: "app-528",
+                company: "Staples India",
+                role: "Scrum Master",
+                location: "Chennai, India",
+                platform: "Instahyre / Zoho Recruit",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.instahyre.com/job-609551-scrum-master-at-staples-india-chennai/",
+                notes: "Applied via company ATS (Zoho Recruit) from Instahyre."
+            },
+            {
+                id: "app-527",
+                company: "Apex Group",
+                role: "Scrum Master",
+                location: "Pune, India",
+                platform: "Instahyre / Workday",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.instahyre.com/job-614906-scrum-master-at-apex-group-pune/",
+                notes: "Applied via company ATS (Workday) from Instahyre."
+            },
+            {
+                id: "app-526",
+                company: "Zimetrics Technologies",
+                role: "Scrum Master",
+                location: "Pune, India",
+                platform: "Instahyre / Freshteam",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.instahyre.com/job-615521-scrum-master-at-zimetrics-technologies-pune/",
+                notes: "Applied via company ATS (Freshteam) from Instahyre."
+            },
+            {
+                id: "app-525",
+                company: "Gururo",
+                role: "Scrum Master",
+                location: "Work From Home, India",
+                platform: "Instahyre / Recooty",
+                date: "2026-12-21",
+                status: "Applied",
+                url: "https://www.instahyre.com/job-627341-scrum-master-at-gururo-work-from-home/",
+                notes: "Applied via company ATS (Recooty) from Instahyre."
+            },
+            {
                 id: "app-524",
                 company: "Randstad Sourceright",
                 role: "Scrum Master",
@@ -2144,7 +2199,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v51");
+      const stored = localStorage.getItem("apptracker_data_v52");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2165,7 +2220,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v51", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v52", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
