@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">532</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">534</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2285,6 +2285,28 @@
                 status: "Applied",
                 url: "https://www.linkedin.com/in/sneha-kondur-962070286/",
                 notes: "Sent tailored email + ATS resume to hr.sneha.aspireconsultancy@gmail.com (Sneha Kondur) via Mac Mail"
+            },
+            {
+                id: "app-527",
+                company: "Talent21",
+                role: "Agile Delivery Lead (Scrum / Jira / Data Engineering)",
+                location: "Noida / Gurgaon, India",
+                platform: "LinkedIn Hiring Post (Email)",
+                dateApplied: "2026-12-22",
+                status: "Applied",
+                url: "https://www.linkedin.com/search/results/content/?keywords=%22Agile%20Delivery%20Lead%22%20%22hiring%22&datePosted=%22past-week%22&sortBy=%22date_posted%22",
+                notes: "Sent tailored email + ATS resume to sriram.s@talent21.in (via Lakshmi Padmanabhan post) via Mac Mail"
+            },
+            {
+                id: "app-528",
+                company: "Live Connections (MNC Client)",
+                role: "Agile Delivery Lead (Jira / Data Engineering)",
+                location: "Gurugram / Noida, India",
+                platform: "LinkedIn Hiring Post (Email)",
+                dateApplied: "2026-12-22",
+                status: "Applied",
+                url: "https://www.linkedin.com/search/results/content/?keywords=%22Agile%20Delivery%20Lead%22%20%22hiring%22&datePosted=%22past-week%22&sortBy=%22date_posted%22",
+                notes: "Sent tailored email + ATS resume to sharmila@liveconnections.in (Sharmila Kosala) via Mac Mail"
             }
         ];
   const STAGES_CONFIG = [
@@ -2306,7 +2328,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v55");
+      const stored = localStorage.getItem("apptracker_data_v56");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2327,7 +2349,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v55", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v56", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
