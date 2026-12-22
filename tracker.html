@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">529</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">532</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2253,6 +2253,38 @@
                 dateApplied: "2026-12-21",
                 status: "Applied",
                 url: "https://wellfound.com/jobs"
+            },
+            {
+                id: "app-524",
+                company: "Accion Labs",
+                role: "Senior Scrum Master (SAFe)",
+                location: "Mumbai (All Areas), Chennai (Hybrid)",
+                platform: "Naukri",
+                dateApplied: "2026-12-22",
+                status: "Applied",
+                url: "https://www.naukri.com/job-listings-senior-scrum-master-safe-accion-labs-chennai-mumbai-all-areas-10-to-20-years-211226010673"
+            },
+            {
+                id: "app-525",
+                company: "QUAVEO",
+                role: "Scrum Master",
+                location: "Remote (AI/Cloud Team)",
+                platform: "LinkedIn Hiring Post (Email)",
+                dateApplied: "2026-12-22",
+                status: "Applied",
+                url: "https://www.linkedin.com/company/quaveo/",
+                notes: "Sent tailored email + ATS resume to recruitment@quaveo.ai via Mac Mail"
+            },
+            {
+                id: "app-526",
+                company: "Aspire Consultancy",
+                role: "Scrum Master & Innovation Head",
+                location: "Mumbai, India",
+                platform: "LinkedIn Hiring Post (Email)",
+                dateApplied: "2026-12-22",
+                status: "Applied",
+                url: "https://www.linkedin.com/in/sneha-kondur-962070286/",
+                notes: "Sent tailored email + ATS resume to hr.sneha.aspireconsultancy@gmail.com (Sneha Kondur) via Mac Mail"
             }
         ];
   const STAGES_CONFIG = [
@@ -2274,7 +2306,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v54");
+      const stored = localStorage.getItem("apptracker_data_v55");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2295,7 +2327,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v54", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v55", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
