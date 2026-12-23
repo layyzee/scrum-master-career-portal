@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">537</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">510</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2337,6 +2337,46 @@
                 date: "2026-12-22",
                 status: "Applied",
                 url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1&searchId=ceefea4f-9d70-4fe9-94ea-9b2fc4df522b"
+            },
+            {
+                id: 'app-507',
+                company: "Indegene",
+                role: "Scrum Master",
+                location: "Bengaluru, Karnataka, India (Hybrid)",
+                platform: "LinkedIn",
+                url: "https://www.linkedin.com/jobs/view/4503508717/",
+                status: 'Applied',
+                date: '2026-12-23'
+            },
+            {
+                id: 'app-508',
+                company: "Ansira",
+                role: "Scrum Master",
+                location: "Karnataka, India",
+                platform: "Indeed",
+                url: "https://in.indeed.com/jobs?q=%22Scrum+Master%22&l=India&fromage=3&sort=date&vjk=68c2387bce67ac21",
+                status: 'Applied',
+                date: '2026-12-23'
+            },
+            {
+                id: 'app-509',
+                company: "Deloitte",
+                role: "Scrum Master (Senior Consultant)",
+                location: "Hyderabad / Bengaluru / Pune / Chennai",
+                platform: "Direct Email (psonkhia@deloitte.com)",
+                url: "https://www.linkedin.com/in/nayeem-s-md-2a15a7185/",
+                status: 'Applied',
+                date: '2026-12-23'
+            },
+            {
+                id: 'app-510',
+                company: "KBC Technologies",
+                role: "Scrum Master",
+                location: "Riyadh, KSA",
+                platform: "Direct Email (praveena@kbctechnologies.com)",
+                url: "https://www.linkedin.com/in/praveena-t-66b2b6191/",
+                status: 'Applied',
+                date: '2026-12-23'
             }
         ];
   const STAGES_CONFIG = [
@@ -2358,7 +2398,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v57");
+      const stored = localStorage.getItem("apptracker_data_v58");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2379,7 +2419,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v57", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v58", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
