@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">545</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">546</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2385,7 +2385,8 @@
       { id: 'app-542', company: 'Version 1', role: 'Scrum Master', platform: 'Hirist', location: 'Bangalore, India', date: '2026-12-23', status: 'Applied', url: 'https://www.hirist.com/j/version-1-scrum-master-1691327?ref=sp_prm&jobPos=1' },
       { id: 'app-543', company: 'DikshaTech', role: 'Scrum Master / Agile Coach', platform: 'Direct Email (Mac Mail)', location: 'Pune, India', date: '2026-12-23', status: 'Applied', url: 'mailto:sukrutha.vm@dikshatech.com' },
       { id: 'app-544', company: 'HigherUp Solutions LLP', role: 'Scrum Master (Anupam)', platform: 'Direct Email (Mac Mail)', location: 'Bangalore / Hyderabad, India', date: '2026-12-23', status: 'Applied', url: 'mailto:anupam.upadhyay@higherup.in' },
-      { id: 'app-545', company: 'HigherUp Solutions LLP', role: 'Scrum Master (Info)', platform: 'Direct Email (Mac Mail)', location: 'Bangalore / Hyderabad, India', date: '2026-12-23', status: 'Applied', url: 'mailto:info@higherup.in' }
+      { id: 'app-545', company: 'HigherUp Solutions LLP', role: 'Scrum Master (Info)', platform: 'Direct Email (Mac Mail)', location: 'Bangalore / Hyderabad, India', date: '2026-12-23', status: 'Applied', url: 'mailto:info@higherup.in' },
+      { id: 'app-546', company: 'TeamLease Digital', role: 'Senior Consultant (Scrum Master)', platform: 'Direct Email (Mac Mail)', location: 'Chennai, India', date: '2026-12-23', status: 'Applied', url: 'mailto:shailaja.vejendla@teamlease.com' }
     ];
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
@@ -2406,7 +2407,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v59");
+      const stored = localStorage.getItem("apptracker_data_v60");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2427,7 +2428,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v59", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v60", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
