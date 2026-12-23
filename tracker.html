@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">510</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">545</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2377,8 +2377,16 @@
                 url: "https://www.linkedin.com/in/praveena-t-66b2b6191/",
                 status: 'Applied',
                 date: '2026-12-23'
-            }
-        ];
+            },
+      { id: 'app-538', company: 'Marriott Tech Accelerator', role: 'Scrum Master [T500-31044]', platform: 'LinkedIn Easy Apply', location: 'Hyderabad, India', date: '2026-12-23', status: 'Applied', url: 'https://www.linkedin.com/jobs/view/4505918675' },
+      { id: 'app-539', company: 'Capgemini', role: 'FBS - Scrum Master III', platform: 'LinkedIn Easy Apply', location: 'Pune, Maharashtra, India', date: '2026-12-23', status: 'Applied', url: 'https://www.linkedin.com/jobs/view/4494835434' },
+      { id: 'app-540', company: 'Blute Technologies Pvt. Ltd.', role: 'Technical Scrum Master', platform: 'Indeed SmartApply', location: 'Bengaluru, Karnataka, India', date: '2026-12-23', status: 'Applied', url: 'https://in.indeed.com/viewjob?jk=de533e04dc37a742' },
+      { id: 'app-541', company: 'Quoreka', role: 'Scrum Master', platform: 'Naukri', location: 'Hybrid - Bengaluru, India', date: '2026-12-23', status: 'Applied', url: 'https://www.naukri.com/job-listings-scrum-master-quoreka-bengaluru-8-to-12-years-231226021573' },
+      { id: 'app-542', company: 'Version 1', role: 'Scrum Master', platform: 'Hirist', location: 'Bangalore, India', date: '2026-12-23', status: 'Applied', url: 'https://www.hirist.com/j/version-1-scrum-master-1691327?ref=sp_prm&jobPos=1' },
+      { id: 'app-543', company: 'DikshaTech', role: 'Scrum Master / Agile Coach', platform: 'Direct Email (Mac Mail)', location: 'Pune, India', date: '2026-12-23', status: 'Applied', url: 'mailto:sukrutha.vm@dikshatech.com' },
+      { id: 'app-544', company: 'HigherUp Solutions LLP', role: 'Scrum Master (Anupam)', platform: 'Direct Email (Mac Mail)', location: 'Bangalore / Hyderabad, India', date: '2026-12-23', status: 'Applied', url: 'mailto:anupam.upadhyay@higherup.in' },
+      { id: 'app-545', company: 'HigherUp Solutions LLP', role: 'Scrum Master (Info)', platform: 'Direct Email (Mac Mail)', location: 'Bangalore / Hyderabad, India', date: '2026-12-23', status: 'Applied', url: 'mailto:info@higherup.in' }
+    ];
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
     { id: "screening", title: "Recruiter Screening" },
@@ -2398,7 +2406,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v58");
+      const stored = localStorage.getItem("apptracker_data_v59");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2419,7 +2427,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v58", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v59", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
