@@ -2392,7 +2392,11 @@
       { id: 'app-549', company: 'PROS Internet Marketing & Technology Solutions', role: 'Scrum Master', platform: 'LinkedIn Easy Apply', location: 'India (Remote)', date: '2026-12-24', status: 'Applied', url: 'https://www.linkedin.com/jobs/view/4504692486/' },
       { id: 'app-550', company: 'Big 4 (Metaphor Infotech)', role: 'Scrum Master', platform: 'Naukri', location: 'Hybrid - Bengaluru', date: '2026-12-24', status: 'Applied', url: 'https://www.naukri.com/job-listings-scrum-master-metaphor-infotech-mumbai-bengaluru-7-to-10-years-231226027841' },
       { id: 'app-551', company: 'Global IT Search Pvt Ltd', role: 'Senior Scrum Master (Transaction Banking)', platform: 'Email (LinkedIn Post)', location: 'Dubai, UAE', date: '2026-12-24', status: 'Applied', url: 'https://lnkd.in/p/dSryBFyU' },
-      { id: 'app-552', company: 'Matrix HR Services', role: 'Scrum Master', platform: 'Email (LinkedIn Post)', location: 'Chennai, India', date: '2026-12-24', status: 'Applied', url: 'https://lnkd.in/p/dvaAAHs2' }
+      { id: 'app-552', company: 'Matrix HR Services', role: 'Scrum Master', platform: 'Email (LinkedIn Post)', location: 'Chennai, India', date: '2026-12-24', status: 'Applied', url: 'https://lnkd.in/p/dvaAAHs2' },
+      { id: 'app-553', company: 'GoTechnosys', role: 'Scrum Master', platform: 'Email (LinkedIn Post)', location: 'Remote, India', date: '2026-12-24', status: 'Applied', url: 'https://lnkd.in/p/deSPfY-z' },
+      { id: 'app-554', company: 'U.S.-based Company (Qatar)', role: 'Scrum Master (AI Projects)', platform: 'Email (LinkedIn Post)', location: 'Doha, Qatar', date: '2026-12-24', status: 'Applied', url: 'https://lnkd.in/p/dRd87AJa' },
+      { id: 'app-555', company: 'Royal Cyber Digital Solutions', role: 'Scrum Master', platform: 'Email (LinkedIn Post)', location: 'Saudi Arabia (KSA)', date: '2026-12-24', status: 'Applied', url: 'https://lnkd.in/p/dnAxdxyb' },
+      { id: 'app-556', company: 'DMS Visions Inc', role: 'Scrum Master (Claims Modernization)', platform: 'Email (Remotive)', location: 'Worldwide Remote', date: '2026-12-24', status: 'Applied', url: 'https://remotive.com/remote/jobs/project-management/scrum-master-6573065' }
     ];
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
@@ -2413,7 +2417,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v63");
+      const stored = localStorage.getItem("apptracker_data_v64");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2434,7 +2438,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v63", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v64", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
