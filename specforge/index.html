@@ -1,21 +1,426 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SpecForge AI • Engineering Requirements Doctor & BDD Synthesizer | Balaji Palani</title>
-    <meta name="description" content="SpecForge AI: Engineering Requirements Doctor & BDD Synthesizer. Transforms informal product stories into Gherkin scenarios with automated defect detection." />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="alternate icon" href="favicon.ico" />
-    
-    <!-- Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="./assets/index-BjSDk7-h.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D1yN8_es.css">
-  </head>
-  <body class="bg-canvas text-ink antialiased selection:bg-forest/10 selection:text-forest">
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpecForge — INVEST &amp; BDD Requirement Diagnostic Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8fafc] dark:bg-[#09090b] text-[#0f172a] dark:text-slate-100 font-sans antialiased">
+
+  <!-- Top App Bar (FlowPulse-aligned) -->
+  <header class="sticky top-0 z-30 border-b border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] px-4 sm:px-6 py-2.5">
+    <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="h-6 w-6 rounded bg-[#4f46e5] text-white text-xs font-semibold flex items-center justify-center">SF</span>
+        <span class="text-sm font-semibold tracking-tight">SpecForge</span>
+        <span class="hidden sm:inline-flex px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+          INVEST + BDD
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="presetSelect" aria-label="Load Preset Requirement" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#09090b] text-xs font-medium focus:outline-none focus:border-[#4f46e5]">
+          <option value="">Custom Requirement</option>
+          <option value="SPEC-402" selected>SPEC-402 · WebAuthn Passkey Login</option>
+          <option value="PAY-204">PAY-204 · PSD2 Idempotent Webhook</option>
+          <option value="TAX-402">TAX-402 · Sec 44ADA Tax Calculator</option>
+          <option value="KYC-305">KYC-305 · Video eKYC Confidence Gate</option>
+        </select>
+
+        <button id="themeBtn" type="button" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5">
+          Dark Mode
+        </button>
+
+        <button id="csvBtn" type="button" class="h-8 px-3 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-medium whitespace-nowrap transition-colors">
+          Export Jira CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Two-Column Workspace -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Raw PM Input -->
+      <div class="lg:col-span-5 rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-sm font-semibold">1. Raw PM / Backlog Requirement</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Paste any rough ticket or pick a preset above</p>
+          </div>
+          <button id="clearBtn" type="button" class="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white">Clear</button>
+        </div>
+
+        <textarea id="rawInput" rows="7" placeholder="e.g. As a mobile banking user, I want to toggle dark mode so that I can reduce eye strain at night..." class="w-full rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] p-3 text-xs leading-relaxed focus:outline-none focus:border-[#4f46e5]"></textarea>
+
+        <div class="flex items-center justify-between gap-2">
+          <span id="wordMeta" class="text-[11px] font-mono text-slate-500 tabular-nums">0 words</span>
+          <button id="diagnoseBtn" type="button" class="h-8 px-3.5 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-medium disabled:opacity-40 transition-colors">
+            Diagnose INVEST &amp; BDD
+          </button>
+        </div>
+
+        <!-- Deterministic Lint Signals -->
+        <div id="lintBox" class="rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5 p-3.5 space-y-2 text-xs">
+          <div class="font-semibold text-slate-700 dark:text-slate-200">Detected Ambiguities &amp; Edge-Case Gaps</div>
+          <ul id="lintList" class="space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+        </div>
+      </div>
+
+      <!-- Right: Diagnostic Output -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- Score Header + Tab Bar -->
+        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">INVEST Readiness</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="totalScore" class="text-3xl font-semibold tabular-nums">94</span>
+                <span class="text-xs text-slate-400">/ 100</span>
+              </div>
+            </div>
+            <span id="readinessBadge" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+              READY FOR SPRINT
+            </span>
+          </div>
+
+          <div class="flex flex-wrap gap-1 rounded border border-[#e2e8f0] dark:border-white/10 p-0.5 bg-[#f8fafc] dark:bg-[#09090b]">
+            <button type="button" data-tab="invest" class="tab-btn px-2.5 py-1 rounded text-xs font-medium bg-white dark:bg-[#11131b] border border-[#e2e8f0] dark:border-white/10">INVEST</button>
+            <button type="button" data-tab="story" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Refined Story</button>
+            <button type="button" data-tab="gherkin" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">BDD Gherkin</button>
+            <button type="button" data-tab="diff" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Before / After</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: INVEST Scorecard -->
+        <div id="panel-invest" class="tab-panel grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+
+        <!-- Tab 2: Refined Jira Story -->
+        <div id="panel-story" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="storyKeyTitle" class="text-sm font-semibold">SPEC-402 · Refined Jira Story</h2>
+            <button id="copyStoryBtn" type="button" class="h-7 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium hover:bg-slate-50 dark:hover:bg-white/5">
+              Copy Jira Markdown
+            </button>
+          </div>
+          <div id="storyBody" class="text-xs space-y-3 leading-relaxed text-slate-700 dark:text-slate-300"></div>
+        </div>
+
+        <!-- Tab 3: BDD Gherkin -->
+        <div id="panel-gherkin" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">Executable Gherkin (.feature)</h2>
+            <button id="copyFeatureBtn" type="button" class="h-7 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium hover:bg-slate-50 dark:hover:bg-white/5">
+              Copy .feature
+            </button>
+          </div>
+          <pre id="gherkinBody" class="p-4 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs font-mono leading-relaxed overflow-x-auto"></pre>
+        </div>
+
+        <!-- Tab 4: Before / After -->
+        <div id="panel-diff" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2">
+            <span class="text-[11px] font-mono uppercase text-rose-600 dark:text-rose-400 font-semibold">Before (Raw Input)</span>
+            <p id="diffBefore" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
+          </div>
+          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2">
+            <span class="text-[11px] font-mono uppercase text-emerald-600 dark:text-emerald-400 font-semibold">After (Refined + AC)</span>
+            <div id="diffAfter" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed space-y-2"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = {
+      'SPEC-402': {
+        key: 'SPEC-402',
+        title: 'WebAuthn Biometric Passkey Sign-In',
+        raw: 'Users should be able to log in quickly with FaceID or TouchID instead of passwords. Make it seamless and handle device errors properly.',
+      },
+      'PAY-204': {
+        key: 'PAY-204',
+        title: 'PSD2 Idempotent Payment Webhook Ingestion',
+        raw: 'As a payment gateway, I want to ingest PSD2 settlement webhooks idempotently so that duplicate callbacks never double-credit a customer ledger.',
+      },
+      'TAX-402': {
+        key: 'TAX-402',
+        title: 'Section 44ADA Presumptive Tax Shield Calculator',
+        raw: 'As a freelance consultant, I want to calculate my Section 44ADA 50% presumptive taxable income and advance tax schedule so that I avoid interest penalties.',
+      },
+      'KYC-305': {
+        key: 'KYC-305',
+        title: 'Video eKYC OCR Confidence & Manual Fallback Gate',
+        raw: 'Onboarding needs fast Aadhaar OCR scanning. If lighting is bad or confidence is low, route the applicant to a live agent queue without losing uploaded frames.',
+      },
+    };
+
+    const WEASEL_WORDS = ['quickly', 'fast', 'seamless', 'seamlessly', 'properly', 'etc', 'soon', 'easy', 'user-friendly', 'optimize', 'nice', 'good', 'better'];
+
+    const rawInput = document.getElementById('rawInput');
+    const presetSelect = document.getElementById('presetSelect');
+    const diagnoseBtn = document.getElementById('diagnoseBtn');
+    const wordMeta = document.getElementById('wordMeta');
+    const lintList = document.getElementById('lintList');
+    const totalScoreEl = document.getElementById('totalScore');
+    const readinessBadge = document.getElementById('readinessBadge');
+    const investPanel = document.getElementById('panel-invest');
+    const storyKeyTitle = document.getElementById('storyKeyTitle');
+    const storyBody = document.getElementById('storyBody');
+    const gherkinBody = document.getElementById('gherkinBody');
+    const diffBefore = document.getElementById('diffBefore');
+    const diffAfter = document.getElementById('diffAfter');
+
+    let currentResult = null;
+
+    function analyzeRequirement(text, activeKey) {
+      const clean = text.trim();
+      const lower = clean.toLowerCase();
+      const words = clean ? clean.split(/\s+/) : [];
+      const foundWeasels = WEASEL_WORDS.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(clean));
+
+      const hasRole = /\bas a\b/i.test(clean);
+      const hasWant = /\bi want\b/i.test(clean) || /\bshould be able to\b/i.test(clean) || /\bneeds\b/i.test(clean);
+      const hasValue = /\bso that\b/i.test(clean) || /\bavoid\b/i.test(clean) || /\bin order to\b/i.test(clean);
+      const hasThreshold = /\d+\s*(%|ms|s|sec|seconds|hours|h|mb|kb|min)/i.test(clean);
+      const hasNegativeCase = /\bif\b|\bfail|\berror|\btimeout|\bduplicate|\binvalid|\bfallback|\bwithout\b/i.test(clean);
+      const isTooBig = words.length > 90 || (clean.match(/\band\b/gi) || []).length >= 3;
+
+      const dims = [
+        {
+          name: 'Independent',
+          score: isTooBig ? 10 : 15,
+          max: 15,
+          note: isTooBig ? 'Multiple capabilities detected; consider splitting.' : 'Single cohesive capability boundary.',
+        },
+        {
+          name: 'Negotiable',
+          score: /must use|hardcode|table column/i.test(clean) ? 10 : 15,
+          max: 15,
+          note: 'Focused on outcome rather than rigid UI prescription.',
+        },
+        {
+          name: 'Valuable',
+          score: hasRole && hasValue ? 20 : hasRole || hasValue ? 14 : 8,
+          max: 20,
+          note: hasRole && hasValue ? 'Clear persona and measurable outcome.' : 'Add explicit "As a <role> ... so that <value>".',
+        },
+        {
+          name: 'Estimable',
+          score: foundWeasels.length === 0 ? 15 : Math.max(6, 15 - foundWeasels.length * 3),
+          max: 15,
+          note: foundWeasels.length ? `Replace vague terms: ${foundWeasels.join(', ')}.` : 'Clear scope with minimal ambiguity.',
+        },
+        {
+          name: 'Small',
+          score: isTooBig ? 8 : 15,
+          max: 15,
+          note: isTooBig ? 'Exceeds single-sprint slice size.' : 'Fits comfortably within a single sprint.',
+        },
+        {
+          name: 'Testable',
+          score: (hasThreshold ? 10 : 5) + (hasNegativeCase ? 10 : 4),
+          max: 20,
+          note: hasNegativeCase ? 'Includes failure/edge-case path.' : 'Missing explicit failure or timeout criteria.',
+        },
+      ];
+
+      const total = dims.reduce((a, d) => a + d.score, 0);
+      const lints = [];
+      if (!hasRole) lints.push('Missing user persona ("As a <role>").');
+      if (!hasValue) lints.push('Missing business outcome ("So that <measurable value>").');
+      if (foundWeasels.length) lints.push(`Ambiguous words found: ${foundWeasels.join(', ')} — replace with measurable SLAs.`);
+      if (!hasThreshold) lints.push('No numeric SLA/threshold specified (e.g., < 500ms, >= 85% confidence).');
+      if (!hasNegativeCase) lints.push('Missing negative/fallback path (timeout, invalid input, or retry behavior).');
+      if (lints.length === 0) lints.push('Zero critical ambiguities detected. Ready for Sprint Planning.');
+
+      const preset = activeKey && PRESETS[activeKey];
+      const key = preset ? preset.key : 'STORY-NEW';
+      const title = preset ? preset.title : (clean.split(/[.!?]/)[0].slice(0, 68) || 'Refined User Story');
+
+      const roleText = hasRole ? clean.match(/as a ([^,]+)/i)?.[1] || 'user' : 'authenticated user';
+      const capabilityText = clean.replace(/^as a [^,]+,\s*/i, '').split(/so that/i)[0].trim().replace(/\.$/, '');
+      const valueText = hasValue ? (clean.split(/so that/i)[1] || 'the workflow completes reliably').trim().replace(/\.$/, '') : 'the workflow completes within measurable SLA bounds';
+
+      const acs = [
+        `Given a ${roleText}, when executing "${capabilityText}", the primary path completes within <= 2s p95 latency.`,
+        hasNegativeCase
+          ? 'When an error, timeout, or low-confidence condition occurs, display an actionable fallback without data loss.'
+          : 'When validation or downstream API fails (HTTP 4xx/5xx), return a structured error and preserve user state.',
+        'Emit an audit/telemetry event with correlation ID and outcome status for observability.',
+      ];
+
+      const feature = [
+        `Feature: ${key} - ${title}`,
+        ``,
+        `  Scenario: Happy path completes within SLA`,
+        `    Given an active ${roleText}`,
+        `    When the user triggers "${capabilityText.slice(0, 72)}"`,
+        `    Then the system completes the operation within <= 2000ms`,
+        `    And records a structured telemetry event`,
+        ``,
+        `  Scenario: Graceful fallback on failure or invalid state`,
+        `    Given an active ${roleText}`,
+        `    When the downstream check fails or times out`,
+        `    Then the system preserves input state and surfaces a clear recovery action`,
+      ].join('\n');
+
+      return { key, title, clean, words: words.length, dims, total, lints, roleText, capabilityText, valueText, acs, feature };
+    }
+
+    function render() {
+      const text = rawInput.value;
+      const res = analyzeRequirement(text, presetSelect.value);
+      currentResult = res;
+
+      wordMeta.textContent = `${res.words} words`;
+      diagnoseBtn.disabled = res.words === 0;
+
+      lintList.innerHTML = res.lints.map((l) => `<li>${l}</li>`).join('');
+      totalScoreEl.textContent = res.total;
+
+      if (res.total >= 80) {
+        readinessBadge.textContent = 'READY FOR SPRINT';
+        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+      } else if (res.total >= 60) {
+        readinessBadge.textContent = 'NEEDS REFINEMENT';
+        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400';
+      } else {
+        readinessBadge.textContent = 'BLOCKED FROM SPRINT';
+        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400';
+      }
+
+      investPanel.innerHTML = res.dims.map((d) => {
+        const pct = Math.round((d.score / d.max) * 100);
+        const pass = pct >= 80;
+        const badgeCls = pass
+          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400';
+        const barCls = pass ? 'bg-emerald-500' : 'bg-amber-500';
+        return `
+          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">${d.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold tabular-nums ${badgeCls}">${d.score}/${d.max}</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+              <div style="width:${pct}%" class="h-full ${barCls}"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${d.note}</p>
+          </div>
+        `;
+      }).join('');
+
+      storyKeyTitle.textContent = `${res.key} · ${res.title}`;
+      storyBody.innerHTML = `
+        <p><strong>As a</strong> ${res.roleText}, <strong>I want</strong> ${res.capabilityText}, <strong>so that</strong> ${res.valueText}.</p>
+        <div>
+          <div class="font-semibold mb-1">Acceptance Criteria</div>
+          <ul class="list-disc pl-4 space-y-1">${res.acs.map((a) => `<li>${a}</li>`).join('')}</ul>
+        </div>
+      `;
+
+      gherkinBody.textContent = res.feature;
+      diffBefore.textContent = res.clean || 'No requirement entered.';
+      diffAfter.innerHTML = storyBody.innerHTML;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'tab-btn px-2.5 py-1 rounded text-xs font-medium bg-white dark:bg-[#11131b] border border-[#e2e8f0] dark:border-white/10'
+            : 'tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500';
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`panel-${target}`).classList.remove('hidden');
+      });
+    });
+
+    presetSelect.addEventListener('change', () => {
+      const p = PRESETS[presetSelect.value];
+      if (p) {
+        rawInput.value = p.raw;
+        render();
+      }
+    });
+
+    rawInput.addEventListener('input', () => {
+      presetSelect.value = '';
+      render();
+    });
+
+    diagnoseBtn.addEventListener('click', render);
+    clearBtn.addEventListener('click', () => {
+      presetSelect.value = '';
+      rawInput.value = '';
+      render();
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', (e) => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      e.target.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    function copyWithFeedback(btn, text, original) {
+      navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = original; }, 1600);
+    }
+
+    document.getElementById('copyStoryBtn').addEventListener('click', (e) => {
+      if (!currentResult) return;
+      const md = `### ${currentResult.key}: ${currentResult.title}\n\nAs a ${currentResult.roleText}, I want ${currentResult.capabilityText}, so that ${currentResult.valueText}.\n\n**Acceptance Criteria:**\n${currentResult.acs.map((a) => `- ${a}`).join('\n')}`;
+      copyWithFeedback(e.target, md, 'Copy Jira Markdown');
+    });
+
+    document.getElementById('copyFeatureBtn').addEventListener('click', (e) => {
+      if (!currentResult) return;
+      copyWithFeedback(e.target, currentResult.feature, 'Copy .feature');
+    });
+
+    document.getElementById('csvBtn').addEventListener('click', () => {
+      if (!currentResult) return;
+      const csv = `Key,Summary,INVEST_Score,Acceptance_Criteria\n"${currentResult.key}","${currentResult.title.replace(/"/g, '""')}",${currentResult.total},"${currentResult.acs.join(' | ').replace(/"/g, '""')}"\n`;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentResult.key}_Jira_Import.csv`;
+      a.click();
+    });
+
+    // Load default preset on boot
+    rawInput.value = PRESETS['SPEC-402'].raw;
+    render();
+  </script>
+</body>
 </html>
