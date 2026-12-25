@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">548</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">552</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -1341,6 +1341,47 @@
   // ----------------------------------------------------
   const defaultApplications = [
             {
+                id: "app-538",
+                company: "RWS",
+                role: "Scrum Master",
+                location: "Indore, India",
+                platform: "LinkedIn Easy Apply",
+                dateApplied: "2026-12-25",
+                status: "Applied",
+                url: "https://www.linkedin.com/jobs/view/4506143664"
+            },
+            {
+                id: "app-539",
+                company: "BrandMuscle",
+                role: "Scrum Master",
+                location: "Pune / Bengaluru / Noida, India",
+                platform: "Naukri",
+                dateApplied: "2026-12-25",
+                status: "Applied",
+                url: "https://www.naukri.com/job-listings-scrum-master-brandmuscle-india-private-limited-noida-pune-bengaluru-2-to-5-years-231226916952"
+            },
+            {
+                id: "app-540",
+                company: "Converse Placement Services India Private Limited",
+                role: "Scrum Master",
+                location: "Bengaluru, India",
+                platform: "Foundit Quick Apply",
+                dateApplied: "2026-12-25",
+                status: "Applied",
+                url: "https://www.foundit.in/srp/results?query=%22Scrum+Master%22&sort=1"
+            },
+            {
+                id: "app-541",
+                company: "Candidzone",
+                role: "Scrum Master / Delivery Manager",
+                location: "Qatar",
+                platform: "Mac Mail",
+                dateApplied: "2026-12-25",
+                status: "Applied",
+                url: "mailto:resume@candidzone.net"
+            },
+
+            {
                 id: "app-534",
                 company: "Talent Arabia",
                 role: "IT Project Manager / Scrum Master - Core Banking",
@@ -2417,7 +2458,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v64");
+      const stored = localStorage.getItem("apptracker_data_v65");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2438,7 +2479,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v64", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v65", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
