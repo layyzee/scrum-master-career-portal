@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpecForge — Sprint Readiness Gate &amp; BDD Generator</title>
+  <title>SpecForge — Sprint Readiness Gate &amp; Story Splitter</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,11 +29,10 @@
 </head>
 <body class="min-h-screen bg-[#f8fafc] dark:bg-[#09090b] text-[#0f172a] dark:text-slate-100 font-sans antialiased">
 
-  <!-- Top App Bar -->
+  <!-- Top App Bar (Stitch SpecForge Design System) -->
   <header class="sticky top-0 z-30 border-b border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] px-4 sm:px-6 py-2.5">
-    <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <!-- Geometric Forge Prism SVG Mark -->
         <svg class="w-6 h-6 text-[#4f46e5] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
           <path d="M3 7l9 5 9-5" />
@@ -42,7 +41,7 @@
         <div class="flex items-center gap-2">
           <span class="text-sm font-semibold tracking-tight">SpecForge</span>
           <span class="hidden md:inline text-xs text-slate-400">·</span>
-          <span class="hidden md:inline text-xs text-slate-500 dark:text-slate-400">Sprint Readiness Gate</span>
+          <span class="hidden md:inline text-xs text-slate-500 dark:text-slate-400">Sprint Readiness Gate &amp; Story Splitter</span>
         </div>
       </div>
 
@@ -60,43 +59,49 @@
           <span>Dark</span>
         </button>
 
+        <button id="sendApexBtn" type="button" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="send" class="w-3.5 h-3.5 text-[#4f46e5]"></i>
+          <span>Send to Apex Agile</span>
+        </button>
+
         <button id="csvBtn" type="button" class="h-8 px-3 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Export Jira CSV</span>
+          <span id="csvBtnLabel">Export Backlog CSV (1)</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-[1400px] mx-auto p-4 sm:p-6 space-y-5">
+  <main class="max-w-[1440px] mx-auto p-4 sm:p-6 space-y-5">
 
-    <!-- Plain-English Purpose Strip -->
-    <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-        <i data-lucide="shield-check" class="w-4 h-4 text-[#4f46e5] shrink-0"></i>
-        <span><strong>Why use this in Backlog Refinement:</strong> Catch missing edge cases and vague SLAs <em>before</em> a ticket enters your sprint and blocks QA.</span>
-      </div>
-      <span class="font-mono text-[11px] text-slate-400">DoR Threshold: &ge; 80 / 100</span>
+    <!-- Status Toast Banner (when syncing to Apex or Queue) -->
+    <div id="toastBar" class="hidden rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
+      <span id="toastText"></span>
+      <button id="toastClose" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
     </div>
 
-    <!-- Two-Column Workspace -->
+    <!-- Two-Column Workspace (40% / 60% Stitch Layout) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Left: Raw PM Input -->
-      <div class="lg:col-span-5 rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-sm font-semibold">1. Rough PM / Slack Requirement</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Paste a raw ticket or pick a sample above</p>
+      <!-- Left Column (40% -> 5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- 1. Rough PM / Slack Ticket -->
+        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-sm font-semibold">1. Rough PM / Slack Ticket</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Paste any rough requirement to gate before sprint</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="wordMeta" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[11px] font-mono text-slate-500 tabular-nums">0 words</span>
+              <button id="clearBtn" type="button" class="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white">Clear</button>
+            </div>
           </div>
-          <button id="clearBtn" type="button" class="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white">Clear</button>
-        </div>
 
-        <textarea id="rawInput" rows="6" placeholder="e.g. As a mobile banking user, I want to lock my debit card within 500ms so that I can prevent unauthorized charges if lost." class="w-full rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] p-3 text-xs leading-relaxed focus:outline-none focus:border-[#4f46e5]"></textarea>
+          <textarea id="rawInput" rows="5" placeholder="e.g. As a mobile banking user, I want to lock my debit card within 500ms so that I can prevent unauthorized charges if lost." class="w-full rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] p-3 text-xs leading-relaxed focus:outline-none focus:border-[#4f46e5]"></textarea>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="wordMeta" class="text-[11px] font-mono text-slate-500 tabular-nums">0 words</span>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="autoFixBtn" type="button" class="h-8 px-3 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
               <span>Auto-Fix to Ready</span>
@@ -104,47 +109,83 @@
             <button id="diagnoseBtn" type="button" class="h-8 px-3 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-medium disabled:opacity-40 transition-colors">
               Diagnose
             </button>
+            <button id="addQueueBtn" type="button" class="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium inline-flex items-center gap-1.5 ml-auto">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add to Queue</span>
+            </button>
           </div>
         </div>
 
-        <!-- Blockers / Gaps -->
-        <div class="rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5 p-3.5 space-y-2 text-xs">
-          <div class="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#4f46e5]"></i>
-            <span>Definition of Ready (DoR) Audit</span>
+        <!-- 2. Interactive Definition of Ready (DoR) Checklist -->
+        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-[#4f46e5]"></i>
+              <span>Definition of Ready (DoR)</span>
+            </h2>
+            <span id="dorCount" class="text-[11px] font-mono text-slate-500 tabular-nums">0 / 4 checked</span>
           </div>
-          <ul id="lintList" class="space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+          <div id="dorChecklist" class="space-y-2 text-xs"></div>
         </div>
+
+        <!-- 3. Refined Backlog Queue (persisted in localStorage) -->
+        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[#e2e8f0] dark:border-white/10 flex items-center justify-between">
+            <h2 class="text-sm font-semibold">Refined Backlog Queue</h2>
+            <span id="queueMeta" class="text-[11px] font-mono text-slate-500 tabular-nums">0 SP total</span>
+          </div>
+          <div id="queueList" class="divide-y divide-slate-100 dark:divide-white/5 text-xs"></div>
+        </div>
+
       </div>
 
-      <!-- Right: Diagnostic Output -->
+      <!-- Right Column (60% -> 7 cols) -->
       <div class="lg:col-span-7 space-y-4">
 
-        <!-- Score Header + Tab Bar -->
-        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">Sprint Readiness Score</div>
-              <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span id="totalScore" class="text-3xl font-semibold tabular-nums">74</span>
-                <span class="text-xs text-slate-400">/ 100</span>
+        <!-- Summary Header Card -->
+        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+              <div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Sprint Readiness</div>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span id="totalScore" class="text-3xl font-semibold tabular-nums">74</span>
+                  <span class="text-xs text-slate-400">/ 100</span>
+                </div>
               </div>
+              <span id="readinessBadge" class="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                NEEDS REFINEMENT
+              </span>
+              <span id="pointsBadge" class="px-2.5 py-1 rounded text-xs font-mono font-medium bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 tabular-nums">
+                Est: 3 SP
+              </span>
+              <span id="riskBadge" class="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                Spillover: MEDIUM
+              </span>
             </div>
-            <span id="readinessBadge" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400">
-              NEEDS REFINEMENT
-            </span>
           </div>
 
+          <!-- Segmented Tab Bar -->
           <div class="flex flex-wrap gap-1 rounded border border-[#e2e8f0] dark:border-white/10 p-0.5 bg-[#f8fafc] dark:bg-[#09090b]">
             <button type="button" data-tab="invest" class="tab-btn px-2.5 py-1 rounded text-xs font-medium bg-white dark:bg-[#11131b] border border-[#e2e8f0] dark:border-white/10">INVEST</button>
             <button type="button" data-tab="story" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Refined Story</button>
+            <button type="button" data-tab="slices" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Vertical Slices (3)</button>
             <button type="button" data-tab="gherkin" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">QA Test Cases</button>
             <button type="button" data-tab="diff" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Before / After</button>
           </div>
         </div>
 
-        <!-- Tab 1: INVEST Scorecard -->
-        <div id="panel-invest" class="tab-panel grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        <!-- Tab 1: INVEST 3x2 Grid -->
+        <div id="panel-invest" class="tab-panel space-y-4">
+          <div id="investGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2 text-xs">
+            <div class="font-semibold flex items-center gap-1.5">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-[#4f46e5]"></i>
+              <span>Actionable Refinement Notes</span>
+            </div>
+            <ul id="lintList" class="space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
+          </div>
+        </div>
 
         <!-- Tab 2: Refined Jira Story -->
         <div id="panel-story" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
@@ -158,7 +199,22 @@
           <div id="storyBody" class="text-xs space-y-3 leading-relaxed text-slate-700 dark:text-slate-300"></div>
         </div>
 
-        <!-- Tab 3: BDD Gherkin -->
+        <!-- Tab 3: Vertical Slices (Story Splitter) -->
+        <div id="panel-slices" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Vertical Story Splitter</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Decompose into independent, shippable sprint slices</p>
+            </div>
+            <button id="queueSlicesBtn" type="button" class="h-7 px-2.5 rounded bg-[#4f46e5] text-white text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3 h-3"></i>
+              <span>Add All 3 Slices to Queue</span>
+            </button>
+          </div>
+          <div id="slicesList" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab 4: QA Test Cases (.feature) -->
         <div id="panel-gherkin" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold">Executable QA Test Cases (.feature)</h2>
@@ -170,7 +226,7 @@
           <pre id="gherkinBody" class="p-4 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs font-mono leading-relaxed overflow-x-auto"></pre>
         </div>
 
-        <!-- Tab 4: Before / After -->
+        <!-- Tab 5: Before / After -->
         <div id="panel-diff" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2">
             <span class="text-[11px] font-mono uppercase text-rose-600 dark:text-rose-400 font-semibold">Before (Raw Input)</span>
@@ -221,14 +277,34 @@
     const lintList = document.getElementById('lintList');
     const totalScoreEl = document.getElementById('totalScore');
     const readinessBadge = document.getElementById('readinessBadge');
-    const investPanel = document.getElementById('panel-invest');
+    const pointsBadge = document.getElementById('pointsBadge');
+    const riskBadge = document.getElementById('riskBadge');
+    const investGrid = document.getElementById('investGrid');
+    const dorChecklist = document.getElementById('dorChecklist');
+    const dorCount = document.getElementById('dorCount');
+    const queueList = document.getElementById('queueList');
+    const queueMeta = document.getElementById('queueMeta');
+    const csvBtnLabel = document.getElementById('csvBtnLabel');
     const storyKeyTitle = document.getElementById('storyKeyTitle');
     const storyBody = document.getElementById('storyBody');
+    const slicesList = document.getElementById('slicesList');
     const gherkinBody = document.getElementById('gherkinBody');
     const diffBefore = document.getElementById('diffBefore');
     const diffAfter = document.getElementById('diffAfter');
+    const toastBar = document.getElementById('toastBar');
+    const toastText = document.getElementById('toastText');
 
     let currentResult = null;
+    let queue = JSON.parse(localStorage.getItem('specforge_queue_v2') || 'null') || [
+      { key: 'SPEC-398', title: 'Webhook Retry & Dead-Letter Policy', score: 92, points: 3, ac: 'Retry 3x with exponential backoff; route failures to DLQ.' },
+    ];
+    let manualDorOverrides = {};
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastBar.classList.remove('hidden');
+    }
+    document.getElementById('toastClose').onclick = () => toastBar.classList.add('hidden');
 
     function articleFor(word) {
       return /^[aeiou]/i.test(word.trim()) ? 'an' : 'a';
@@ -257,18 +333,21 @@
       const slaMatch = clean.match(/(\d+\s*(?:ms|s|sec|seconds|%|l|mb|kb|min|hours|h))/i);
       const hasThreshold = Boolean(slaMatch);
       const hasNegativeCase = /\bif\b|\bfail|\berror|\btimeout|\bduplicate|\binvalid|\bfallback|\bwithout\b|\bexceed/i.test(clean);
-      const isTooBig = words.length > 90 || (clean.match(/\band\b/gi) || []).length >= 3;
+      const isTooBig = words.length > 75 || (clean.match(/\band\b/gi) || []).length >= 3;
 
       const dims = [
-        { name: 'Independent', score: isTooBig ? 10 : 15, max: 15, note: isTooBig ? 'Multiple capabilities detected; consider splitting.' : 'Single cohesive capability boundary.' },
-        { name: 'Negotiable', score: /must use|hardcode|table column/i.test(clean) ? 10 : 15, max: 15, note: 'Focused on outcome rather than rigid UI prescription.' },
-        { name: 'Valuable', score: hasRole && hasValue ? 20 : hasRole || hasValue ? 14 : 8, max: 20, note: hasRole && hasValue ? 'Clear persona and measurable outcome.' : 'Add explicit "As a [role] ... so that [value]".' },
+        { name: 'Independent', score: isTooBig ? 10 : 15, max: 15, note: isTooBig ? 'Multiple capabilities; split vertically.' : 'Single cohesive capability boundary.' },
+        { name: 'Negotiable', score: /must use|hardcode|table column/i.test(clean) ? 10 : 15, max: 15, note: 'Focused on outcome rather than rigid UI.' },
+        { name: 'Valuable', score: hasRole && hasValue ? 20 : hasRole || hasValue ? 14 : 8, max: 20, note: hasRole && hasValue ? 'Clear persona and business outcome.' : 'Add "As a [role] ... so that [value]".' },
         { name: 'Estimable', score: foundWeasels.length === 0 ? 15 : Math.max(6, 15 - foundWeasels.length * 3), max: 15, note: foundWeasels.length ? `Replace vague terms: ${foundWeasels.join(', ')}.` : 'Clear scope with minimal ambiguity.' },
         { name: 'Small', score: isTooBig ? 8 : 15, max: 15, note: isTooBig ? 'Exceeds single-sprint slice size.' : 'Fits comfortably within a single sprint.' },
         { name: 'Testable', score: (hasThreshold ? 10 : 5) + (hasNegativeCase ? 10 : 4), max: 20, note: hasNegativeCase ? 'Includes failure/edge-case path.' : 'Missing explicit failure or timeout criteria.' },
       ];
 
       const total = dims.reduce((a, d) => a + d.score, 0);
+      const points = isTooBig ? 8 : total < 75 ? 5 : words.length > 32 ? 3 : 2;
+      const risk = total >= 80 && !isTooBig ? 'LOW' : total >= 65 ? 'MEDIUM' : 'HIGH';
+
       const lints = [];
       if (!hasRole) lints.push('Missing user persona ("As a [role]").');
       if (!hasValue) lints.push('Missing business outcome ("So that [measurable value]").');
@@ -279,7 +358,7 @@
 
       const preset = activeKey && PRESETS[activeKey];
       const key = preset ? preset.key : 'STORY-NEW';
-      const title = preset ? preset.title : (clean.split(/[.!?]/)[0].slice(0, 68) || 'Refined User Story');
+      const title = preset ? preset.title : (clean.split(/[.!?]/)[0].slice(0, 64) || 'Refined User Story');
 
       const roleText = hasRole ? (clean.match(/as\s+(?:an?|the)\s+([^,]+)/i)?.[1] || 'user').trim() : 'authenticated user';
       const capabilityText = extractCapability(clean);
@@ -297,6 +376,12 @@
         'Emit a structured telemetry event with correlation ID and outcome status.',
       ];
 
+      const slices = [
+        { key: `${key}-S1`, title: `${title}: Core Happy Path`, points: 2, badge: 'Core Value', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', ac: acs[0] },
+        { key: `${key}-S2`, title: `${title}: Error & Fallback Guard`, points: 2, badge: 'Resilience', cls: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400', ac: acs[1] },
+        { key: `${key}-S3`, title: `${title}: Audit & SLA Telemetry`, points: 1, badge: 'Observability', cls: 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300', ac: acs[2] },
+      ];
+
       const feature = [
         `Feature: ${key} - ${title}`,
         ``,
@@ -312,7 +397,52 @@
         `    Then the system preserves input state and triggers the fallback path`,
       ].join('\n');
 
-      return { key, title, clean, words: words.length, dims, total, lints, roleText, capabilityText, valueText, acs, feature };
+      const dor = [
+        { id: 'persona', label: 'Clear User Persona & Business Value', auto: hasRole && hasValue },
+        { id: 'sla', label: 'Measurable SLA / Numeric Threshold', auto: hasThreshold },
+        { id: 'negative', label: 'Negative & Fallback Edge Cases', auto: hasNegativeCase },
+        { id: 'small', label: 'Small Enough for 1 Sprint (<= 5 SP)', auto: !isTooBig },
+      ];
+
+      return { key, title, clean, words: words.length, dims, total, points, risk, lints, roleText, capabilityText, valueText, acs, slices, feature, dor };
+    }
+
+    function renderQueue() {
+      localStorage.setItem('specforge_queue_v2', JSON.stringify(queue));
+      const totalSp = queue.reduce((a, q) => a + (q.points || 0), 0);
+      queueMeta.textContent = `${queue.length} tickets · ${totalSp} SP`;
+      csvBtnLabel.textContent = `Export Backlog CSV (${queue.length})`;
+
+      if (!queue.length) {
+        queueList.innerHTML = '<div class="p-4 text-slate-400 text-center">No tickets queued yet. Click "Add to Queue".</div>';
+        return;
+      }
+
+      queueList.innerHTML = queue.map((q, idx) => `
+        <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#f8fafc] dark:hover:bg-white/5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-semibold text-[#4f46e5] dark:text-indigo-400">${q.key}</span>
+              <span class="font-medium truncate">${q.title}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 font-mono text-[11px] tabular-nums">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">${q.score}/100</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10">${q.points} SP</span>
+            <button type="button" data-del="${idx}" aria-label="Remove from queue" class="text-slate-400 hover:text-rose-600 p-0.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      queueList.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          queue.splice(Number(btn.getAttribute('data-del')), 1);
+          renderQueue();
+        });
+      });
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function render() {
@@ -326,19 +456,48 @@
 
       lintList.innerHTML = res.lints.map((l) => `<li>${l}</li>`).join('');
       totalScoreEl.textContent = res.total;
+      pointsBadge.textContent = `Est: ${res.points} SP`;
 
       if (res.total >= 80) {
         readinessBadge.textContent = 'READY FOR SPRINT';
-        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
       } else if (res.total >= 60) {
         readinessBadge.textContent = 'NEEDS REFINEMENT';
-        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400';
+        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400';
       } else {
         readinessBadge.textContent = 'BLOCKED FROM SPRINT';
-        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400';
+        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400';
       }
 
-      investPanel.innerHTML = res.dims.map((d) => {
+      riskBadge.textContent = `Spillover: ${res.risk}`;
+      riskBadge.className = res.risk === 'LOW'
+        ? 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+        : res.risk === 'MEDIUM'
+        ? 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400'
+        : 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400';
+
+      // DoR Checklist
+      let checkedCount = 0;
+      dorChecklist.innerHTML = res.dor.map((item) => {
+        const checked = manualDorOverrides[item.id] !== undefined ? manualDorOverrides[item.id] : item.auto;
+        if (checked) checkedCount++;
+        return `
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" data-dor="${item.id}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-[#4f46e5] focus:ring-[#4f46e5]" />
+            <span class="${checked ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500'}">${item.label}</span>
+          </label>
+        `;
+      }).join('');
+      dorCount.textContent = `${checkedCount} / ${res.dor.length} checked`;
+      dorChecklist.querySelectorAll('[data-dor]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          manualDorOverrides[cb.getAttribute('data-dor')] = cb.checked;
+          render();
+        });
+      });
+
+      // INVEST 3x2 Grid
+      investGrid.innerHTML = res.dims.map((d) => {
         const pct = Math.round((d.score / d.max) * 100);
         const pass = pct >= 80;
         const badgeCls = pass
@@ -373,10 +532,27 @@
         </div>
       `;
 
+      slicesList.innerHTML = res.slices.map((s) => `
+        <div class="p-4 rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-mono font-semibold text-[#4f46e5] dark:text-indigo-400">${s.key}</span>
+              <span class="font-semibold">${s.title}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono">
+              <span class="px-1.5 py-0.5 rounded ${s.cls}">${s.badge}</span>
+              <span class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-[#e2e8f0] dark:border-white/10 tabular-nums">${s.points} SP</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">${s.ac}</p>
+        </div>
+      `).join('');
+
       gherkinBody.textContent = res.feature;
       diffBefore.textContent = res.clean || 'No requirement entered.';
       diffAfter.innerHTML = storyBody.innerHTML;
 
+      renderQueue();
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -391,7 +567,64 @@
           .trim();
         rawInput.value = `As ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${cleanedCap} within 500ms so that ${currentResult.valueText}. If the request fails or times out, display an actionable fallback without data loss.`;
       }
+      manualDorOverrides = {};
       render();
+      showToast('Auto-Fixed ticket to Sprint-Ready status with measurable SLA & fallback path.');
+    });
+
+    document.getElementById('addQueueBtn').addEventListener('click', () => {
+      if (!currentResult || !currentResult.clean) return;
+      const existsIdx = queue.findIndex((q) => q.key === currentResult.key);
+      const item = {
+        key: currentResult.key,
+        title: currentResult.title,
+        score: currentResult.total,
+        points: currentResult.points,
+        ac: currentResult.acs.join(' | '),
+      };
+      if (existsIdx >= 0) queue[existsIdx] = item;
+      else queue.unshift(item);
+      renderQueue();
+      showToast(`Saved ${item.key} (${item.score}/100, ${item.points} SP) to Refined Backlog Queue.`);
+    });
+
+    document.getElementById('queueSlicesBtn').addEventListener('click', () => {
+      if (!currentResult) return;
+      for (const s of currentResult.slices.slice().reverse()) {
+        if (!queue.some((q) => q.key === s.key)) {
+          queue.unshift({ key: s.key, title: s.title, score: Math.max(85, currentResult.total), points: s.points, ac: s.ac });
+        }
+      }
+      renderQueue();
+      showToast(`Added 3 vertical slices (${currentResult.key}-S1..S3) to Refined Backlog Queue.`);
+    });
+
+    document.getElementById('sendApexBtn').addEventListener('click', async () => {
+      if (!currentResult) return;
+      const payload = {
+        title: `${currentResult.key}: ${currentResult.title}`,
+        description: `As ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${currentResult.capabilityText}, so that ${currentResult.valueText}.`,
+        story_points: currentResult.points,
+        type: 'story',
+        acceptance_criteria: currentResult.acs.join('\n'),
+      };
+      try {
+        const res = await fetch('http://127.0.0.1:3004/api/issues', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          showToast(`Pushed ${currentResult.key} directly to local Apex Agile (:3004)!`);
+          return;
+        }
+      } catch {
+        // Fallback when running publicly on GitHub Pages without local :3004
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).catch(() => {});
+      }
+      showToast('Apex Agile (:3004) not running locally — copied structured Apex Agile JSON payload to clipboard.');
     });
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -412,12 +645,14 @@
       const p = PRESETS[presetSelect.value];
       if (p) {
         rawInput.value = p.raw;
+        manualDorOverrides = {};
         render();
       }
     });
 
     rawInput.addEventListener('input', () => {
       presetSelect.value = '';
+      manualDorOverrides = {};
       render();
     });
 
@@ -425,6 +660,7 @@
     clearBtn.addEventListener('click', () => {
       presetSelect.value = '';
       rawInput.value = '';
+      manualDorOverrides = {};
       render();
     });
 
@@ -450,7 +686,7 @@
 
     document.getElementById('copyStoryBtn').addEventListener('click', (e) => {
       if (!currentResult) return;
-      const md = `### ${currentResult.key}: ${currentResult.title}\n\nAs ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${currentResult.capabilityText}, so that ${currentResult.valueText}.\n\n**Acceptance Criteria:**\n${currentResult.acs.map((a) => `- ${a}`).join('\n')}`;
+      const md = `### ${currentResult.key}: ${currentResult.title}\n\nAs ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${currentResult.capabilityText}, so that ${currentResult.valueText}.\n\n**Story Points:** ${currentResult.points} SP\n**Acceptance Criteria:**\n${currentResult.acs.map((a) => `- ${a}`).join('\n')}`;
       copyWithFeedback(e.currentTarget, md, 'Copy Jira Markdown');
     });
 
@@ -460,12 +696,16 @@
     });
 
     document.getElementById('csvBtn').addEventListener('click', () => {
-      if (!currentResult) return;
-      const csv = `Key,Summary,INVEST_Score,Acceptance_Criteria\n"${currentResult.key}","${currentResult.title.replace(/"/g, '""')}",${currentResult.total},"${currentResult.acs.join(' | ').replace(/"/g, '""')}"\n`;
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const rows = queue.length ? queue : currentResult ? [{
+        key: currentResult.key, title: currentResult.title, score: currentResult.total, points: currentResult.points, ac: currentResult.acs.join(' | ')
+      }] : [];
+      if (!rows.length) return;
+      const header = 'Key,Summary,INVEST_Score,Story_Points,Acceptance_Criteria\n';
+      const body = rows.map((r) => `"${r.key}","${r.title.replace(/"/g, '""')}",${r.score},${r.points},"${(r.ac || '').replace(/"/g, '""')}"`).join('\n');
+      const blob = new Blob([header + body + '\n'], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${currentResult.key}_Jira_Import.csv`;
+      a.download = `SpecForge_Backlog_${rows.length}_Stories.csv`;
       a.click();
     });
 
