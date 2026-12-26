@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">556</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">557</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2441,7 +2441,8 @@
       { id: 'app-557', company: 'Good co India', role: 'Senior Scrum Master', platform: 'Naukri', location: 'Remote (India)', date: '2026-12-25', status: 'Applied', url: 'https://www.naukri.com/job-listings-senior-scrum-master-good-co-india-india-5-to-10-years-231226014257' },
       { id: 'app-558', company: 'CGI', role: 'Scrum Master / Agile Delivery Lead', platform: 'Naukri', location: 'Bengaluru, India', date: '2026-12-25', status: 'Applied', url: 'https://www.naukri.com/job-listings-scrum-master-agile-delivery-lead-cgi-bengaluru-8-to-10-years-251226007186' },
       { id: 'app-559', company: 'Acuity Analytics', role: 'Scrum Master', platform: 'Naukri', location: 'Hybrid - Chennai', date: '2026-12-25', status: 'Applied', url: 'https://www.naukri.com/job-listings-scrum-master-acuity-analytics-chennai-8-to-13-years-231226028376' },
-      { id: 'app-560', company: 'Acuity Analytics', role: 'Scrum Master', platform: 'LinkedIn Easy Apply', location: 'Chennai, India', date: '2026-12-25', status: 'Applied', url: 'https://www.linkedin.com/jobs/view/4504458046/' }
+      { id: 'app-560', company: 'Acuity Analytics', role: 'Scrum Master', platform: 'LinkedIn Easy Apply', location: 'Chennai, India', date: '2026-12-25', status: 'Applied', url: 'https://www.linkedin.com/jobs/view/4504458046/' },
+      { id: 'app-561', company: 'Sai Dhanvi Agile Corp / CalibreQA', role: 'Scrum Master (Hybrid - Chennai)', platform: 'Direct Recruiter Outreach', location: 'Chennai, India', date: '2026-12-26', status: 'Applied', contact: 'Lakshmi Padmanabhan (hr@calibreqa.com)', url: 'https://www.linkedin.com/posts/lakshmi-padmanabhan-a22216180_scrummaster-share-7542216284797845504-cXU-/' }
     ];
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
@@ -2462,7 +2463,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v66");
+      const stored = localStorage.getItem("apptracker_data_v67");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2483,7 +2484,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v66", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v67", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
