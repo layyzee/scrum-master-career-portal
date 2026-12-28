@@ -1,315 +1,480 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2314161a'/%3E%3Cpath d='M10 22h30l14-6-4 12H34l4 8H26l4 14H20l-4-14h-6z' fill='%23ffb000'/%3E%3C/svg%3E" />
-<meta name="description" content="SpecForge — the sprint readiness gate. Paste a rough ticket, get an INVEST inspection with receipts, a stamped verdict, Gherkin, slices and QA cases. Rule engine by default; AI only if you bring a key." />
-<meta property="og:title" content="SpecForge — Sprint Readiness Gate" />
-<meta property="og:description" content="Ambiguous tickets don't enter the sprint. They get forged — or sent back. Built by Balaji Palani." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d97706'/%3E%3Cpath d='M18 42L32 20l14 22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<meta name="description" content="SpecForge — sprint readiness for product teams. Paste a rough ticket, get an INVEST audit with receipts, a clear verdict, Gherkin, slices and QA cases. Rule engine by default; AI only if you bring a key." />
+<meta property="og:title" content="SpecForge — Sprint Readiness" />
+<meta property="og:description" content="Check whether a ticket is ready for the sprint — with the evidence shown. Built by Balaji Palani." />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary" />
-<title>SpecForge — Sprint Readiness Gate</title>
+<title>SpecForge — Sprint Readiness</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --amber:#ffb000; --amber-ink:#1a1200; --red:#ff5a3c; --green:#3ddc84;
-    --radius:4px;
-  }
-  [data-theme="dark"]{
-    color-scheme:dark;
-    --bg:#14161a; --bg2:#191c21; --panel:#1e2229; --panel2:#232830;
-    --line:#333a45; --line2:#454f5e; --ink:#e8e6df; --muted:#9aa3ae; --faint:#6b7480;
-    --input:#121418; --code:#101216; --rivet:#4a5464; --grid:transparent;
-    --stamp-ready:#3ddc84; --stamp-not:#ff5a3c;
-    --shadow:0 10px 28px rgba(0,0,0,.45);
+    --accent:#d97706; --accent-hover:#b45309; --accent-ink:#ffffff;
+    --green:#16a34a; --red:#dc2626;
+    --radius:8px; --radius-sm:6px;
   }
   [data-theme="light"]{
     color-scheme:light;
-    --bg:#e9eef3; --bg2:#e2eaf1; --panel:#f4f7fa; --panel2:#eaf0f6;
-    --line:#b9c9d8; --line2:#8fa9c0; --ink:#16324c; --muted:#47657f; --faint:#7290a9;
-    --input:#fbfdff; --code:#eef4f9; --rivet:#8fa9c0;
-    --grid:rgba(38,92,140,.09);
-    --stamp-ready:#0c7a43; --stamp-not:#c93a1e;
-    --shadow:0 10px 24px rgba(22,50,76,.16);
+    --bg:#fafafa; --sidebar:#f4f4f5; --panel:#ffffff; --panel-2:#fafafa;
+    --hover:#f4f4f5; --active:#ececee;
+    --line:#e4e4e7; --line-strong:#d4d4d8;
+    --ink:#18181b; --muted:#52525b; --faint:#8b8b93;
+    --input:#ffffff; --code:#fafafa;
+    --accent-soft:#fffbeb; --accent-line:#fde68a;
+    --green-soft:#f0fdf4; --red-soft:#fef2f2;
+    --shadow:0 1px 2px rgba(24,24,27,.05);
+    --shadow-lg:0 16px 48px rgba(24,24,27,.18),0 2px 8px rgba(24,24,27,.08);
+    --ring-track:#e4e4e7;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --accent:#f59e0b; --accent-hover:#fbbf24; --accent-ink:#1a1200;
+    --green:#4ade80; --red:#f87171;
+    --bg:#0c0c0e; --sidebar:#101013; --panel:#151518; --panel-2:#1a1a1e;
+    --hover:#1c1c20; --active:#232328;
+    --line:#232329; --line-strong:#31313a;
+    --ink:#fafafa; --muted:#a1a1aa; --faint:#71717a;
+    --input:#101013; --code:#101013;
+    --accent-soft:rgba(245,158,11,.10); --accent-line:rgba(245,158,11,.35);
+    --green-soft:rgba(74,222,128,.09); --red-soft:rgba(248,113,113,.09);
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    --shadow-lg:0 16px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4);
+    --ring-track:#26262c;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Archivo",system-ui,sans-serif; font-size:16px; line-height:1.5;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  [data-theme="light"] body, body.blueprint{
-    background-image:
-      linear-gradient(var(--grid) 1px,transparent 1px),
-      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-    background-size:28px 28px;
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
   }
   .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
   button,input,select,textarea{font:inherit;color:inherit}
-  button{min-height:44px;cursor:pointer}
-  a{color:var(--amber)}
-  [data-theme="light"] a{color:#9a6200}
-  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  button{cursor:pointer}
+  a{color:var(--accent)}
+  [data-theme="light"] a{color:var(--accent-hover)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  ::selection{background:var(--accent-soft)}
 
-  /* ---------- top bar ---------- */
+  /* ---------- app shell ---------- */
+  .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+  .main-col{min-width:0;display:flex;flex-direction:column}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    background:var(--sidebar);border-right:1px solid var(--line);
+    padding:14px 10px 12px;display:flex;flex-direction:column;gap:2px;
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 12px}
+  .brand-mark{width:26px;height:26px;flex:none;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+  .brand-mark svg{width:16px;height:16px}
+  .brand-name{font-weight:600;font-size:15px;letter-spacing:-.2px}
+  .workspace{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:7px 10px;margin-bottom:12px;min-height:34px;box-shadow:var(--shadow);
+  }
+  .workspace:hover{border-color:var(--line-strong)}
+  .workspace .ws-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  .workspace .ws-name{font-weight:500;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .workspace .ws-chev{color:var(--faint);font-size:11px}
+  .nav-label{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.4px;text-transform:uppercase;padding:10px 8px 5px}
+  .nav-item{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    background:none;border:none;border-radius:var(--radius-sm);
+    padding:6px 8px;min-height:32px;font-size:13.5px;font-weight:500;color:var(--muted);
+  }
+  .nav-item:hover{background:var(--hover);color:var(--ink)}
+  .nav-item.active{background:var(--active);color:var(--ink)}
+  .nav-item svg{width:16px;height:16px;flex:none;opacity:.85}
+  .nav-item .count{
+    margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);
+    background:var(--active);border-radius:99px;padding:1px 7px;
+  }
+  .nav-item.active .count{background:var(--panel)}
+  .side-preset{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    background:none;border:none;border-radius:var(--radius-sm);
+    padding:6px 8px;min-height:32px;font-size:13px;color:var(--muted);
+  }
+  .side-preset:hover{background:var(--hover);color:var(--ink)}
+  .side-preset.active{background:var(--active);color:var(--ink)}
+  .side-preset .pid{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:var(--ink);flex:none}
+  .side-preset .ptitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-preset .pscore{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .dot.ready{background:var(--green)} .dot.not{background:var(--red)} .dot.idle{background:var(--line-strong)}
+  .sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+  .user-row{display:flex;align-items:center;gap:9px;padding:4px 8px}
+  .avatar{
+    width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:var(--accent-soft);border:1px solid var(--accent-line);
+    color:var(--accent-hover);font-size:10.5px;font-weight:700;letter-spacing:.3px;
+  }
+  [data-theme="dark"] .avatar{color:var(--accent)}
+  .user-row .uname{font-size:13px;font-weight:500;line-height:1.25}
+  .user-row .urole{font-size:11.5px;color:var(--faint);line-height:1.25}
+
+  /* ---------- topbar ---------- */
   .topbar{
-    position:sticky;top:0;z-index:40;background:var(--bg2);
-    border-bottom:2px solid var(--line2);
+    position:sticky;top:0;z-index:40;height:50px;
+    background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:12px;padding:0 18px;
   }
-  .topbar-in{
-    max-width:1240px;margin:0 auto;padding:10px 16px;
-    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  .crumbs{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);min-width:0;white-space:nowrap}
+  .crumbs .here{color:var(--ink);font-weight:600}
+  .crumbs .sep{color:var(--faint)}
+  .search-btn{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:0 8px 0 10px;height:32px;min-width:210px;color:var(--faint);font-size:13px;
+    box-shadow:var(--shadow);
   }
-  .wordmark{font-weight:900;font-size:22px;letter-spacing:-.5px;text-transform:uppercase;line-height:1}
-  .wordmark .forge{color:var(--amber)}
-  [data-theme="light"] .wordmark .forge{color:#b06f00}
-  .gate-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
-  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .search-btn:hover{border-color:var(--line-strong);color:var(--muted)}
+  .search-btn svg{width:14px;height:14px;flex:none}
+  .search-btn .grow{flex:1;text-align:left}
+  kbd{
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;line-height:1;
+    border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;
+    padding:2px 5px;background:var(--panel-2);color:var(--muted);
+  }
   .mini-verdict{
-    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
-    border:2px solid var(--line2);padding:6px 10px;border-radius:2px;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+    border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:var(--panel);
+    white-space:nowrap;
   }
-  .mini-verdict.ready{border-color:var(--stamp-ready);color:var(--stamp-ready)}
-  .mini-verdict.not{border-color:var(--stamp-not);color:var(--stamp-not)}
-  .hazard{height:6px;background:repeating-linear-gradient(45deg,var(--amber) 0 12px,#17181c 12px 24px)}
-  [data-theme="light"] .hazard{background:repeating-linear-gradient(45deg,var(--amber) 0 12px,#16324c 12px 24px)}
+  .mini-verdict .mono{font-size:12px}
+  .icon-btn{
+    width:32px;height:32px;flex:none;display:grid;place-items:center;
+    background:none;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--muted);
+  }
+  .icon-btn:hover{background:var(--hover);color:var(--ink)}
+  .icon-btn svg{width:17px;height:17px}
+  .topbar .avatar{width:28px;height:28px}
+
+  /* ---------- content ---------- */
+  main{padding:22px 22px 10px;max-width:1280px;width:100%;margin:0 auto}
+  .page-head{margin-bottom:18px}
+  .page-head h1{font-size:21px;font-weight:600;letter-spacing:-.3px;margin:0 0 4px}
+  .page-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:76ch}
+  .page-head p b{color:var(--ink);font-weight:600}
+
+  .workbench{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:start}
+  .workbench>*{min-width:0}
+  .stack{display:grid;gap:16px;min-width:0}
+  .stack>*{min-width:0}
+  @media (max-width:1120px){.workbench{grid-template-columns:minmax(0,1fr)}}
+
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px;min-width:0;
+  }
+  .panel-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px}
+  .panel h2{font-size:14px;font-weight:600;letter-spacing:-.1px;margin:0}
+  .panel .hint{color:var(--muted);font-size:13px;margin:2px 0 14px}
+  .panel .hint:last-child{margin-bottom:0}
 
   .btn{
-    background:var(--panel2);border:1.5px solid var(--line2);border-radius:var(--radius);
-    padding:9px 14px;font-weight:700;font-size:14px;color:var(--ink);
-    display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+    display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;white-space:nowrap;
+    box-shadow:var(--shadow);
   }
-  .btn:hover{border-color:var(--amber)}
-  .btn.primary{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
-  .btn.primary:hover{background:#ffc233}
-  .btn.small{min-height:38px;padding:6px 10px;font-size:13px}
-  .btn.danger:hover{border-color:var(--red);color:var(--red)}
-  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn.ghost{border-color:transparent;box-shadow:none;background:none;color:var(--muted)}
+  .btn.ghost:hover{background:var(--hover);color:var(--ink)}
+  .btn.small{height:28px;padding:0 10px;font-size:12.5px}
+  .btn.danger:hover{color:var(--red);border-color:var(--red)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  @media (pointer:coarse){.btn{min-height:38px}.btn.small{min-height:34px}.nav-item,.side-preset{min-height:40px}}
 
-  main{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
-  .tagline{font-size:clamp(24px,4.4vw,40px);font-weight:900;line-height:1.12;letter-spacing:-.8px;margin:6px 0 6px;max-width:22ch}
-  .tagline em{font-style:normal;color:var(--amber)}
-  [data-theme="light"] .tagline em{color:#b06f00}
-  .sub{color:var(--muted);max-width:68ch;margin:0 0 18px;font-size:15.5px}
-  .sub b{color:var(--ink)}
-
-  /* ---------- bench layout ---------- */
-  .bench{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
-  .bench>*{min-width:0}
-  .stack{min-width:0}
-  .stack>*{min-width:0}
-  @media (max-width:920px){.bench{grid-template-columns:minmax(0,1fr)}}
-  .panel{
-    min-width:0;max-width:100%;
-    position:relative;background:var(--panel);border:1.5px solid var(--line);
-    border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;
-  }
-  .panel::before,.panel::after{
-    content:"";position:absolute;width:7px;height:7px;border-radius:50%;
-    background:var(--rivet);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35);top:7px;
-  }
-  .panel::before{left:7px}.panel::after{right:7px}
-  .panel h2{
-    margin:2px 0 4px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;
-    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
-  }
-  .panel h2 .step{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:13px}
-  [data-theme="light"] .panel h2 .step{color:#b06f00}
-  .panel .hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
-  .stack{display:grid;gap:16px}
-
-  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  /* editor */
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
   .preset{
-    max-width:100%;min-width:0;overflow-wrap:break-word;
-    font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
-    background:var(--input);border:1.5px solid var(--line2);border-radius:2px;
-    padding:8px 10px;min-height:40px;color:var(--ink);text-align:left;
+    display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:99px;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--muted);
   }
-  .preset:hover{border-color:var(--amber)}
-  .preset.active{border-color:var(--amber);color:var(--amber)}
-  [data-theme="light"] .preset.active{color:#9a6200}
-  .preset small{display:block;font-family:"Archivo",sans-serif;font-weight:500;color:var(--muted);font-size:11.5px}
-
+  .preset:hover{border-color:var(--line-strong);color:var(--ink)}
+  .preset.active{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+  .preset small{font-family:"Inter",sans-serif;font-weight:400;font-size:11.5px;color:var(--faint)}
+  .field-label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
   textarea#ticket{
-    width:100%;min-height:230px;resize:vertical;background:var(--input);
-    border:1.5px solid var(--line2);border-radius:var(--radius);
-    padding:14px;font-family:"IBM Plex Mono",monospace;font-size:14.5px;line-height:1.65;
+    width:100%;min-height:216px;resize:vertical;background:var(--input);
+    border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:12px 13px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.65;
   }
   textarea#ticket::placeholder{color:var(--faint)}
-  .ticket-meta{display:flex;gap:14px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin:8px 0 12px}
-  .ticket-meta b{color:var(--ink)}
-  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  textarea#ticket:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .ticket-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:9px 0 13px}
+  .ticket-meta b{color:var(--muted);font-weight:600}
+  .ticket-meta .mono{font-size:12px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .actions .spacer{flex:1}
+  .actions + .actions{margin-top:8px}
+  .shortcut-hints{font-size:12px;color:var(--faint);margin:13px 0 0;line-height:2}
+  .shortcut-hints kbd{margin:0 1px}
 
-  /* ---------- verdict ---------- */
-  .verdict-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  .score-num{font-family:"IBM Plex Mono",monospace;font-size:64px;font-weight:600;line-height:1;letter-spacing:-2px}
-  .score-num small{font-size:20px;color:var(--muted);letter-spacing:0}
-  .score-cap{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
-  .stamp{
-    margin-left:auto;font-weight:900;text-transform:uppercase;letter-spacing:3px;
-    font-size:clamp(20px,3.4vw,30px);padding:8px 16px 6px;border:4px double currentColor;
-    border-radius:3px;transform:rotate(-6deg);white-space:nowrap;
+  /* verdict */
+  .verdict-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .ring-wrap{position:relative;width:88px;height:88px;flex:none}
+  .ring-wrap svg{width:88px;height:88px;transform:rotate(-90deg)}
+  .ring-track{fill:none;stroke:var(--ring-track);stroke-width:7}
+  .ring-fill{fill:none;stroke:var(--faint);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .45s ease,stroke .3s ease}
+  .ring-fill.ready{stroke:var(--green)} .ring-fill.not{stroke:var(--red)}
+  .ring-num{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   }
-  .stamp.ready{color:var(--stamp-ready)}
-  .stamp.not{color:var(--stamp-not)}
-  .stamp.idle{color:var(--faint)}
-  @keyframes stampin{0%{transform:rotate(-6deg) scale(1.7);opacity:0}60%{transform:rotate(-6deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) scale(1)}}
-  .stamp.pop{animation:stampin .28s ease-out}
-  .verdict-line{color:var(--muted);font-size:14.5px;margin:12px 0 0}
-  .verdict-line b{color:var(--ink)}
-  .readouts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
-  @media (max-width:520px){.readouts{grid-template-columns:1fr 1fr 1fr;gap:7px}}
-  .readout{background:var(--input);border:1.5px solid var(--line);border-radius:var(--radius);padding:9px 11px}
-  .readout .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
-  .readout .v{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;margin-top:2px}
-  .readout .n{font-size:11.5px;color:var(--faint);line-height:1.35}
+  .ring-num .n{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+  .ring-num .d{font-size:10.5px;color:var(--faint);margin-top:2px}
+  .verdict-side{min-width:0;flex:1}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+    border-radius:99px;padding:4px 12px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--muted);
+  }
+  .badge.ready{background:var(--green-soft);border-color:transparent;color:var(--green)}
+  .badge.not{background:var(--red-soft);border-color:transparent;color:var(--red)}
+  .verdict-line{color:var(--muted);font-size:13.5px;margin:9px 0 0;max-width:52ch}
+  .verdict-line b{color:var(--ink);font-weight:600}
+  .props{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}
+  .prop{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;
+    border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px 10px;background:var(--panel-2);
+  }
+  .prop .k{color:var(--faint);font-weight:500}
+  .prop .v{font-weight:600}
+  .prop .v.risk-low{color:var(--green)} .prop .v.risk-med{color:var(--accent)} .prop .v.risk-high{color:var(--red)}
+  details.scoring{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2);padding:10px 13px}
+  details.scoring summary{cursor:pointer;font-weight:500;font-size:13px;color:var(--muted);min-height:26px;display:flex;align-items:center}
+  details.scoring summary:hover{color:var(--ink)}
+  details.scoring ul{margin:8px 0 4px;padding-left:18px;color:var(--muted);font-size:13px;display:grid;gap:5px}
+  details.scoring b{color:var(--ink);font-weight:600}
 
-  /* ---------- tabs ---------- */
-  .tabs{display:flex;gap:0;overflow-x:auto;max-width:calc(100% + 32px);min-width:0;border-bottom:2px solid var(--line2);margin:4px -16px 0;padding:0 16px;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
+  /* tabs */
+  .tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:-4px -18px 0;padding:0 12px}
   .tab{
-    background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;
-    padding:11px 13px;font-weight:700;font-size:13.5px;color:var(--muted);white-space:nowrap;min-height:46px;
+    background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;
+    padding:9px 10px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;min-height:38px;
   }
   .tab:hover{color:var(--ink)}
-  .tab[aria-selected="true"]{color:var(--amber);border-bottom-color:var(--amber)}
-  [data-theme="light"] .tab[aria-selected="true"]{color:#9a6200;border-bottom-color:#b06f00}
+  .tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
   .tabpane{padding-top:14px}
   .tabpane[hidden]{display:none}
 
   /* INVEST rows */
-  .inv-row{padding:12px 10px;border:1.5px solid var(--line);border-radius:var(--radius);margin-bottom:9px;background:var(--panel2)}
-  .inv-row.flash{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
-  .inv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .inv-letter{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:19px;width:26px;height:26px;line-height:26px;text-align:center;border:1.5px solid var(--line2);border-radius:2px;flex:none;align-self:center}
-  .inv-name{font-weight:900;text-transform:uppercase;letter-spacing:.8px;font-size:14px}
-  .inv-q{color:var(--muted);font-size:13px}
-  .inv-score{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px}
-  .inv-score small{color:var(--muted);font-weight:400}
-  .segs{display:flex;gap:3px;margin:9px 0 8px}
-  .seg{height:10px;flex:1;background:var(--input);border:1px solid var(--line)}
-  .seg.on{background:var(--amber);border-color:var(--amber)}
-  .seg.on.full{background:var(--green);border-color:var(--green)}
-  [data-theme="light"] .seg.on.full{background:#0c7a43;border-color:#0c7a43}
-  .why{margin:0;padding:0;list-style:none;font-size:13.5px;display:grid;gap:3px}
-  .why li{padding-left:22px;position:relative;color:var(--muted)}
-  .why li::before{position:absolute;left:2px;font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .inv-row{padding:12px 0;border-bottom:1px solid var(--line)}
+  .inv-row:first-child{padding-top:2px}
+  .inv-row:last-of-type{border-bottom:none}
+  .inv-row.flash{background:var(--accent-soft);border-radius:var(--radius-sm);padding-left:10px;padding-right:10px;margin:0 -10px}
+  .inv-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .inv-letter{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:12px;
+    width:22px;height:22px;line-height:20px;text-align:center;flex:none;
+    border:1px solid var(--line-strong);border-radius:6px;color:var(--muted);background:var(--panel-2);
+  }
+  .inv-name{font-weight:600;font-size:13.5px}
+  .inv-q{color:var(--faint);font-size:12.5px}
+  .inv-score{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600}
+  .inv-score small{color:var(--faint);font-weight:400}
+  .bar{height:4px;border-radius:99px;background:var(--ring-track);margin:9px 0 9px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .4s ease}
+  .bar i.full{background:var(--green)}
+  .why{margin:0;padding:0;list-style:none;font-size:13px;display:grid;gap:3px}
+  .why li{padding-left:21px;position:relative;color:var(--muted)}
+  .why li::before{position:absolute;left:2px;font-weight:600;font-size:12px;top:1px}
   .why li.pass::before{content:"✓";color:var(--green)}
-  [data-theme="light"] .why li.pass::before{color:#0c7a43}
   .why li.fail::before{content:"✗";color:var(--red)}
-  [data-theme="light"] .why li.fail::before{color:#c93a1e}
-  .why li b{color:var(--ink);font-weight:700}
-  .gap-fix{margin-top:7px;font-size:13px;border-left:3px solid var(--amber);padding:4px 0 4px 10px;color:var(--muted)}
-  .gap-fix b{color:var(--ink)}
+  .why li b{color:var(--ink);font-weight:600}
+  .gap-fix{
+    margin-top:8px;font-size:12.5px;color:var(--muted);
+    background:var(--accent-soft);border:1px solid var(--accent-line);
+    border-radius:var(--radius-sm);padding:7px 10px;
+  }
+  .gap-fix b{color:var(--ink);font-weight:600}
 
-  .empty{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted)}
-  .empty .big{font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--ink);font-size:15px;margin-bottom:5px}
+  .empty{
+    border:1px dashed var(--line-strong);border-radius:var(--radius);
+    padding:28px 20px;text-align:center;color:var(--muted);font-size:13.5px;
+  }
+  .empty .big{font-weight:600;color:var(--ink);font-size:14.5px;margin-bottom:5px}
+  .empty .actions{justify-content:center;margin-top:16px}
 
   pre.block{
-    background:var(--code);border:1.5px solid var(--line);border-radius:var(--radius);
-    padding:14px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.7;
+    background:var(--code);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:13px 14px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.7;
     white-space:pre-wrap;word-break:break-word;margin:0 0 12px;overflow-x:auto;
   }
-  .pane-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+  .pane-label{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 8px}
   .pane-label:first-child{margin-top:0}
-  .story{font-size:16.5px;line-height:1.65;background:var(--input);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
-  .story .ph{color:var(--amber);font-weight:700}
-  [data-theme="light"] .story .ph{color:#9a6200}
-  .kept{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-  .kept .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;border:1.5px solid var(--line2);border-radius:2px;padding:3px 8px;background:var(--input)}
-  .kept .chip b{color:var(--amber)}
-  [data-theme="light"] .kept .chip b{color:#9a6200}
-  ul.dod{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14.5px}
-  ul.dod li{padding-left:28px;position:relative;color:var(--muted)}
-  ul.dod li::before{content:"";position:absolute;left:2px;top:4px;width:13px;height:13px;border:2px solid var(--line2);border-radius:2px}
-  ul.dod li b{color:var(--ink)}
+  .story{font-size:15px;line-height:1.65;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;margin:0 0 12px}
+  .story .ph{color:var(--accent);font-weight:600}
+  [data-theme="light"] .story .ph{color:var(--accent-hover)}
+  .kept{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+  .kept .chip{
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;
+    border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--panel-2);color:var(--muted);
+  }
+  ul.dod{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13.5px}
+  ul.dod li{padding-left:26px;position:relative;color:var(--muted)}
+  ul.dod li::before{content:"";position:absolute;left:2px;top:3px;width:13px;height:13px;border:1.5px solid var(--line-strong);border-radius:4px}
+  ul.dod li b{color:var(--ink);font-weight:600}
 
-  .slice,.qa{border:1.5px solid var(--line);border-radius:var(--radius);background:var(--panel2);padding:13px 15px;margin-bottom:10px}
-  .slice h3,.qa h3{margin:0 0 5px;font-size:15px;font-weight:900}
-  .slice h3 .no,.qa h3 .no{font-family:"IBM Plex Mono",monospace;color:var(--amber);margin-right:8px}
-  [data-theme="light"] .slice h3 .no,[data-theme="light"] .qa h3 .no{color:#9a6200}
-  .slice p,.qa p{margin:0;color:var(--muted);font-size:14px}
-  .qa .type{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);float:right;border:1.5px solid var(--line2);padding:2px 7px;border-radius:2px}
-  .qa dl{margin:9px 0 0;display:grid;gap:5px;font-size:14px}
-  .qa dt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint)}
-  .qa dd{margin:0;color:var(--muted)}
-  .qa dd b{color:var(--ink)}
+  .slice,.qa{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2);padding:13px 15px;margin-bottom:10px}
+  .slice h3,.qa h3{margin:0 0 5px;font-size:13.5px;font-weight:600}
+  .slice h3 .no,.qa h3 .no{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);margin-right:8px}
+  [data-theme="light"] .slice h3 .no,[data-theme="light"] .qa h3 .no{color:var(--accent-hover)}
+  .slice p,.qa p{margin:0;color:var(--muted);font-size:13px}
+  .qa .type{
+    font-size:11px;font-weight:600;color:var(--muted);float:right;
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px;background:var(--panel);
+  }
+  .qa dl{margin:9px 0 0;display:grid;gap:4px;font-size:13px}
+  .qa dt{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.4px}
+  .qa dd{margin:0 0 4px;color:var(--muted)}
 
   .ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:700px){.ba-grid{grid-template-columns:1fr}}
-  .ba-grid pre{height:100%;margin:0}
+  .ba-grid pre{height:calc(100% - 30px);margin:0}
 
-  /* queue */
-  .queue-row{
-    display:flex;gap:12px;align-items:center;flex-wrap:wrap;
-    border:1.5px solid var(--line);border-radius:var(--radius);background:var(--panel2);
-    padding:11px 13px;margin-bottom:9px;
+  /* queue / history rows */
+  .issue-row{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:9px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
+    background:var(--panel);margin-bottom:8px;
   }
-  .queue-row .qid{font-family:"IBM Plex Mono",monospace;font-weight:600}
-  .queue-row .qtitle{font-weight:700}
-  .queue-row .qmeta{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
-  .queue-row .qstatus{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:1px;border:2px solid;padding:3px 8px;border-radius:2px}
-  .qstatus.ready{color:var(--stamp-ready);border-color:var(--stamp-ready)}
-  .qstatus.not{color:var(--stamp-not);border-color:var(--stamp-not)}
-  .queue-row .qbtns{margin-left:auto;display:flex;gap:7px}
+  .issue-row:hover{border-color:var(--line-strong)}
+  .issue-row .qid{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;flex:none}
+  .issue-row .qtitle{font-weight:500;font-size:13.5px;min-width:0}
+  .issue-row .qmeta{font-size:12px;color:var(--faint)}
+  .issue-row .qmeta .mono{font-size:11.5px}
+  .qstatus{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+    border-radius:99px;padding:2px 9px;
+  }
+  .qstatus.ready{background:var(--green-soft);color:var(--green)}
+  .qstatus.not{background:var(--red-soft);color:var(--red)}
+  .issue-row .qbtns{margin-left:auto;display:flex;gap:4px}
+  .queue-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+  .queue-total{font-size:12.5px;color:var(--faint);margin-left:auto}
 
-  footer{max-width:1240px;margin:26px auto 0;padding:0 16px 34px;color:var(--muted);font-size:13.5px}
-  footer .rule{border-top:2px solid var(--line2);padding-top:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+  footer{max-width:1280px;width:100%;margin:14px auto 0;padding:0 22px 30px;color:var(--faint);font-size:12.5px}
+  footer .rule{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 
   /* settings dialog */
   dialog{
-    background:var(--panel);color:var(--ink);border:2px solid var(--line2);border-radius:6px;
-    padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;box-shadow:var(--shadow);
+    background:var(--panel);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;
+    padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;box-shadow:var(--shadow-lg);
   }
-  dialog::backdrop{background:rgba(8,10,12,.66)}
+  dialog::backdrop{background:rgba(12,12,14,.5)}
   .dlg-in{padding:22px}
-  .dlg-in h2{margin:0 0 6px;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}
-  .dlg-in p{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .dlg-in h2{margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-.2px}
+  .dlg-in p{color:var(--muted);font-size:13.5px;margin:0 0 14px}
   .field{margin-bottom:14px}
-  .field label{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
   .field input{
-    width:100%;background:var(--input);border:1.5px solid var(--line2);border-radius:var(--radius);
-    padding:11px 12px;font-family:"IBM Plex Mono",monospace;font-size:14px;min-height:46px;
+    width:100%;background:var(--input);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:8px 11px;font-family:"IBM Plex Mono",monospace;font-size:13px;height:36px;
   }
-  .disclosure{border:1.5px solid var(--amber);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;color:var(--muted);margin-bottom:16px}
-  .disclosure b{color:var(--ink)}
+  .field input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .disclosure{
+    border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:var(--radius-sm);
+    padding:11px 13px;font-size:13px;color:var(--muted);margin-bottom:16px;
+  }
+  .disclosure b{color:var(--ink);font-weight:600}
   .dlg-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #keyState{font-size:12.5px}
+
+  /* command palette */
+  .palette-backdrop{
+    position:fixed;inset:0;z-index:90;background:rgba(12,12,14,.45);
+    display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;
+  }
+  .palette-backdrop[hidden]{display:none}
+  .palette{
+    width:min(560px,100%);background:var(--panel);border:1px solid var(--line-strong);
+    border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;
+  }
+  .palette-input-row{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+  .palette-input-row svg{width:16px;height:16px;color:var(--faint);flex:none}
+  #paletteInput{
+    flex:1;border:none;background:none;height:50px;font-size:15px;outline:none;min-width:0;
+  }
+  #paletteInput::placeholder{color:var(--faint)}
+  .palette-list{max-height:340px;overflow-y:auto;padding:6px}
+  .palette-item{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:none;border:none;border-radius:var(--radius-sm);
+    padding:8px 10px;min-height:38px;font-size:13.5px;color:var(--ink);
+  }
+  .palette-item .p-ctx{font-size:11.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;flex:none;width:74px}
+  .palette-item .p-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .palette-item .p-hint{font-size:12px;color:var(--faint)}
+  .palette-item.selected{background:var(--hover)}
+  .palette-empty{padding:22px;text-align:center;color:var(--faint);font-size:13.5px}
+  .palette-foot{
+    display:flex;gap:16px;padding:9px 14px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--faint);background:var(--panel-2);
+  }
 
   .toast{
-    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    transform:translate(-50%,80px);z-index:80;background:var(--ink);color:var(--bg);
-    font-weight:700;font-size:14px;padding:12px 18px;border-radius:4px;box-shadow:var(--shadow);
-    transition:transform .25s ease;max-width:calc(100vw - 32px);text-align:center;pointer-events:none;
+    position:fixed;left:18px;z-index:95;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateY(16px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;
+    padding:10px 15px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);
+    transition:transform .22s ease,opacity .22s ease;max-width:min(420px,calc(100vw - 36px));
   }
-  .toast.show{transform:translate(-50%,0)}
-  .stamp{position:relative}
-  .spark{position:absolute;color:var(--amber);font-size:15px;pointer-events:none;animation:sparkfly .9s ease-out forwards}
-  @keyframes sparkfly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(120deg);opacity:0}}
-  .onboarding .stamp{margin-left:0;white-space:normal;text-align:center;font-size:clamp(17px,5.4vw,26px);letter-spacing:2px;line-height:1.25}
-  details.scoring{margin-top:14px;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--input);padding:11px 14px}
-  details.scoring summary{cursor:pointer;font-weight:700;font-size:13.5px;min-height:32px;display:flex;align-items:center}
-  details.scoring ul{margin:8px 0 2px;padding-left:18px;color:var(--muted);font-size:13.5px;display:grid;gap:4px}
-  details.scoring b{color:var(--ink)}
-  .shortcut-hints{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-top:11px;line-height:1.9}
-  .shortcut-hints kbd{border:1.5px solid var(--line2);border-bottom-width:3px;border-radius:3px;padding:1px 6px;background:var(--input);color:var(--muted);font-family:inherit}
-  @media (max-width:520px){
-    .stamp{letter-spacing:2px;padding:7px 12px 5px}
-    .score-num{font-size:52px}
-    .preset{flex:1 1 140px}
-    .top-actions{margin-left:0}
+  .toast.show{transform:translateY(0);opacity:1}
+
+  /* mobile: sidebar -> top bar + bottom nav */
+  .bottom-nav{display:none}
+  @media (max-width:860px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .sidebar{display:none}
+    .topbar{padding:0 14px;gap:9px}
+    .search-btn{min-width:0;flex:1}
+    .search-btn .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mini-verdict{display:none}
+    main{padding:18px 14px 8px}
+    footer{padding:0 14px calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .toast{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .bottom-nav{
+      display:grid;grid-template-columns:repeat(5,1fr);
+      position:fixed;left:0;right:0;bottom:0;z-index:60;
+      background:var(--panel);border-top:1px solid var(--line);
+      padding:6px 4px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    }
+    .bottom-nav button{
+      background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+      padding:6px 2px;font-size:11px;font-weight:500;color:var(--muted);border-radius:var(--radius-sm);
+      min-height:48px;position:relative;
+    }
+    .bottom-nav button.active{color:var(--ink)}
+    .bottom-nav button svg{width:19px;height:19px}
+    .bottom-nav .count{
+      position:absolute;top:2px;right:calc(50% - 20px);
+      font-size:10px;font-weight:700;background:var(--accent);color:var(--accent-ink);
+      border-radius:99px;padding:0 5px;line-height:15px;
+    }
   }
   @media print{
-    .topbar,.presets,.actions,.tabs,footer .rule span:last-child,#queueClearBtn,.shortcut-hints,.toast{display:none!important}
+    .sidebar,.topbar,.bottom-nav,.presets,.actions,.tabs,.shortcut-hints,.toast,.palette-backdrop{display:none!important}
+    .shell{display:block}
     body{background:#fff;color:#111}
-    .panel{box-shadow:none;border-color:#999;break-inside:avoid}
-    .bench{grid-template-columns:1fr}
+    .panel{box-shadow:none;border-color:#ccc;break-inside:avoid}
+    .workbench{grid-template-columns:1fr}
     .tabpane{display:block!important}
     .tabpane[hidden]{display:block!important}
     main{padding:0}
@@ -318,129 +483,217 @@
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-in">
-    <div>
-      <div class="wordmark">Spec<span class="forge">Forge</span></div>
-      <div class="gate-label">Sprint Readiness Gate</div>
+<div class="shell">
+
+  <!-- ============ sidebar ============ -->
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17L12 6l7 11"/></svg></span>
+      <span class="brand-name">SpecForge</span>
     </div>
-    <div class="top-actions">
-      <span class="mini-verdict" id="miniVerdict">— / 100 · NO TICKET</span>
-      <button class="btn small" id="themeBtn" type="button" aria-label="Toggle light or dark mode">Blueprint</button>
-      <button class="btn small" id="settingsBtn" type="button">Settings</button>
-      <a class="btn small" href="https://layyzee.github.io/" target="_blank" rel="noopener">Balaji ↗</a>
+    <button class="workspace" type="button" data-nav="gate" aria-label="Workspace: Sprint Readiness">
+      <span class="ws-dot" aria-hidden="true"></span>
+      <span class="ws-name">Sprint Readiness</span>
+      <span class="ws-chev" aria-hidden="true">▾</span>
+    </button>
+
+    <nav aria-label="Primary">
+      <button class="nav-item active" type="button" data-nav="gate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>
+        Gate
+      </button>
+      <button class="nav-item" type="button" data-nav="queue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Sprint queue
+        <span class="count" id="navQueueCount" hidden>0</span>
+      </button>
+      <button class="nav-item" type="button" data-nav="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+        History
+      </button>
+      <button class="nav-item" type="button" data-nav="examples">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+        Examples
+      </button>
+      <button class="nav-item" type="button" id="settingsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="nav-label">Example tickets</div>
+    <div id="sidebarPresets"></div>
+
+    <div class="sidebar-foot">
+      <div class="user-row">
+        <span class="avatar" aria-hidden="true">BP</span>
+        <span>
+          <span class="uname">Balaji Palani</span><br>
+          <span class="urole">Scrum Master · <a href="https://layyzee.github.io/" target="_blank" rel="noopener">layyzee.github.io</a></span>
+        </span>
+      </div>
     </div>
+  </aside>
+
+  <!-- ============ main column ============ -->
+  <div class="main-col">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <span>SpecForge</span><span class="sep" aria-hidden="true">/</span><span class="here">Gate</span>
+      </nav>
+      <button class="search-btn" id="paletteBtn" type="button" aria-haspopup="dialog" title="Command palette (Ctrl/⌘ K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span class="grow">Search or run a command…</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <span class="mini-verdict" id="miniVerdict"><span class="dot idle" aria-hidden="true"></span><span class="mono">— / 100</span><span>No ticket</span></span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Toggle theme"></button>
+      <span class="avatar" aria-hidden="true" title="Balaji Palani">BP</span>
+    </header>
+
+    <main id="sec-gate">
+      <div class="page-head">
+        <h1>Sprint readiness gate</h1>
+        <p>Paste a ticket as written. SpecForge audits it against <b>INVEST</b>, shows the evidence behind every point, and returns a clear verdict — ready at 80 or above. Empty tickets score 0; vague tickets score low. Nothing is inferred.</p>
+      </div>
+
+      <div class="workbench">
+        <div class="stack">
+          <section class="panel" aria-labelledby="inputH" id="sec-examples">
+            <div class="panel-head"><h2 id="inputH">Ticket</h2></div>
+            <p class="hint">Load an example or paste your own. Scoring updates as you type.</p>
+            <div class="presets" id="presets" role="group" aria-label="Example tickets"></div>
+            <label class="field-label" for="ticket">Raw ticket text</label>
+            <textarea id="ticket" spellcheck="false" placeholder="Paste a rough ticket here…&#10;&#10;e.g. PAY-204 As a payments operator, I want duplicate webhook callbacks ignored so that a settled payment is never settled twice. Within 24 hours, return HTTP 200 and log the duplicate…"></textarea>
+            <div class="ticket-meta">
+              <span>ID <b class="mono" id="metaId">—</b></span>
+              <span><b id="metaWords">0</b> words</span>
+              <span>Specifics found: <b id="metaSpecs">none</b></span>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="autofixBtn" type="button" title="Template rewrite — your original is preserved (Ctrl/⌘ Enter)">Auto-Fix</button>
+              <button class="btn" id="aiBtn" type="button" title="Optional — uses your own Groq key from Settings">AI Refine</button>
+              <button class="btn" id="gapsBtn" type="button" title="Highlight every failed signal in the audit">Jump to gaps</button>
+              <span class="spacer"></span>
+              <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+            </div>
+            <div class="actions">
+              <button class="btn" id="queueAddBtn" type="button">Add to sprint queue</button>
+              <button class="btn" id="copyBtn" type="button">Copy Markdown</button>
+              <button class="btn" id="downloadBtn" type="button" title="Download the full gate report (Ctrl/⌘ S)">Download .md</button>
+              <button class="btn" id="shareBtn" type="button" title="Copy a code that restores this ticket anywhere SpecForge runs">Copy share code</button>
+            </div>
+            <p class="shortcut-hints"><kbd>⌘K</kbd> commands · <kbd>⌘↵</kbd> auto-fix · <kbd>⌘S</kbd> download report · draft autosaves as you type · share codes restore the ticket when pasted back in</p>
+          </section>
+
+          <section class="panel" aria-labelledby="queueH" id="sec-queue">
+            <div class="panel-head"><h2 id="queueH">Sprint queue</h2></div>
+            <p class="hint">Tickets you have gated and kept. Stored in this browser only, and still here after a reload. Nothing is pre-loaded.</p>
+            <div id="queueList"></div>
+            <div class="queue-foot">
+              <button class="btn small" id="csvBtn" type="button">Export CSV</button>
+              <button class="btn small danger" id="queueClearBtn" type="button">Clear queue</button>
+              <span class="queue-total" id="queueTotal"></span>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="historyH" id="sec-history">
+            <div class="panel-head"><h2 id="historyH">History</h2></div>
+            <p class="hint">Recently gated tickets, kept in this browser. Reopen one or delete it.</p>
+            <div id="historyList"></div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="panel" aria-labelledby="verdictH">
+            <div class="panel-head"><h2 id="verdictH">Verdict</h2></div>
+            <div class="verdict-top">
+              <div class="ring-wrap" role="img" aria-label="INVEST readiness score">
+                <svg viewBox="0 0 88 88" aria-hidden="true">
+                  <circle class="ring-track" cx="44" cy="44" r="38"></circle>
+                  <circle class="ring-fill" id="ringFill" cx="44" cy="44" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"></circle>
+                </svg>
+                <div class="ring-num"><span class="n" id="scoreNum">0</span><span class="d">of 100</span></div>
+              </div>
+              <div class="verdict-side">
+                <span class="badge" id="verdictBadge"><span class="dot idle" aria-hidden="true"></span>No ticket</span>
+                <p class="verdict-line" id="verdictLine" aria-live="polite">No ticket selected. Paste one, or load an example from the sidebar.</p>
+              </div>
+            </div>
+            <div class="props" aria-label="Ticket properties">
+              <span class="prop"><span class="k">Status</span><span class="v" id="propStatus">—</span></span>
+              <span class="prop"><span class="k">Estimate</span><span class="v" id="roSP">—</span></span>
+              <span class="prop"><span class="k">Spillover risk</span><span class="v" id="roRisk">—</span></span>
+              <span class="prop"><span class="k">Gaps</span><span class="v" id="roGaps">—</span></span>
+            </div>
+            <details class="scoring">
+              <summary>How the score is calculated</summary>
+              <ul>
+                <li><b>Weights:</b> Independent 15 · Negotiable 15 · Valuable 20 · Estimable 15 · Small 20 · Testable 15 = 100. Ready at 80+.</li>
+                <li><b>Signals only:</b> named actor + action, “so that…” value clause, a number with a unit (3 seconds, 18%, 5 MB), an error/fallback path, an explicit boundary (only / out of scope / up to N), acceptance criteria, observable result.</li>
+                <li><b>Penalties:</b> scope sprawl (“also”, “maybe”, “everything”), stated dependencies/blockers, and adjectives (“fast”, “secure”, “better”) standing in for measurements.</li>
+                <li><b>Empty ticket = 0.</b> Vague ticket = low. Every point in the audit names the signal that earned or lost it. Estimate and risk are rule-based guesses — the team still estimates for real.</li>
+              </ul>
+            </details>
+          </section>
+
+          <section class="panel" aria-label="Inspection output">
+            <div class="tabs" role="tablist" aria-label="SpecForge output">
+              <button class="tab" role="tab" id="tab-audit" aria-controls="pane-audit" aria-selected="true" type="button">INVEST audit</button>
+              <button class="tab" role="tab" id="tab-refined" aria-controls="pane-refined" aria-selected="false" type="button">Refined story</button>
+              <button class="tab" role="tab" id="tab-slices" aria-controls="pane-slices" aria-selected="false" type="button">Vertical slices</button>
+              <button class="tab" role="tab" id="tab-qa" aria-controls="pane-qa" aria-selected="false" type="button">QA test cases</button>
+              <button class="tab" role="tab" id="tab-ba" aria-controls="pane-ba" aria-selected="false" type="button">Before / after</button>
+            </div>
+            <div class="tabpane" id="pane-audit" role="tabpanel" aria-labelledby="tab-audit"></div>
+            <div class="tabpane" id="pane-refined" role="tabpanel" aria-labelledby="tab-refined" hidden></div>
+            <div class="tabpane" id="pane-slices" role="tabpanel" aria-labelledby="tab-slices" hidden></div>
+            <div class="tabpane" id="pane-qa" role="tabpanel" aria-labelledby="tab-qa" hidden></div>
+            <div class="tabpane" id="pane-ba" role="tabpanel" aria-labelledby="tab-ba" hidden></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="rule">
+        <span>SpecForge · Sprint Readiness Gate · Built by <a href="https://layyzee.github.io/" target="_blank" rel="noopener">Balaji Palani</a></span>
+        <span>Rule engine by default. AI only if you bring a key.</span>
+      </div>
+    </footer>
   </div>
-  <div class="hazard" aria-hidden="true"></div>
-</header>
+</div>
 
-<main>
-  <h1 class="tagline">Ambiguous tickets don't enter the sprint. They get <em>forged</em> — or sent back.</h1>
-  <p class="sub">Paste the rough ticket exactly as product wrote it. SpecForge inspects it against <b>INVEST</b>, shows <b>why</b> each criterion passes or fails based on what's actually in the text, and stamps the verdict. No ticket, no score. Vague ticket, low score. That's the whole deal.</p>
+<!-- mobile bottom nav -->
+<nav class="bottom-nav" aria-label="Primary">
+  <button type="button" data-nav="gate" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>
+    Gate
+  </button>
+  <button type="button" data-nav="queue">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    Queue
+    <span class="count" id="navQueueCountM" hidden>0</span>
+  </button>
+  <button type="button" data-nav="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+    History
+  </button>
+  <button type="button" data-nav="examples">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+    Examples
+  </button>
+  <button type="button" data-nav="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+    Settings
+  </button>
+</nav>
 
-  <div class="bench">
-    <div class="stack">
-      <section class="panel" aria-labelledby="inputH">
-        <h2 id="inputH"><span class="step">01</span> The ticket, as written</h2>
-        <p class="hint">Load a sample off the bench, or paste your own. Scoring runs live as you type — every point is traceable to a signal in the text.</p>
-        <div class="presets" id="presets" role="group" aria-label="Sample tickets"></div>
-        <label class="mono" for="ticket" style="font-size:11px;letter-spacing:2px;color:var(--muted);display:block;margin-bottom:6px">RAW TICKET TEXT</label>
-        <textarea id="ticket" spellcheck="false" placeholder="Paste a rough ticket here…&#10;&#10;e.g. PAY-204 As a payments operator, I want duplicate webhook callbacks ignored so that a settled payment is never settled twice. Within 24 hours, return HTTP 200 and log the duplicate…"></textarea>
-        <div class="ticket-meta">
-          <span>ID <b id="metaId">—</b></span>
-          <span><b id="metaWords">0</b> words</span>
-          <span>Specifics found: <b id="metaSpecs">none</b></span>
-        </div>
-        <div class="actions">
-          <button class="btn primary" id="autofixBtn" type="button">⚒ Auto-Fix (template)</button>
-          <button class="btn" id="gapsBtn" type="button">Jump to gaps</button>
-          <button class="btn" id="aiBtn" type="button">AI Refine</button>
-          <span class="spacer"></span>
-          <button class="btn" id="clearBtn" type="button">Clear</button>
-        </div>
-        <div class="actions" style="margin-top:8px">
-          <button class="btn" id="queueAddBtn" type="button">+ Add to sprint queue</button>
-          <button class="btn" id="copyBtn" type="button">Copy Markdown</button>
-          <button class="btn" id="downloadBtn" type="button">Download .md</button>
-          <button class="btn" id="shareBtn" type="button">Copy share code</button>
-        </div>
-        <p class="shortcut-hints"><kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> auto-fix · <kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> jump to gaps · <kbd>Ctrl/⌘</kbd>+<kbd>S</kbd> download report · draft autosaves as you type · share code: copy it, paste it into the ticket box anywhere SpecForge runs, ticket restores (the URL hash carries it too)</p>
-      </section>
-
-      <section class="panel" aria-labelledby="historyH">
-        <h2 id="historyH"><span class="step">↺</span> Recent tickets</h2>
-        <p class="hint">Your last gated tickets, kept in this browser. Reopen one or bin it — your call.</p>
-        <div id="historyList"></div>
-      </section>
-
-      <section class="panel" aria-labelledby="queueH">
-        <h2 id="queueH"><span class="step">03</span> Sprint queue</h2>
-        <p class="hint">Tickets you've gated and kept. Saved in this browser only — reload and they're still here. Nothing is pre-loaded; an empty queue is an empty queue.</p>
-        <div id="queueList"></div>
-        <div class="actions" style="margin-top:4px">
-          <button class="btn small" id="csvBtn" type="button">Export CSV</button>
-          <button class="btn small danger" id="queueClearBtn" type="button">Clear queue</button>
-          <span class="mono" id="queueTotal" style="font-size:12.5px;color:var(--muted);align-self:center"></span>
-        </div>
-      </section>
-    </div>
-
-    <div class="stack">
-      <section class="panel" aria-labelledby="verdictH">
-        <h2 id="verdictH"><span class="step">02</span> Gate verdict</h2>
-        <div class="verdict-top">
-          <div>
-            <div class="score-num" aria-live="polite" aria-label="INVEST readiness score"><span id="scoreNum">0</span><small> / 100</small></div>
-            <div class="score-cap">INVEST readiness</div>
-          </div>
-          <div class="stamp idle" id="stamp">No ticket</div>
-        </div>
-        <p class="verdict-line" id="verdictLine" aria-live="polite">Nothing on the bench. Paste a ticket and the gate will inspect it.</p>
-        <div class="readouts">
-          <div class="readout"><div class="k">Est. size</div><div class="v" id="roSP">—</div><div class="n">Rule guess from scope signals. The team still estimates for real.</div></div>
-          <div class="readout"><div class="k">Spillover risk</div><div class="v" id="roRisk">—</div><div class="n">Derived from the score. Below 80, it doesn't go in.</div></div>
-          <div class="readout"><div class="k">Gaps flagged</div><div class="v" id="roGaps">—</div><div class="n">Failed signals across the six criteria.</div></div>
-        </div>
-        <details class="scoring">
-          <summary>How the score is calculated — the whole model, no secrets</summary>
-          <ul>
-            <li><b>Weights:</b> Independent 15 · Negotiable 15 · Valuable 20 · Estimable 15 · Small 20 · Testable 15 = 100. Ready at 80+.</li>
-            <li><b>Signals only:</b> named actor + action, “so that…” value clause, a number with a unit (3 seconds, 18%, 5 MB), an error/fallback path, an explicit boundary (only / out of scope / up to N), acceptance criteria, observable result.</li>
-            <li><b>Penalties:</b> scope sprawl (“also”, “maybe”, “everything”), stated dependencies/blockers, and adjectives (“fast”, “secure”, “better”) standing in for measurements.</li>
-            <li><b>Empty ticket = 0.</b> Vague ticket = low. Nothing is inferred, averaged, or hallucinated — every point in the audit names the signal that earned or lost it.</li>
-          </ul>
-        </details>
-      </section>
-
-      <section class="panel" aria-label="Inspection output">
-        <div class="tabs" role="tablist" aria-label="SpecForge output">
-          <button class="tab" role="tab" id="tab-audit" aria-controls="pane-audit" aria-selected="true" type="button">INVEST Audit</button>
-          <button class="tab" role="tab" id="tab-refined" aria-controls="pane-refined" aria-selected="false" type="button">Refined Story</button>
-          <button class="tab" role="tab" id="tab-slices" aria-controls="pane-slices" aria-selected="false" type="button">Vertical Slices</button>
-          <button class="tab" role="tab" id="tab-qa" aria-controls="pane-qa" aria-selected="false" type="button">QA Test Cases</button>
-          <button class="tab" role="tab" id="tab-ba" aria-controls="pane-ba" aria-selected="false" type="button">Before / After</button>
-        </div>
-        <div class="tabpane" id="pane-audit" role="tabpanel" aria-labelledby="tab-audit"></div>
-        <div class="tabpane" id="pane-refined" role="tabpanel" aria-labelledby="tab-refined" hidden></div>
-        <div class="tabpane" id="pane-slices" role="tabpanel" aria-labelledby="tab-slices" hidden></div>
-        <div class="tabpane" id="pane-qa" role="tabpanel" aria-labelledby="tab-qa" hidden></div>
-        <div class="tabpane" id="pane-ba" role="tabpanel" aria-labelledby="tab-ba" hidden></div>
-      </section>
-    </div>
-  </div>
-</main>
-
-<footer>
-  <div class="rule">
-    <span>Rule engine by default. AI only if you bring a key. Built by <a href="https://layyzee.github.io/" target="_blank" rel="noopener">Balaji Palani</a>.</span>
-    <span class="mono" style="font-size:12px">Vanilla JS · no backend · queue + key stay in your browser</span>
-  </div>
-</footer>
-
+<!-- settings -->
 <dialog id="settingsDlg" aria-labelledby="settingsH">
   <div class="dlg-in">
     <h2 id="settingsH">Settings — AI Refine</h2>
-    <p>The gate runs entirely on rules. AI Refine is optional and off until you add your own Groq API key.</p>
+    <p>The gate runs entirely on rules. AI Refine is optional and stays off until you add your own Groq API key.</p>
     <div class="disclosure">
       <b>What leaves your browser:</b> nothing, until you click <b>AI Refine</b>. Then your ticket text is sent to Groq's API with your key, and the reply comes back as a suggestion. Your key is stored only in this browser's local storage — never in this page, never sent anywhere else.
     </div>
@@ -452,7 +705,7 @@
       <label for="groqModel">Model</label>
       <input id="groqModel" type="text" autocomplete="off" value="llama-3.3-70b-versatile">
     </div>
-    <p id="keyState" class="mono" style="font-size:12.5px"></p>
+    <p id="keyState"></p>
     <div class="dlg-actions">
       <button class="btn primary" id="settingsSave" type="button">Save</button>
       <button class="btn danger" id="settingsRemove" type="button">Remove key</button>
@@ -460,6 +713,23 @@
     </div>
   </div>
 </dialog>
+
+<!-- command palette -->
+<div class="palette-backdrop" id="paletteBackdrop" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-input-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="paletteInput" type="text" placeholder="Type a command or search examples…" autocomplete="off" aria-label="Command search">
+      <kbd>esc</kbd>
+    </div>
+    <div class="palette-list" id="paletteList" role="listbox" aria-label="Commands"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> run</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -474,11 +744,11 @@ var store={
 };
 
 var PRESETS=[
- {id:"SPEC-402",label:"SPEC-402 · WebAuthn",sub:"messy — the usual suspect",text:"SPEC-402 WebAuthn login. As a returning user, I want to login with fingerprint / passkey instead of OTP sometimes so that checkout is faster. Should complete in under 3 seconds and be secure and easy. Also add device management and maybe social login later. If fingerprint fails, fall back to OTP. Needs to work on all phones. Security team to review."},
- {id:"PAY-204",label:"PAY-204 · PSD2 webhook",sub:"ready — written properly",text:"PAY-204 PSD2 webhook retry and idempotency gate. As a payments operator, I want duplicate PSD2 webhook callbacks to be safely ignored so that a settled payment is never settled twice. Scope is only the duplicate-callback path for one gateway endpoint. When a duplicate callback arrives within 24 hours with the same idempotency_key, the system returns HTTP 200, does not re-trigger ledger settlement, and logs the duplicate to the audit stream. If the idempotency_key is missing or invalid, return HTTP 400 and log the rejection reason. Acceptance: Given a settled payment event evt_901, when the same callback is delivered again within 24 hours, then settlement runs 0 additional times and the audit log shows 1 duplicate event. Out of scope: new payment methods and refund flows."},
- {id:"TAX-402",label:"TAX-402 · GST split",sub:"half-baked — close, not ready",text:"TAX-402 GST invoice tax split. As a merchant, I want invoices to show CGST and SGST separately so that filing is easier at month end. Tax rate is 18% total. Rounding should be correct. If the state code is missing, show an error. Also export to PDF and email the invoice."},
- {id:"KYC-305",label:"KYC-305 · Doc re-upload",sub:"tight — small and testable",text:"KYC-305 Document re-upload. As a customer, I want to re-upload a rejected PAN card image up to 3 times within 7 days so that onboarding is not blocked by one bad scan. If the file is over 5 MB or not JPG/PNG, show a clear error. When a valid JPG under 5 MB is uploaded, the status changes to in review within 60 seconds. Out of scope: video KYC and address proof."},
- {id:"BAD-001",label:"BAD-001 · The classic",sub:"deliberately terrible — watch it bounce",text:"BAD-001 Make the app better and faster ASAP. Users are complaining. Fix everything, improve the UX, add AI somehow and make it pop. Deadline was yesterday."}
+ {id:"SPEC-402",label:"SPEC-402 · WebAuthn",sub:"messy",title:"WebAuthn login",text:"SPEC-402 WebAuthn login. As a returning user, I want to login with fingerprint / passkey instead of OTP sometimes so that checkout is faster. Should complete in under 3 seconds and be secure and easy. Also add device management and maybe social login later. If fingerprint fails, fall back to OTP. Needs to work on all phones. Security team to review."},
+ {id:"PAY-204",label:"PAY-204 · PSD2 webhook",sub:"ready",title:"PSD2 webhook",text:"PAY-204 PSD2 webhook retry and idempotency gate. As a payments operator, I want duplicate PSD2 webhook callbacks to be safely ignored so that a settled payment is never settled twice. Scope is only the duplicate-callback path for one gateway endpoint. When a duplicate callback arrives within 24 hours with the same idempotency_key, the system returns HTTP 200, does not re-trigger ledger settlement, and logs the duplicate to the audit stream. If the idempotency_key is missing or invalid, return HTTP 400 and log the rejection reason. Acceptance: Given a settled payment event evt_901, when the same callback is delivered again within 24 hours, then settlement runs 0 additional times and the audit log shows 1 duplicate event. Out of scope: new payment methods and refund flows."},
+ {id:"TAX-402",label:"TAX-402 · GST split",sub:"half-baked",title:"GST tax split",text:"TAX-402 GST invoice tax split. As a merchant, I want invoices to show CGST and SGST separately so that filing is easier at month end. Tax rate is 18% total. Rounding should be correct. If the state code is missing, show an error. Also export to PDF and email the invoice."},
+ {id:"KYC-305",label:"KYC-305 · Doc re-upload",sub:"tight",title:"Doc re-upload",text:"KYC-305 Document re-upload. As a customer, I want to re-upload a rejected PAN card image up to 3 times within 7 days so that onboarding is not blocked by one bad scan. If the file is over 5 MB or not JPG/PNG, show a clear error. When a valid JPG under 5 MB is uploaded, the status changes to in review within 60 seconds. Out of scope: video KYC and address proof."},
+ {id:"BAD-001",label:"BAD-001 · The classic",sub:"deliberately terrible",title:"Make the app better",text:"BAD-001 Make the app better and faster ASAP. Users are complaining. Fix everything, improve the UX, add AI somehow and make it pop. Deadline was yesterday."}
 ];
 
 var TECH=["WebAuthn","passkey","fingerprint","OTP","PSD2","webhook","idempotency_key","GST","CGST","SGST","PAN","KYC","JPG","PNG","PDF","API","checkout","invoice","ledger","audit log"];
@@ -607,7 +877,6 @@ function analyze(raw){
 }
 
 /* ---------- generation from extracted specifics ---------- */
-function ph(s){return '<span class="ph">['+esc(s)+']</span>'}
 function refinedParts(a){
   var actor=a.sig.actor||"[name the actor]";
   var want=a.sig.want||(a.title?a.title.charAt(0).toLowerCase()+a.title.slice(1):"[state the change]");
@@ -665,7 +934,7 @@ function markdown(a){
 }
 
 /* ---------- state ---------- */
-var ticketEl=$("ticket"), current=analyze(""), lastVerdict="none";
+var ticketEl=$("ticket"), current=analyze("");
 var beforeSnapshot=null, afterText=null, afterLabel=null;
 var queue=store.get("specforge.queue.v1",[]);
 var history=store.get("specforge.history.v1",[]);
@@ -673,78 +942,73 @@ var history=store.get("specforge.history.v1",[]);
 var toastTimer=null;
 function toast(msg){
   var t=$("toast");t.textContent=msg;t.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800);
 }
 function emptyHTML(big,small){
   return '<div class="empty"><div class="big">'+esc(big)+'</div><div>'+esc(small)+'</div></div>';
 }
+function statusOf(score){return score>=80?"Ready":"Not ready"}
 
 /* ---------- rendering ---------- */
+var RING_C=238.76;
 function renderVerdict(a){
   $("scoreNum").textContent=a.score;
-  var stamp=$("stamp"), mini=$("miniVerdict");
-  var label=a.empty?"No ticket":a.verdict==="ready"?"Ready":"Not ready";
-  stamp.textContent=label;
-  stamp.className="stamp "+(a.empty?"idle":a.verdict);
-  if(a.verdict!==lastVerdict&&!a.empty){
-    stamp.classList.remove("pop");void stamp.offsetWidth;stamp.classList.add("pop");
-    if(a.verdict==="ready")sparks(stamp);
-  }
-  lastVerdict=a.verdict;
-  mini.textContent=a.empty?"0 / 100 · NO TICKET":a.score+" / 100 · "+(a.verdict==="ready"?"READY":"NOT READY");
-  mini.className="mini-verdict "+(a.empty?"":a.verdict);
+  var ring=$("ringFill");
+  ring.style.strokeDashoffset=String(RING_C*(1-a.score/100));
+  ring.setAttribute("class","ring-fill"+(a.empty?"":" "+a.verdict));
+  var badge=$("verdictBadge");
+  var label=a.empty?"No ticket":a.verdict==="ready"?"Ready for sprint":"Not ready";
+  badge.className="badge"+(a.empty?"":" "+a.verdict);
+  badge.innerHTML='<span class="dot '+(a.empty?"idle":a.verdict)+'" aria-hidden="true"></span>'+label;
+  var mini=$("miniVerdict");
+  mini.innerHTML='<span class="dot '+(a.empty?"idle":a.verdict)+'" aria-hidden="true"></span>'+
+    '<span class="mono">'+a.score+' / 100</span><span>'+label+'</span>';
   $("verdictLine").innerHTML=a.empty
-    ?"Nothing on the bench. Paste a ticket and the gate will inspect it."
+    ?"No ticket selected. Paste one, or load an example from the sidebar."
     :a.verdict==="ready"
-      ?"<b>"+esc(a.id||"This ticket")+"</b> clears the gate at <b>"+a.score+"/100</b>. "+(a.gaps?a.gaps+" minor gap(s) still flagged below — read them before planning.":"No gaps flagged. Rare. Enjoy it.")
-      :"<b>"+esc(a.id||"This ticket")+"</b> bounces at <b>"+a.score+"/100</b> with <b>"+a.gaps+" flagged gap(s)</b>. It does not enter the sprint like this. Fix the ✗ lines, or split it.";
+      ?"<b>"+esc(a.id||"This ticket")+"</b> clears the gate at <b>"+a.score+"/100</b>. "+(a.gaps?a.gaps+" minor gap(s) still flagged in the audit — worth a read before planning.":"No gaps flagged.")
+      :"<b>"+esc(a.id||"This ticket")+"</b> scores <b>"+a.score+"/100</b> with <b>"+a.gaps+" flagged gap(s)</b>. Below the 80 threshold — address the failed signals, or split the ticket.";
+  $("propStatus").textContent=a.empty?"—":label;
   $("roSP").textContent=a.empty?"—":a.sp+(a.sp==="?"?"":" SP");
-  $("roRisk").textContent=a.risk;
+  var riskEl=$("roRisk");
+  riskEl.textContent=a.empty?"—":a.risk.charAt(0)+a.risk.slice(1).toLowerCase();
+  riskEl.className="v"+(a.empty?"":a.risk==="LOW"?" risk-low":a.risk==="MEDIUM"?" risk-med":" risk-high");
   $("roGaps").textContent=a.empty?"—":a.gaps;
   $("metaId").textContent=a.id||"—";
   $("metaWords").textContent=a.words;
   $("metaSpecs").textContent=a.sig.specifics.length?a.sig.specifics.slice(0,6).join(", "):"none";
 }
-function sparks(el){
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  for(var i=0;i<10;i++){
-    var s=document.createElement("span");s.className="spark";s.textContent="✦";
-    s.style.left=(15+Math.random()*70)+"%";s.style.top="50%";
-    s.style.setProperty("--dx",((Math.random()*90)-45)+"px");
-    s.style.setProperty("--dy",(-30-Math.random()*55)+"px");
-    el.appendChild(s);(function(n){setTimeout(function(){n.remove()},950)})(s);
-  }
-}
 function renderAudit(a){
   var pane=$("pane-audit");
   if(a.empty){
-    pane.innerHTML='<div class="empty onboarding"><div class="stamp idle" style="display:inline-block;margin:4px 0 14px">No ticket on the bench</div>'+
-      '<div class="big">The gate is idle</div><div>Paste a rough ticket on the left, or load a sample and watch it get inspected — including one that gets rejected on sight.</div>'+
-      '<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn primary" type="button" data-load-preset="0">Load SPEC-402 (messy)</button>'+
-      '<button class="btn" type="button" data-load-preset="4">Load BAD-001 (terrible)</button>'+
-      '<button class="btn" type="button" data-focus-ticket="1">Paste my ticket</button></div></div>';
+    pane.innerHTML='<div class="empty"><div class="big">No ticket selected</div>'+
+      '<div>Paste a ticket, or load an example to see the audit. BAD-001 is a good place to start — it does not go well for BAD-001.</div>'+
+      '<div class="actions"><button class="btn primary" type="button" data-load-preset="0">Load SPEC-402</button>'+
+      '<button class="btn" type="button" data-load-preset="4">Load BAD-001</button>'+
+      '<button class="btn" type="button" data-focus-ticket="1">Paste a ticket</button></div></div>';
     return;
   }
   pane.innerHTML=a.criteria.map(function(c){
-    var segs="",filled=Math.round(c.score/c.max*10);
-    for(var i=0;i<10;i++)segs+='<span class="seg'+(i<filled?" on"+(c.score===c.max?" full":""):"")+'"></span>';
+    var pct=Math.round(c.score/c.max*100);
     var why=c.pass.map(function(x){return '<li class="pass">'+x+'</li>'}).join("")+
             c.fail.map(function(x){return '<li class="fail">'+x+'</li>'}).join("");
     return '<div class="inv-row" data-crit="'+c.letter+'"><div class="inv-head">'+
+      '<span class="dot '+(c.fail.length===0?"ready":c.score===0?"not":"idle")+'" aria-hidden="true"></span>'+
       '<span class="inv-letter">'+c.letter+'</span><span class="inv-name">'+c.name+'</span>'+
       '<span class="inv-q">'+c.q+'</span><span class="inv-score">'+c.score+'<small> / '+c.max+'</small></span></div>'+
-      '<div class="segs" aria-hidden="true">'+segs+'</div><ul class="why">'+why+'</ul>'+
+      '<div class="bar" aria-hidden="true"><i class="'+(c.score===c.max?"full":"")+'" style="width:'+pct+'%"></i></div>'+
+      '<ul class="why">'+why+'</ul>'+
       (c.fail.length?'<div class="gap-fix"><b>Fix:</b> '+esc(c.fix)+'</div>':"")+'</div>';
   }).join("")+
-  '<p class="hint" style="margin-top:4px">Every point above traces to a signal in your text — actor, measurable threshold, error path, boundary, sprawl. No signal, no points. That is the entire scoring model; there is no hidden AI judging you.</p>';
+  '<p class="hint" style="margin:12px 0 0">Every point traces to a signal in the text — actor, measurable threshold, error path, boundary, sprawl. No signal, no points.</p>';
 }
 function renderRefined(a){
   var pane=$("pane-refined");
-  if(a.empty){pane.innerHTML=emptyHTML("Nothing to refine","Paste a ticket first. SpecForge will not fabricate a refined story out of thin air — that was the old version's party trick.");return}
+  if(a.empty){pane.innerHTML=emptyHTML("Nothing to refine","Paste a ticket first. SpecForge does not fabricate a refined story from an empty input.");return}
   var p=refinedParts(a);
   function mark(s){return esc(s).replace(/\[([^\]]+)\]/g,'<span class="ph">[$1]</span>')}
   var kept=a.sig.specifics.length
-    ?'<div class="pane-label">Kept from your ticket — not invented</div><div class="kept">'+a.sig.specifics.map(function(s){return '<span class="chip"><b>'+esc(s)+'</b></span>'}).join("")+'</div>'
+    ?'<div class="pane-label">Kept from your ticket — not invented</div><div class="kept">'+a.sig.specifics.map(function(s){return '<span class="chip">'+esc(s)+'</span>'}).join("")+'</div>'
     :'<div class="pane-label">Kept from your ticket</div><p class="hint">No concrete specifics found. That is itself a finding.</p>';
   pane.innerHTML=
     '<div class="pane-label">Refined story — template suggestion, edit before use</div>'+
@@ -763,8 +1027,8 @@ function renderSlices(a){
   var p=refinedParts(a), t=a.title||"the change";
   var slices=[
     ["Slice 1 — Walking skeleton","Thinnest end-to-end path for <b>"+esc(t)+"</b>: "+esc(p.actor)+" can "+esc(p.want)+" on the happy path only, behind a flag if needed. Proves the plumbing before polish."],
-    ["Slice 2 — Failure is a feature","The negative path: "+esc(p.err)+". Includes the message "+esc(p.actor)+" sees and what gets logged. This slice is where mid-sprint blockers go to die."],
-    ["Slice 3 — Limits & proof","Boundary behaviour at <b>"+esc(p.meas)+"</b>, observability (log/status), and the acceptance test run with QA. Ship when the numbers hold, not when it demos well."]
+    ["Slice 2 — Failure handling","The negative path: "+esc(p.err)+". Includes the message "+esc(p.actor)+" sees and what gets logged."],
+    ["Slice 3 — Limits & proof","Boundary behaviour at <b>"+esc(p.meas)+"</b>, observability (log/status), and the acceptance test run with QA. Ship when the numbers hold."]
   ];
   pane.innerHTML='<p class="hint">Three vertical slices, each shippable and testable on its own. If Slice 1 alone feels big, the ticket was never small.</p>'+
     slices.map(function(s,i){return '<div class="slice"><h3><span class="no">0'+(i+1)+'</span>'+esc(s[0])+'</h3><p>'+s[1]+'</p></div>'}).join("");
@@ -782,46 +1046,50 @@ function renderQA(a){
   pane.innerHTML=cases.map(function(c,i){
     return '<div class="qa"><span class="type">'+esc(c[1])+'</span><h3><span class="no">TC-'+(i+1)+'</span>'+esc(c[0])+'</h3>'+
       '<dl><dt>Steps</dt><dd>'+esc(c[2])+'</dd><dt>Expected</dt><dd>'+esc(c[3])+'</dd></dl></div>';
-  }).join("")+'<p class="hint">Bracketed bits are decisions your ticket hasn\'t made yet. QA will ask. Better now than in the sprint.</p>';
+  }).join("")+'<p class="hint">Bracketed items are decisions the ticket has not made yet. Better settled now than mid-sprint.</p>';
 }
 function renderBA(a){
   var pane=$("pane-ba");
   if(!afterText){
-    pane.innerHTML=emptyHTML("No rewrite yet","Hit Auto-Fix (or AI Refine with your own key). Your original stays untouched on the left — the suggestion lands on the right, labelled as a suggestion. The old version overwrote your ticket. This one doesn't.");
+    pane.innerHTML=emptyHTML("No rewrite yet","Run Auto-Fix (or AI Refine with your own key). Your original stays untouched on the left; the suggestion lands on the right, labelled as a suggestion.");
     return;
   }
   pane.innerHTML='<div class="ba-grid"><div><div class="pane-label">Before — your original, preserved</div><pre class="block">'+esc(beforeSnapshot||"")+'</pre></div>'+
     '<div><div class="pane-label">After — '+esc(afterLabel||"suggestion")+'</div><pre class="block">'+esc(afterText)+'</pre></div></div>'+
-    '<p class="hint">Template suggestion — edit before use. Specifics from your ticket are kept verbatim; anything unknown is a [bracketed placeholder], never an invented number.</p>';
+    '<p class="hint" style="margin-top:12px">Template suggestion — edit before use. Specifics from your ticket are kept verbatim; anything unknown is a [bracketed placeholder], never an invented number.</p>';
 }
 function renderAll(a){renderVerdict(a);renderAudit(a);renderRefined(a);renderSlices(a);renderQA(a);renderBA(a)}
 
 /* ---------- queue & history ---------- */
-function statusOf(score){return score>=80?"READY":"NOT READY"}
 function renderQueue(){
   var list=$("queueList");
-  if(!queue.length){list.innerHTML=emptyHTML("Queue is empty","Gate a ticket, then add it here. No fake seed rows — if it's in the queue, you put it there.");}
+  if(!queue.length){list.innerHTML=emptyHTML("Queue is empty","Gate a ticket, then add it here. If it is in the queue, you put it there.");}
   else list.innerHTML=queue.map(function(q,i){
-    return '<div class="queue-row"><span class="qid">'+esc(q.id||"UNTAGGED")+'</span>'+
+    return '<div class="issue-row"><span class="dot '+(q.score>=80?"ready":"not")+'" aria-hidden="true"></span>'+
+      '<span class="qid">'+esc(q.id||"UNTAGGED")+'</span>'+
       '<span class="qtitle">'+esc(q.title||"Untitled")+'</span>'+
       '<span class="qstatus '+(q.score>=80?"ready":"not")+'">'+statusOf(q.score)+'</span>'+
-      '<span class="qmeta">'+q.score+'/100 · '+esc(q.sp)+' SP · risk '+esc(q.risk)+'</span>'+
-      '<span class="qbtns"><button class="btn small" type="button" data-q-load="'+i+'">Load</button>'+
-      '<button class="btn small danger" type="button" data-q-del="'+i+'" aria-label="Remove ' +esc(q.id||"ticket")+' from queue">Remove</button></span></div>';
+      '<span class="qmeta"><span class="mono">'+q.score+'/100</span> · '+esc(q.sp)+' SP · risk '+esc(String(q.risk).toLowerCase())+'</span>'+
+      '<span class="qbtns"><button class="btn small ghost" type="button" data-q-load="'+i+'">Load</button>'+
+      '<button class="btn small ghost danger" type="button" data-q-del="'+i+'" aria-label="Remove ' +esc(q.id||"ticket")+' from queue">Remove</button></span></div>';
   }).join("");
   var totalSP=queue.reduce(function(s,q){return s+(parseInt(q.sp,10)||0)},0);
   $("queueTotal").textContent=queue.length?queue.length+" ticket(s) · "+totalSP+" SP total · "+queue.filter(function(q){return q.score>=80}).length+" ready":"";
+  ["navQueueCount","navQueueCountM"].forEach(function(id){
+    var el=$(id);if(el){el.textContent=queue.length;el.hidden=!queue.length}
+  });
   store.set("specforge.queue.v1",queue);
 }
 function renderHistory(){
   var list=$("historyList");if(!list)return;
-  if(!history.length){list.innerHTML='<p class="hint" style="margin:0">Nothing yet. Tickets you load, fix, or queue land here so a refresh never eats your work.</p>';}
+  if(!history.length){list.innerHTML='<p class="hint" style="margin:0">Nothing yet. Tickets you load, fix, or queue appear here, so a refresh never loses your work.</p>';}
   else list.innerHTML=history.map(function(h,i){
-    return '<div class="queue-row"><span class="qid">'+esc(h.id||"UNTAGGED")+'</span>'+
+    return '<div class="issue-row"><span class="dot '+(h.score>=80?"ready":"not")+'" aria-hidden="true"></span>'+
+      '<span class="qid">'+esc(h.id||"UNTAGGED")+'</span>'+
       '<span class="qtitle">'+esc(h.title||"Untitled")+'</span>'+
-      '<span class="qmeta">'+h.score+'/100 · '+esc(h.when)+'</span>'+
-      '<span class="qbtns"><button class="btn small" type="button" data-h-load="'+i+'">Reopen</button>'+
-      '<button class="btn small danger" type="button" data-h-del="'+i+'" aria-label="Delete history entry">Delete</button></span></div>';
+      '<span class="qmeta"><span class="mono">'+h.score+'/100</span> · '+esc(h.when)+'</span>'+
+      '<span class="qbtns"><button class="btn small ghost" type="button" data-h-load="'+i+'">Reopen</button>'+
+      '<button class="btn small ghost danger" type="button" data-h-del="'+i+'" aria-label="Delete history entry">Delete</button></span></div>';
   }).join("");
   store.set("specforge.history.v1",history);
 }
@@ -835,13 +1103,16 @@ function pushHistory(a){
 
 /* ---------- input handling ---------- */
 var draftTimer=null, hashTimer=null;
+function syncPresetActive(text){
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.classList.toggle("active",PRESETS[+b.dataset.preset].text===text.trim());
+  });
+}
 function setTicket(text,opts){
   opts=opts||{};
   ticketEl.value=text;
   current=analyze(text);
-  document.querySelectorAll(".preset").forEach(function(b){
-    b.classList.toggle("active",PRESETS[+b.dataset.preset].text===text.trim());
-  });
+  syncPresetActive(text);
   renderAll(current);
   store.set("specforge.draft.v1",text);
   clearTimeout(hashTimer);
@@ -859,8 +1130,7 @@ ticketEl.addEventListener("input",function(){
     var decoded=decodeShare(v.trim().slice(4));
     if(decoded){setTicket(decoded,{history:true});toast("Share code restored — ticket loaded.");return}
   }
-  current=analyze(v);renderAll(current);
-  document.querySelectorAll(".preset").forEach(function(b){b.classList.remove("active")});
+  current=analyze(v);renderAll(current);syncPresetActive(v);
   clearTimeout(draftTimer);
   draftTimer=setTimeout(function(){store.set("specforge.draft.v1",v)},300);
   clearTimeout(hashTimer);
@@ -870,20 +1140,28 @@ ticketEl.addEventListener("input",function(){
 });
 ticketEl.addEventListener("blur",function(){pushHistory(current)});
 
-/* presets */
-var presetsEl=$("presets");
-presetsEl.innerHTML=PRESETS.map(function(p,i){
-  return '<button class="preset" type="button" data-preset="'+i+'">'+esc(p.label)+'<small>'+esc(p.sub)+'</small></button>';
-}).join("");
-presetsEl.addEventListener("click",function(e){
-  var b=e.target.closest("[data-preset]");if(!b)return;
+/* presets — editor chips + sidebar issue rows */
+function loadPreset(i){
   beforeSnapshot=null;afterText=null;
-  setTicket(PRESETS[+b.dataset.preset].text,{history:true});
-  toast(PRESETS[+b.dataset.preset].id+" on the bench — "+current.score+"/100, "+(current.verdict==="ready"?"READY":"NOT READY")+".");
-});
+  setTicket(PRESETS[i].text,{history:true});
+  toast(PRESETS[i].id+" loaded — "+current.score+"/100, "+statusOf(current.score).toLowerCase()+".");
+}
+$("presets").innerHTML=PRESETS.map(function(p,i){
+  var s=analyze(p.text);
+  return '<button class="preset" type="button" data-preset="'+i+'" title="'+esc(p.title)+' — '+esc(p.sub)+'"><span class="dot '+(s.verdict==="ready"?"ready":"not")+'" aria-hidden="true"></span>'+esc(p.id)+'<small>'+esc(p.sub)+'</small></button>';
+}).join("");
+$("sidebarPresets").innerHTML=PRESETS.map(function(p,i){
+  var s=analyze(p.text);
+  return '<button class="side-preset" type="button" data-preset="'+i+'" title="'+esc(p.label)+' — '+esc(p.sub)+'">'+
+    '<span class="dot '+(s.verdict==="ready"?"ready":"not")+'" aria-hidden="true"></span>'+
+    '<span class="pid">'+esc(p.id)+'</span><span class="ptitle">'+esc(p.title)+'</span>'+
+    '<span class="pscore">'+s.score+'</span></button>';
+}).join("");
 document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-preset]");
+  if(b){loadPreset(+b.dataset.preset);return}
   var lp=e.target.closest("[data-load-preset]");
-  if(lp){beforeSnapshot=null;afterText=null;setTicket(PRESETS[+lp.dataset.loadPreset].text,{history:true});return}
+  if(lp){loadPreset(+lp.dataset.loadPreset);return}
   if(e.target.closest("[data-focus-ticket]")){ticketEl.focus();ticketEl.scrollIntoView({behavior:"smooth",block:"center"})}
 });
 
@@ -900,7 +1178,7 @@ tabs.forEach(function(t){t.addEventListener("click",function(){selectTab(t.id.sl
 
 /* ---------- actions ---------- */
 function requireTicket(){
-  if(current.empty){toast("No ticket on the bench — paste one first.");ticketEl.focus();return false}
+  if(current.empty){toast("No ticket selected — paste one first.");ticketEl.focus();return false}
   return true;
 }
 function doAutoFix(){
@@ -909,11 +1187,10 @@ function doAutoFix(){
   afterText=autoFixText(current);
   afterLabel="template suggestion — edit before use";
   renderBA(current);selectTab("ba");pushHistory(current);
-  toast("Auto-Fix done. Original preserved — suggestion is on the right, placeholders and all.");
+  toast("Auto-Fix complete. Original preserved; placeholders mark what only you can decide.");
   $("pane-ba").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-$("autofixBtn").addEventListener("click",doAutoFix);
-$("gapsBtn").addEventListener("click",function(){
+function doJumpGaps(){
   if(!requireTicket())return;
   selectTab("audit");
   var rows=document.querySelectorAll(".inv-row");
@@ -925,21 +1202,17 @@ $("gapsBtn").addEventListener("click",function(){
   });
   if(first){first.scrollIntoView({behavior:"smooth",block:"center"});
     setTimeout(function(){rows.forEach(function(r){r.classList.remove("flash")})},2400);
-    toast(current.gaps+" gap(s) flagged — highlighted in the audit.");}
-  else toast("No gaps. This ticket is annoyingly well written.");
-});
-$("clearBtn").addEventListener("click",function(){
-  beforeSnapshot=null;afterText=null;setTicket("");ticketEl.focus();
-  toast("Bench cleared. Draft wiped too.");
-});
-$("queueAddBtn").addEventListener("click",function(){
+    toast(current.gaps+" gap(s) flagged in the audit.");}
+  else toast("No gaps flagged. This ticket is well written.");
+}
+function doAddQueue(){
   if(!requireTicket())return;
   var entry={id:current.id,title:current.title,score:current.score,sp:current.sp,risk:current.risk,text:current.text};
   var idx=queue.findIndex(function(q){return q.text===entry.text});
-  if(idx>-1){queue[idx]=entry;toast("Already in the queue — updated to "+entry.score+"/100 instead of duplicating it.")}
-  else{queue.push(entry);toast((entry.id||"Ticket")+" queued at "+entry.score+"/100 ("+statusOf(entry.score)+").")}
+  if(idx>-1){queue[idx]=entry;toast("Already in the queue — updated to "+entry.score+"/100.")}
+  else{queue.push(entry);toast((entry.id||"Ticket")+" added to the sprint queue at "+entry.score+"/100 ("+statusOf(entry.score).toLowerCase()+").")}
   renderQueue();pushHistory(current);
-});
+}
 function copyText(text,msg){
   function done(){toast(msg)}
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -952,31 +1225,40 @@ function copyText(text,msg){
     ta.remove();
   }
 }
-$("copyBtn").addEventListener("click",function(){
+function doCopyMarkdown(){
   if(!requireTicket())return;
   copyText(markdown(current),"Markdown copied — audit, refined story and Gherkin included.");
-});
+}
 function download(name,content,type){
   var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
   var url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url)},800);
 }
-var dlBtn=$("downloadBtn");
-if(dlBtn)dlBtn.addEventListener("click",function(){
+function doDownload(){
   if(!requireTicket())return;
   download((current.id||"specforge-ticket").toLowerCase()+"-gate-report.md",markdown(current),"text/markdown;charset=utf-8");
   toast("Gate report downloaded as Markdown.");
-});
-$("csvBtn").addEventListener("click",function(){
-  if(!queue.length){toast("Queue is empty — nothing to export. No fake rows, remember?");return}
+}
+function doExportCSV(){
+  if(!queue.length){toast("Queue is empty — nothing to export.");return}
   function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
   var rows=[["Issue key","Summary","Status","INVEST score","Story Points","Spillover risk","Description"].join(",")];
   queue.forEach(function(q){
-    rows.push([cell(q.id||""),cell(q.title||""),cell(statusOf(q.score)),q.score,cell(q.sp),cell(q.risk),cell(q.text)].join(","));
+    rows.push([cell(q.id||""),cell(q.title||""),cell(statusOf(q.score).toUpperCase()),q.score,cell(q.sp),cell(q.risk),cell(q.text)].join(","));
   });
   download("specforge-sprint-queue.csv",rows.join("\n"),"text/csv;charset=utf-8");
   toast("Queue exported — Jira-import friendly columns.");
+}
+$("autofixBtn").addEventListener("click",doAutoFix);
+$("gapsBtn").addEventListener("click",doJumpGaps);
+$("queueAddBtn").addEventListener("click",doAddQueue);
+$("copyBtn").addEventListener("click",doCopyMarkdown);
+$("downloadBtn").addEventListener("click",doDownload);
+$("csvBtn").addEventListener("click",doExportCSV);
+$("clearBtn").addEventListener("click",function(){
+  beforeSnapshot=null;afterText=null;setTicket("");ticketEl.focus();
+  toast("Ticket cleared. Draft removed.");
 });
 $("queueClearBtn").addEventListener("click",function(){
   if(!queue.length){toast("Queue is already empty.");return}
@@ -984,11 +1266,10 @@ $("queueClearBtn").addEventListener("click",function(){
 });
 $("queueList").addEventListener("click",function(e){
   var load=e.target.closest("[data-q-load]"),del=e.target.closest("[data-q-del]");
-  if(load){var q=queue[+load.dataset.qLoad];beforeSnapshot=null;afterText=null;setTicket(q.text);toast((q.id||"Ticket")+" back on the bench.")}
+  if(load){var q=queue[+load.dataset.qLoad];beforeSnapshot=null;afterText=null;setTicket(q.text);toast((q.id||"Ticket")+" loaded from the queue.")}
   if(del){var gone=queue.splice(+del.dataset.qDel,1)[0];renderQueue();toast((gone.id||"Ticket")+" removed from queue.")}
 });
-var historyList=$("historyList");
-if(historyList)historyList.addEventListener("click",function(e){
+$("historyList").addEventListener("click",function(e){
   var load=e.target.closest("[data-h-load]"),del=e.target.closest("[data-h-del]");
   if(load){var h=history[+load.dataset.hLoad];beforeSnapshot=null;afterText=null;setTicket(h.text);toast((h.id||"Ticket")+" reopened from history.")}
   if(del){history.splice(+del.dataset.hDel,1);renderHistory();toast("History entry deleted.")}
@@ -1009,40 +1290,44 @@ function decodeShare(code){
     return new TextDecoder().decode(bytes);
   }catch(e){return null}
 }
-var shareBtn=$("shareBtn");
-if(shareBtn)shareBtn.addEventListener("click",function(){
+function doShare(){
   if(!requireTicket())return;
-  copyText("SF1."+encodeShare(current.text),"Share code copied — paste it into SpecForge anywhere and the ticket restores. No server involved.");
-});
+  copyText("SF1."+encodeShare(current.text),"Share code copied — paste it into SpecForge anywhere and the ticket restores.");
+}
+$("shareBtn").addEventListener("click",doShare);
 
 /* ---------- settings + AI ---------- */
 var dlg=$("settingsDlg");
 function refreshKeyState(){
   var key=store.get("specforge.groqKey","");
-  $("keyState").textContent=key?"Key saved in this browser. AI Refine will use model: "+store.get("specforge.groqModel","llama-3.3-70b-versatile"):"No key saved — rule engine only. That is a perfectly good way to live.";
+  $("keyState").textContent=key?"Key saved in this browser. AI Refine will use model: "+store.get("specforge.groqModel","llama-3.3-70b-versatile"):"No key saved — rule engine only.";
   $("groqModel").value=store.get("specforge.groqModel","llama-3.3-70b-versatile");
 }
-$("settingsBtn").addEventListener("click",function(){refreshKeyState();$("groqKey").value="";if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")});
+function openSettings(){
+  refreshKeyState();$("groqKey").value="";
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+}
+$("settingsBtn").addEventListener("click",openSettings);
 $("settingsClose").addEventListener("click",function(){dlg.close()});
 $("settingsSave").addEventListener("click",function(){
   var key=$("groqKey").value.trim(),model=$("groqModel").value.trim()||"llama-3.3-70b-versatile";
   if(key)store.set("specforge.groqKey",key);
   store.set("specforge.groqModel",model);
   refreshKeyState();dlg.close();
-  toast(key?"Key saved in this browser only. AI Refine is armed.":"Settings saved — still rule engine only.");
+  toast(key?"Key saved in this browser only. AI Refine is ready.":"Settings saved — rule engine only.");
 });
 $("settingsRemove").addEventListener("click",function(){
   store.del("specforge.groqKey");$("groqKey").value="";refreshKeyState();
   toast("Key removed from this browser.");
 });
-$("aiBtn").addEventListener("click",function(){
+function doAI(){
   if(!requireTicket())return;
   var key=store.get("specforge.groqKey",""),model=store.get("specforge.groqModel","llama-3.3-70b-versatile");
   if(!key){
-    toast("No Groq key — rule engine only. Add your own key in Settings if you want AI.");
-    refreshKeyState();if(dlg.showModal)dlg.showModal();return;
+    toast("No Groq key saved — rule engine only. Add your own key in Settings to enable AI Refine.");
+    openSettings();return;
   }
-  var btn=$("aiBtn");btn.disabled=true;btn.textContent="Forging with AI…";
+  var btn=$("aiBtn");btn.disabled=true;btn.textContent="Refining…";
   fetch("https://api.groq.com/openai/v1/chat/completions",{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
@@ -1059,33 +1344,149 @@ $("aiBtn").addEventListener("click",function(){
     beforeSnapshot=current.text;afterText=out.trim();
     afterLabel="AI suggestion ("+model+") — edit before use";
     renderBA(current);selectTab("ba");pushHistory(current);
-    toast("AI suggestion landed in Before / After. Original untouched.");
+    toast("AI suggestion added to Before / after. Original untouched.");
   }).catch(function(err){
-    toast("AI Refine failed ("+err.message+"). Rule engine still works — try Auto-Fix.");
+    toast("AI Refine failed ("+err.message+"). The rule engine still works — try Auto-Fix.");
   }).finally(function(){btn.disabled=false;btn.textContent="AI Refine"});
-});
+}
+$("aiBtn").addEventListener("click",doAI);
 
 /* ---------- theme ---------- */
+var ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+var ICON_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
-  document.body.classList.toggle("blueprint",t==="light");
-  $("themeBtn").textContent=t==="light"?"Steel":"Blueprint";
+  $("themeBtn").innerHTML=t==="light"?ICON_MOON:ICON_SUN;
+  $("themeBtn").title=t==="light"?"Switch to dark mode":"Switch to light mode";
   store.set("specforge.theme",t);
 }
-$("themeBtn").addEventListener("click",function(){
+function toggleTheme(){
   applyTheme(document.documentElement.getAttribute("data-theme")==="light"?"dark":"light");
+}
+$("themeBtn").addEventListener("click",toggleTheme);
+applyTheme(store.get("specforge.theme","light"));
+
+/* ---------- navigation ---------- */
+function goNav(name){
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    b.classList.toggle("active",b.dataset.nav===name);
+  });
+  if(name==="settings"){openSettings();return}
+  var target={gate:"sec-gate",queue:"sec-queue",history:"sec-history",examples:"sec-examples"}[name];
+  var el=target&&$(target);
+  if(el)el.scrollIntoView({behavior:"smooth",block:name==="gate"?"start":"center"});
+  if(name==="examples")ticketEl.focus({preventScroll:true});
+}
+document.querySelectorAll("[data-nav]").forEach(function(b){
+  b.addEventListener("click",function(){goNav(b.dataset.nav)});
 });
-applyTheme(store.get("specforge.theme","dark"));
+
+/* ---------- command palette ---------- */
+var paletteBackdrop=$("paletteBackdrop"), paletteInput=$("paletteInput"), paletteList=$("paletteList");
+var paletteItems=[], paletteSel=0, paletteOpen=false;
+function paletteCommands(){
+  var cmds=[
+    {ctx:"Action",label:"Auto-Fix ticket",hint:"⌘↵",run:doAutoFix},
+    {ctx:"Action",label:"AI Refine",hint:"your key",run:doAI},
+    {ctx:"Action",label:"Jump to gaps",run:doJumpGaps},
+    {ctx:"Action",label:"Add to sprint queue",run:doAddQueue},
+    {ctx:"Action",label:"Copy Markdown report",run:doCopyMarkdown},
+    {ctx:"Action",label:"Download Markdown report",hint:"⌘S",run:doDownload},
+    {ctx:"Action",label:"Copy share code",run:doShare},
+    {ctx:"Action",label:"Export queue as CSV",run:doExportCSV},
+    {ctx:"Action",label:"Clear ticket",run:function(){$("clearBtn").click()}},
+    {ctx:"View",label:"Toggle light / dark theme",run:toggleTheme},
+    {ctx:"View",label:"Go to sprint queue",run:function(){goNav("queue")}},
+    {ctx:"View",label:"Go to history",run:function(){goNav("history")}},
+    {ctx:"View",label:"Open settings",run:openSettings}
+  ];
+  PRESETS.forEach(function(p,i){
+    var s=analyze(p.text);
+    cmds.push({ctx:"Example",label:"Load "+p.id+" — "+p.title,hint:s.score+"/100 · "+statusOf(s.score).toLowerCase(),
+      run:(function(idx){return function(){loadPreset(idx);window.scrollTo({top:0,behavior:"smooth"})}})(i)});
+  });
+  ["audit","refined","slices","qa","ba"].forEach(function(name){
+    var label={audit:"INVEST audit",refined:"Refined story",slices:"Vertical slices",qa:"QA test cases",ba:"Before / after"}[name];
+    cmds.push({ctx:"Tab",label:"Show "+label,run:(function(n){return function(){selectTab(n)}})(name)});
+  });
+  return cmds;
+}
+function fuzzyScore(query,text){
+  query=query.toLowerCase();text=text.toLowerCase();
+  if(!query)return 1;
+  var qi=0,score=0,last=-2;
+  for(var i=0;i<text.length&&qi<query.length;i++){
+    if(text[i]===query[qi]){
+      score+=(i===last+1?3:1)+(i===0||text[i-1]===" "||text[i-1]==="-"?2:0);
+      last=i;qi++;
+    }
+  }
+  return qi===query.length?score:0;
+}
+function renderPalette(){
+  var q=paletteInput.value.trim();
+  paletteItems=paletteCommands()
+    .map(function(c){return{c:c,s:fuzzyScore(q,c.ctx+" "+c.label)}})
+    .filter(function(x){return x.s>0})
+    .sort(function(a,b){return b.s-a.s})
+    .map(function(x){return x.c});
+  if(paletteSel>=paletteItems.length)paletteSel=Math.max(0,paletteItems.length-1);
+  if(!paletteItems.length){
+    paletteList.innerHTML='<div class="palette-empty">No matching commands.</div>';
+    return;
+  }
+  paletteList.innerHTML=paletteItems.map(function(c,i){
+    return '<button class="palette-item'+(i===paletteSel?" selected":"")+'" type="button" role="option" aria-selected="'+(i===paletteSel)+'" data-palette="'+i+'">'+
+      '<span class="p-ctx">'+esc(c.ctx)+'</span><span class="p-label">'+esc(c.label)+'</span>'+
+      (c.hint?'<span class="p-hint">'+esc(c.hint)+'</span>':"")+'</button>';
+  }).join("");
+  var sel=paletteList.querySelector(".palette-item.selected");
+  if(sel)sel.scrollIntoView({block:"nearest"});
+}
+function openPalette(){
+  paletteOpen=true;paletteSel=0;paletteInput.value="";
+  paletteBackdrop.hidden=false;renderPalette();
+  setTimeout(function(){paletteInput.focus()},10);
+}
+function closePalette(){
+  paletteOpen=false;paletteBackdrop.hidden=true;
+}
+function runPaletteItem(i){
+  var item=paletteItems[i];
+  if(!item)return;
+  closePalette();item.run();
+}
+$("paletteBtn").addEventListener("click",openPalette);
+paletteInput.addEventListener("input",function(){paletteSel=0;renderPalette()});
+paletteList.addEventListener("click",function(e){
+  var b=e.target.closest("[data-palette]");
+  if(b)runPaletteItem(+b.dataset.palette);
+});
+paletteList.addEventListener("mousemove",function(e){
+  var b=e.target.closest("[data-palette]");
+  if(b&&+b.dataset.palette!==paletteSel){paletteSel=+b.dataset.palette;renderPalette()}
+});
+paletteBackdrop.addEventListener("click",function(e){
+  if(e.target===paletteBackdrop)closePalette();
+});
 
 /* ---------- shortcuts ---------- */
 document.addEventListener("keydown",function(e){
   var mod=e.metaKey||e.ctrlKey;
-  if(mod&&e.key==="Enter"){e.preventDefault();doAutoFix()}
-  else if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();$("gapsBtn").click()}
-  else if(mod&&(e.key==="s"||e.key==="S")){e.preventDefault();if(dlBtn)dlBtn.click()}
+  if(paletteOpen){
+    if(e.key==="Escape"){e.preventDefault();closePalette()}
+    else if(e.key==="ArrowDown"){e.preventDefault();paletteSel=Math.min(paletteItems.length-1,paletteSel+1);renderPalette()}
+    else if(e.key==="ArrowUp"){e.preventDefault();paletteSel=Math.max(0,paletteSel-1);renderPalette()}
+    else if(e.key==="Enter"){e.preventDefault();runPaletteItem(paletteSel)}
+    else if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();closePalette()}
+    return;
+  }
+  if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();openPalette()}
+  else if(mod&&e.key==="Enter"){e.preventDefault();doAutoFix()}
+  else if(mod&&(e.key==="s"||e.key==="S")){e.preventDefault();doDownload()}
 });
 
-/* ---------- boot: hash > draft > empty bench ---------- */
+/* ---------- boot: hash > draft > empty ---------- */
 renderQueue();renderHistory();
 var bootText="";
 try{
@@ -1094,7 +1495,7 @@ try{
 }catch(e){}
 if(!bootText)bootText=store.get("specforge.draft.v1","");
 setTicket(bootText||"");
-if(bootText)toast("Draft restored — refresh never eats your work here.");
+if(bootText)toast("Draft restored.");
 })();
 </script>
 </body>
