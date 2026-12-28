@@ -1,34 +1,49 @@
-# Balaji Palani - Scrum Master Career Command Hub & Global Remote Playbook
+<div align="center">
 
-> **Live Interactive Site:** [https://layyzee.github.io/scrum-master-career-portal/](https://layyzee.github.io/scrum-master-career-portal/)  
-> **Candidate:** Balaji Palani, CSM®, SAFe® Scrum Master  
-> **Target:** Scrum Master / Agile Delivery Lead | 7.8 Years IT Experience | 0 Days Notice (Immediate Joiner)  
+<a href="https://layyzee.github.io/scrum-master-career-portal/specforge/"><img src="assets/header.svg" width="100%" alt="SpecForge" /></a>
+
+[![Live](https://img.shields.io/badge/Live-SpecForge-d97706?style=for-the-badge)](https://layyzee.github.io/scrum-master-career-portal/specforge/)
+[![Portal](https://img.shields.io/badge/Portal-Scrum_Master_tools-0f172a?style=for-the-badge)](https://layyzee.github.io/scrum-master-career-portal/)
+[![Cost](https://img.shields.io/badge/Runs_on-GitHub_Pages_₹0-0f172a?style=for-the-badge)](#honest-status)
+
+</div>
+
+**SpecForge** is a sprint-readiness gate: paste a rough ticket, get an honest INVEST score and a clear verdict on whether it's ready to enter a sprint — before it wastes the team's planning session.
+
+## ✨ What it does
+
+- **INVEST scoring** — Independent, Negotiable, Valuable, Estimable, Small, Testable, each scored with reasons
+- **Definition-of-Ready checks** — acceptance criteria, dependencies, size and clarity flags
+- **Actionable fixes** — what to change to get the ticket through the gate, not just a red light
+- **SaaS-style workspace** — sidebar shell, dense rows, Cmd+K palette, light and dark themes
+- **Deterministic engine** — same ticket in, same score out. No black box, no invented confidence
+
+## 🧭 Why it exists
+
+Most sprint pain starts before the sprint: vague tickets, missing acceptance criteria, work that's really three stories in a trench coat. SpecForge catches that at the gate, where fixing it costs minutes instead of a derailed sprint.
+
+## 🗂️ Also in this repo
+
+The wider [Scrum Master portal](https://layyzee.github.io/scrum-master-career-portal/) — career tools and playbooks from my own Scrum Master practice, hosted on GitHub Pages.
+
+## 🧭 Honest status
+
+- Scoring is a transparent heuristic engine in vanilla JavaScript — a coach's checklist, automated. It advises; the team still decides.
+- Static site on GitHub Pages. Nothing you paste leaves your browser.
+
+## 🛠️ Stack
+
+HTML · CSS · Vanilla JavaScript · GitHub Pages
+
+## ▶️ Run locally
+
+Open `index.html` (portal) or the `specforge/` folder in any browser. No build step.
 
 ---
 
-## 🚀 Overview
+<div align="center">
 
-This repository contains the complete career command hub, application logs, and multi-continent strategy blueprints for landing high-impact Scrum Master and Agile Delivery Lead roles globally.
+Built by **[Balaji Palani](https://github.com/layyzee)** — Senior Scrum Master who still reads the code.<br/>
+[🖥️ Balaji OS portfolio](https://layyzee.github.io/) · [💼 LinkedIn](https://www.linkedin.com/in/balajipalani92)
 
-### 📁 Repository Structure
-
-```
-├── index.html                                        # Complete responsive interactive portal (hosted via GitHub Pages)
-├── docs/
-│   ├── application_tracker.md                        # Master log of all 24+ submitted applications across LinkedIn, Naukri, Cutshort, Indeed
-│   ├── global_scrum_master_hidden_market_blueprint.md# Multi-continent guide (US, Europe, Middle East, SEA, India)
-│   ├── us_eu_remote_jobs_usd_blueprint.md            # USD remote contracts, Hacker News Who is Hiring, Sec 44ADA tax shield
-│   └── hidden_startup_job_market_playbook.md         # Trigger-event sourcing, unadvertised startup roles & cold pitches
-└── README.md
-```
-
----
-
-## 🌐 Live Portal Features
-
-1. **Active Application Tracker:** Interactive, filterable dashboard of all 24+ verified applications submitted across LinkedIn, Naukri, Cutshort, and Indeed.
-2. **Multi-Continent Remote Engine:** Tactical breakdown of time-zone sweet spots across GCC (+1.5h), Southeast Asia (+2.5h), Europe (-4.5h), and US async-first startups.
-3. **The USD & 50% Tax Advantage:** Guide to Section 44ADA presumptive taxation (taxed on only 50% income) and 0% GST export of services.
-4. **Unadvertised Startup Sourcing:** Inflection-point tracking (Seed / Series A) and direct links to top VC portfolio career boards (Peak XV, Accel, Blume, Elevation).
-5. **1-Click Copyable Pitch Templates:** Field-tested outreach scripts for Founders, CTOs, and Recruiters.
-6. **Curated Global Job Directory:** Direct links to 30+ specialized remote tech boards.
+</div>
