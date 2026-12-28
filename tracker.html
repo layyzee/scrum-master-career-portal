@@ -2463,6 +2463,46 @@
                 date: "2026-12-28",
                 status: "Applied",
                 notes: "Emailed via Mac Mail with ATS resume attached"
+            },
+            {
+                id: "app-565",
+                company: "Kudzu Infotech (Shaik K.)",
+                role: "Scrum Master (SAFe mandatory)",
+                location: "Bengaluru, India (Hybrid)",
+                platform: "LinkedIn Post (Email: shaik.k@kudzuinfotech.com)",
+                date: "2026-12-28",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with ATS resume attached"
+            },
+            {
+                id: "app-566",
+                company: "Aim Plus Staffing Solutions (Savitha M)",
+                role: "Scrum Master - SAFe",
+                location: "Pune, India (Captive)",
+                platform: "LinkedIn Post (Email: Savitha@aimplusstaffinig.com)",
+                date: "2026-12-28",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with ATS resume attached"
+            },
+            {
+                id: "app-567",
+                company: "NextEdge Talents (Riya Jain)",
+                role: "Scrum Master (SAFe)",
+                location: "Pune, India (Captive)",
+                platform: "LinkedIn Post (Email: riya@nextedgetalents.com)",
+                date: "2026-12-28",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with ATS resume attached"
+            },
+            {
+                id: "app-568",
+                company: "Kudzu Infotech (Puja G.)",
+                role: "Scrum Master",
+                location: "Mumbai - Sewri, India",
+                platform: "LinkedIn Post (Email: puja.g@kudzuinfotech.com)",
+                date: "2026-12-28",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with ATS resume attached"
             }
     ];
   const STAGES_CONFIG = [
@@ -2484,7 +2524,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v69");
+      const stored = localStorage.getItem("apptracker_data_v70");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2505,7 +2545,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v69", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v70", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
