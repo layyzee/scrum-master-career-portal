@@ -1,796 +1,1101 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpecForge — Sprint Readiness Gate &amp; Story Splitter</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-  <style>
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2314161a'/%3E%3Cpath d='M10 22h30l14-6-4 12H34l4 8H26l4 14H20l-4-14h-6z' fill='%23ffb000'/%3E%3C/svg%3E" />
+<meta name="description" content="SpecForge — the sprint readiness gate. Paste a rough ticket, get an INVEST inspection with receipts, a stamped verdict, Gherkin, slices and QA cases. Rule engine by default; AI only if you bring a key." />
+<meta property="og:title" content="SpecForge — Sprint Readiness Gate" />
+<meta property="og:description" content="Ambiguous tickets don't enter the sprint. They get forged — or sent back. Built by Balaji Palani." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<title>SpecForge — Sprint Readiness Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --amber:#ffb000; --amber-ink:#1a1200; --red:#ff5a3c; --green:#3ddc84;
+    --radius:4px;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#14161a; --bg2:#191c21; --panel:#1e2229; --panel2:#232830;
+    --line:#333a45; --line2:#454f5e; --ink:#e8e6df; --muted:#9aa3ae; --faint:#6b7480;
+    --input:#121418; --code:#101216; --rivet:#4a5464; --grid:transparent;
+    --stamp-ready:#3ddc84; --stamp-not:#ff5a3c;
+    --shadow:0 10px 28px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    color-scheme:light;
+    --bg:#e9eef3; --bg2:#e2eaf1; --panel:#f4f7fa; --panel2:#eaf0f6;
+    --line:#b9c9d8; --line2:#8fa9c0; --ink:#16324c; --muted:#47657f; --faint:#7290a9;
+    --input:#fbfdff; --code:#eef4f9; --rivet:#8fa9c0;
+    --grid:rgba(38,92,140,.09);
+    --stamp-ready:#0c7a43; --stamp-not:#c93a1e;
+    --shadow:0 10px 24px rgba(22,50,76,.16);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif; font-size:16px; line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  [data-theme="light"] body, body.blueprint{
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:28px 28px;
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{min-height:44px;cursor:pointer}
+  a{color:var(--amber)}
+  [data-theme="light"] a{color:#9a6200}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;background:var(--bg2);
+    border-bottom:2px solid var(--line2);
+  }
+  .topbar-in{
+    max-width:1240px;margin:0 auto;padding:10px 16px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .wordmark{font-weight:900;font-size:22px;letter-spacing:-.5px;text-transform:uppercase;line-height:1}
+  .wordmark .forge{color:var(--amber)}
+  [data-theme="light"] .wordmark .forge{color:#b06f00}
+  .gate-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mini-verdict{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    border:2px solid var(--line2);padding:6px 10px;border-radius:2px;white-space:nowrap;
+  }
+  .mini-verdict.ready{border-color:var(--stamp-ready);color:var(--stamp-ready)}
+  .mini-verdict.not{border-color:var(--stamp-not);color:var(--stamp-not)}
+  .hazard{height:6px;background:repeating-linear-gradient(45deg,var(--amber) 0 12px,#17181c 12px 24px)}
+  [data-theme="light"] .hazard{background:repeating-linear-gradient(45deg,var(--amber) 0 12px,#16324c 12px 24px)}
+
+  .btn{
+    background:var(--panel2);border:1.5px solid var(--line2);border-radius:var(--radius);
+    padding:9px 14px;font-weight:700;font-size:14px;color:var(--ink);
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  }
+  .btn:hover{border-color:var(--amber)}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+  .btn.primary:hover{background:#ffc233}
+  .btn.small{min-height:38px;padding:6px 10px;font-size:13px}
+  .btn.danger:hover{border-color:var(--red);color:var(--red)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  main{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+  .tagline{font-size:clamp(24px,4.4vw,40px);font-weight:900;line-height:1.12;letter-spacing:-.8px;margin:6px 0 6px;max-width:22ch}
+  .tagline em{font-style:normal;color:var(--amber)}
+  [data-theme="light"] .tagline em{color:#b06f00}
+  .sub{color:var(--muted);max-width:68ch;margin:0 0 18px;font-size:15.5px}
+  .sub b{color:var(--ink)}
+
+  /* ---------- bench layout ---------- */
+  .bench{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+  .bench>*{min-width:0}
+  .stack{min-width:0}
+  .stack>*{min-width:0}
+  @media (max-width:920px){.bench{grid-template-columns:minmax(0,1fr)}}
+  .panel{
+    min-width:0;max-width:100%;
+    position:relative;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;
+  }
+  .panel::before,.panel::after{
+    content:"";position:absolute;width:7px;height:7px;border-radius:50%;
+    background:var(--rivet);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35);top:7px;
+  }
+  .panel::before{left:7px}.panel::after{right:7px}
+  .panel h2{
+    margin:2px 0 4px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  }
+  .panel h2 .step{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:13px}
+  [data-theme="light"] .panel h2 .step{color:#b06f00}
+  .panel .hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+  .stack{display:grid;gap:16px}
+
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .preset{
+    max-width:100%;min-width:0;overflow-wrap:break-word;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
+    background:var(--input);border:1.5px solid var(--line2);border-radius:2px;
+    padding:8px 10px;min-height:40px;color:var(--ink);text-align:left;
+  }
+  .preset:hover{border-color:var(--amber)}
+  .preset.active{border-color:var(--amber);color:var(--amber)}
+  [data-theme="light"] .preset.active{color:#9a6200}
+  .preset small{display:block;font-family:"Archivo",sans-serif;font-weight:500;color:var(--muted);font-size:11.5px}
+
+  textarea#ticket{
+    width:100%;min-height:230px;resize:vertical;background:var(--input);
+    border:1.5px solid var(--line2);border-radius:var(--radius);
+    padding:14px;font-family:"IBM Plex Mono",monospace;font-size:14.5px;line-height:1.65;
+  }
+  textarea#ticket::placeholder{color:var(--faint)}
+  .ticket-meta{display:flex;gap:14px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin:8px 0 12px}
+  .ticket-meta b{color:var(--ink)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .actions .spacer{flex:1}
+
+  /* ---------- verdict ---------- */
+  .verdict-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .score-num{font-family:"IBM Plex Mono",monospace;font-size:64px;font-weight:600;line-height:1;letter-spacing:-2px}
+  .score-num small{font-size:20px;color:var(--muted);letter-spacing:0}
+  .score-cap{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+  .stamp{
+    margin-left:auto;font-weight:900;text-transform:uppercase;letter-spacing:3px;
+    font-size:clamp(20px,3.4vw,30px);padding:8px 16px 6px;border:4px double currentColor;
+    border-radius:3px;transform:rotate(-6deg);white-space:nowrap;
+  }
+  .stamp.ready{color:var(--stamp-ready)}
+  .stamp.not{color:var(--stamp-not)}
+  .stamp.idle{color:var(--faint)}
+  @keyframes stampin{0%{transform:rotate(-6deg) scale(1.7);opacity:0}60%{transform:rotate(-6deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) scale(1)}}
+  .stamp.pop{animation:stampin .28s ease-out}
+  .verdict-line{color:var(--muted);font-size:14.5px;margin:12px 0 0}
+  .verdict-line b{color:var(--ink)}
+  .readouts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  @media (max-width:520px){.readouts{grid-template-columns:1fr 1fr 1fr;gap:7px}}
+  .readout{background:var(--input);border:1.5px solid var(--line);border-radius:var(--radius);padding:9px 11px}
+  .readout .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+  .readout .v{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;margin-top:2px}
+  .readout .n{font-size:11.5px;color:var(--faint);line-height:1.35}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:0;overflow-x:auto;max-width:calc(100% + 32px);min-width:0;border-bottom:2px solid var(--line2);margin:4px -16px 0;padding:0 16px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;
+    padding:11px 13px;font-weight:700;font-size:13.5px;color:var(--muted);white-space:nowrap;min-height:46px;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--amber);border-bottom-color:var(--amber)}
+  [data-theme="light"] .tab[aria-selected="true"]{color:#9a6200;border-bottom-color:#b06f00}
+  .tabpane{padding-top:14px}
+  .tabpane[hidden]{display:none}
+
+  /* INVEST rows */
+  .inv-row{padding:12px 10px;border:1.5px solid var(--line);border-radius:var(--radius);margin-bottom:9px;background:var(--panel2)}
+  .inv-row.flash{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+  .inv-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .inv-letter{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:19px;width:26px;height:26px;line-height:26px;text-align:center;border:1.5px solid var(--line2);border-radius:2px;flex:none;align-self:center}
+  .inv-name{font-weight:900;text-transform:uppercase;letter-spacing:.8px;font-size:14px}
+  .inv-q{color:var(--muted);font-size:13px}
+  .inv-score{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px}
+  .inv-score small{color:var(--muted);font-weight:400}
+  .segs{display:flex;gap:3px;margin:9px 0 8px}
+  .seg{height:10px;flex:1;background:var(--input);border:1px solid var(--line)}
+  .seg.on{background:var(--amber);border-color:var(--amber)}
+  .seg.on.full{background:var(--green);border-color:var(--green)}
+  [data-theme="light"] .seg.on.full{background:#0c7a43;border-color:#0c7a43}
+  .why{margin:0;padding:0;list-style:none;font-size:13.5px;display:grid;gap:3px}
+  .why li{padding-left:22px;position:relative;color:var(--muted)}
+  .why li::before{position:absolute;left:2px;font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .why li.pass::before{content:"✓";color:var(--green)}
+  [data-theme="light"] .why li.pass::before{color:#0c7a43}
+  .why li.fail::before{content:"✗";color:var(--red)}
+  [data-theme="light"] .why li.fail::before{color:#c93a1e}
+  .why li b{color:var(--ink);font-weight:700}
+  .gap-fix{margin-top:7px;font-size:13px;border-left:3px solid var(--amber);padding:4px 0 4px 10px;color:var(--muted)}
+  .gap-fix b{color:var(--ink)}
+
+  .empty{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted)}
+  .empty .big{font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--ink);font-size:15px;margin-bottom:5px}
+
+  pre.block{
+    background:var(--code);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:14px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.7;
+    white-space:pre-wrap;word-break:break-word;margin:0 0 12px;overflow-x:auto;
+  }
+  .pane-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+  .pane-label:first-child{margin-top:0}
+  .story{font-size:16.5px;line-height:1.65;background:var(--input);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:0 0 12px}
+  .story .ph{color:var(--amber);font-weight:700}
+  [data-theme="light"] .story .ph{color:#9a6200}
+  .kept{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .kept .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;border:1.5px solid var(--line2);border-radius:2px;padding:3px 8px;background:var(--input)}
+  .kept .chip b{color:var(--amber)}
+  [data-theme="light"] .kept .chip b{color:#9a6200}
+  ul.dod{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14.5px}
+  ul.dod li{padding-left:28px;position:relative;color:var(--muted)}
+  ul.dod li::before{content:"";position:absolute;left:2px;top:4px;width:13px;height:13px;border:2px solid var(--line2);border-radius:2px}
+  ul.dod li b{color:var(--ink)}
+
+  .slice,.qa{border:1.5px solid var(--line);border-radius:var(--radius);background:var(--panel2);padding:13px 15px;margin-bottom:10px}
+  .slice h3,.qa h3{margin:0 0 5px;font-size:15px;font-weight:900}
+  .slice h3 .no,.qa h3 .no{font-family:"IBM Plex Mono",monospace;color:var(--amber);margin-right:8px}
+  [data-theme="light"] .slice h3 .no,[data-theme="light"] .qa h3 .no{color:#9a6200}
+  .slice p,.qa p{margin:0;color:var(--muted);font-size:14px}
+  .qa .type{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);float:right;border:1.5px solid var(--line2);padding:2px 7px;border-radius:2px}
+  .qa dl{margin:9px 0 0;display:grid;gap:5px;font-size:14px}
+  .qa dt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint)}
+  .qa dd{margin:0;color:var(--muted)}
+  .qa dd b{color:var(--ink)}
+
+  .ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:700px){.ba-grid{grid-template-columns:1fr}}
+  .ba-grid pre{height:100%;margin:0}
+
+  /* queue */
+  .queue-row{
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+    border:1.5px solid var(--line);border-radius:var(--radius);background:var(--panel2);
+    padding:11px 13px;margin-bottom:9px;
+  }
+  .queue-row .qid{font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .queue-row .qtitle{font-weight:700}
+  .queue-row .qmeta{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+  .queue-row .qstatus{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:1px;border:2px solid;padding:3px 8px;border-radius:2px}
+  .qstatus.ready{color:var(--stamp-ready);border-color:var(--stamp-ready)}
+  .qstatus.not{color:var(--stamp-not);border-color:var(--stamp-not)}
+  .queue-row .qbtns{margin-left:auto;display:flex;gap:7px}
+
+  footer{max-width:1240px;margin:26px auto 0;padding:0 16px 34px;color:var(--muted);font-size:13.5px}
+  footer .rule{border-top:2px solid var(--line2);padding-top:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+
+  /* settings dialog */
+  dialog{
+    background:var(--panel);color:var(--ink);border:2px solid var(--line2);border-radius:6px;
+    padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;box-shadow:var(--shadow);
+  }
+  dialog::backdrop{background:rgba(8,10,12,.66)}
+  .dlg-in{padding:22px}
+  .dlg-in h2{margin:0 0 6px;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}
+  .dlg-in p{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field input{
+    width:100%;background:var(--input);border:1.5px solid var(--line2);border-radius:var(--radius);
+    padding:11px 12px;font-family:"IBM Plex Mono",monospace;font-size:14px;min-height:46px;
+  }
+  .disclosure{border:1.5px solid var(--amber);border-radius:var(--radius);padding:11px 13px;font-size:13.5px;color:var(--muted);margin-bottom:16px}
+  .disclosure b{color:var(--ink)}
+  .dlg-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);z-index:80;background:var(--ink);color:var(--bg);
+    font-weight:700;font-size:14px;padding:12px 18px;border-radius:4px;box-shadow:var(--shadow);
+    transition:transform .25s ease;max-width:calc(100vw - 32px);text-align:center;pointer-events:none;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .stamp{position:relative}
+  .spark{position:absolute;color:var(--amber);font-size:15px;pointer-events:none;animation:sparkfly .9s ease-out forwards}
+  @keyframes sparkfly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(120deg);opacity:0}}
+  .onboarding .stamp{margin-left:0;white-space:normal;text-align:center;font-size:clamp(17px,5.4vw,26px);letter-spacing:2px;line-height:1.25}
+  details.scoring{margin-top:14px;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--input);padding:11px 14px}
+  details.scoring summary{cursor:pointer;font-weight:700;font-size:13.5px;min-height:32px;display:flex;align-items:center}
+  details.scoring ul{margin:8px 0 2px;padding-left:18px;color:var(--muted);font-size:13.5px;display:grid;gap:4px}
+  details.scoring b{color:var(--ink)}
+  .shortcut-hints{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-top:11px;line-height:1.9}
+  .shortcut-hints kbd{border:1.5px solid var(--line2);border-bottom-width:3px;border-radius:3px;padding:1px 6px;background:var(--input);color:var(--muted);font-family:inherit}
+  @media (max-width:520px){
+    .stamp{letter-spacing:2px;padding:7px 12px 5px}
+    .score-num{font-size:52px}
+    .preset{flex:1 1 140px}
+    .top-actions{margin-left:0}
+  }
+  @media print{
+    .topbar,.presets,.actions,.tabs,footer .rule span:last-child,#queueClearBtn,.shortcut-hints,.toast{display:none!important}
+    body{background:#fff;color:#111}
+    .panel{box-shadow:none;border-color:#999;break-inside:avoid}
+    .bench{grid-template-columns:1fr}
+    .tabpane{display:block!important}
+    .tabpane[hidden]{display:block!important}
+    main{padding:0}
+    a{color:#111}
+  }
+</style>
 </head>
-<body class="min-h-screen bg-[#f8fafc] dark:bg-[#09090b] text-[#0f172a] dark:text-slate-100 font-sans antialiased">
-
-  <!-- Top App Bar (Stitch SpecForge Design System) -->
-  <header class="sticky top-0 z-30 border-b border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] px-4 sm:px-6 py-2.5">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <svg class="w-6 h-6 text-[#0d9488] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
-          <path d="M3 7l9 5 9-5" />
-          <path d="M12 22V12" />
-        </svg>
-        <div class="flex items-center gap-2">
-          <span class="text-sm font-semibold tracking-tight">SpecForge</span>
-          <span class="hidden md:inline text-xs text-slate-400">·</span>
-          <span class="hidden md:inline text-xs text-slate-500 dark:text-slate-400">Sprint Readiness Gate &amp; Story Splitter</span>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="presetSelect" aria-label="Load Preset Requirement" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#09090b] text-xs font-medium leading-none focus:outline-none focus:border-[#0d9488]">
-          <option value="">Custom Ticket</option>
-          <option value="SPEC-402" selected>SPEC-402 · WebAuthn Passkey (Messy)</option>
-          <option value="PAY-204">PAY-204 · PSD2 Webhook (Ready)</option>
-          <option value="TAX-402">TAX-402 · Sec 44ADA Tax Calc</option>
-          <option value="KYC-305">KYC-305 · Video eKYC Gate</option>
-        </select>
-
-        <button id="groqKeyBtn" type="button" title="Optional Groq API Key (Free Tier)" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 inline-flex items-center gap-1.5">
-          <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#0d9488]"></i>
-          <span class="hidden sm:inline">Groq Key</span>
-        </button>
-
-        <button id="themeBtn" type="button" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 inline-flex items-center gap-1.5">
-          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
-          <span>Dark</span>
-        </button>
-
-        <button id="sendApexBtn" type="button" class="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 inline-flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="send" class="w-3.5 h-3.5 text-[#0d9488]"></i>
-          <span>Send to Apex Agile</span>
-        </button>
-
-        <button id="csvBtn" type="button" class="h-8 px-3 rounded bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-colors">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span id="csvBtnLabel">Export Backlog CSV (1)</span>
-        </button>
-      </div>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div>
+      <div class="wordmark">Spec<span class="forge">Forge</span></div>
+      <div class="gate-label">Sprint Readiness Gate</div>
     </div>
-  </header>
+    <div class="top-actions">
+      <span class="mini-verdict" id="miniVerdict">— / 100 · NO TICKET</span>
+      <button class="btn small" id="themeBtn" type="button" aria-label="Toggle light or dark mode">Blueprint</button>
+      <button class="btn small" id="settingsBtn" type="button">Settings</button>
+      <a class="btn small" href="https://layyzee.github.io/" target="_blank" rel="noopener">Balaji ↗</a>
+    </div>
+  </div>
+  <div class="hazard" aria-hidden="true"></div>
+</header>
 
-  <main class="max-w-[1440px] mx-auto p-4 sm:p-6 space-y-5">
+<main>
+  <h1 class="tagline">Ambiguous tickets don't enter the sprint. They get <em>forged</em> — or sent back.</h1>
+  <p class="sub">Paste the rough ticket exactly as product wrote it. SpecForge inspects it against <b>INVEST</b>, shows <b>why</b> each criterion passes or fails based on what's actually in the text, and stamps the verdict. No ticket, no score. Vague ticket, low score. That's the whole deal.</p>
 
-    <!-- Status Toast Banner (when syncing to Apex or Queue) -->
-    <div id="toastBar" class="hidden rounded-lg border border-teal-500/30 bg-teal-500/5 px-4 py-2.5 text-xs font-medium text-teal-700 dark:text-teal-300 flex items-center justify-between">
-      <span id="toastText"></span>
-      <button id="toastClose" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+  <div class="bench">
+    <div class="stack">
+      <section class="panel" aria-labelledby="inputH">
+        <h2 id="inputH"><span class="step">01</span> The ticket, as written</h2>
+        <p class="hint">Load a sample off the bench, or paste your own. Scoring runs live as you type — every point is traceable to a signal in the text.</p>
+        <div class="presets" id="presets" role="group" aria-label="Sample tickets"></div>
+        <label class="mono" for="ticket" style="font-size:11px;letter-spacing:2px;color:var(--muted);display:block;margin-bottom:6px">RAW TICKET TEXT</label>
+        <textarea id="ticket" spellcheck="false" placeholder="Paste a rough ticket here…&#10;&#10;e.g. PAY-204 As a payments operator, I want duplicate webhook callbacks ignored so that a settled payment is never settled twice. Within 24 hours, return HTTP 200 and log the duplicate…"></textarea>
+        <div class="ticket-meta">
+          <span>ID <b id="metaId">—</b></span>
+          <span><b id="metaWords">0</b> words</span>
+          <span>Specifics found: <b id="metaSpecs">none</b></span>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="autofixBtn" type="button">⚒ Auto-Fix (template)</button>
+          <button class="btn" id="gapsBtn" type="button">Jump to gaps</button>
+          <button class="btn" id="aiBtn" type="button">AI Refine</button>
+          <span class="spacer"></span>
+          <button class="btn" id="clearBtn" type="button">Clear</button>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button class="btn" id="queueAddBtn" type="button">+ Add to sprint queue</button>
+          <button class="btn" id="copyBtn" type="button">Copy Markdown</button>
+          <button class="btn" id="downloadBtn" type="button">Download .md</button>
+          <button class="btn" id="shareBtn" type="button">Copy share code</button>
+        </div>
+        <p class="shortcut-hints"><kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> auto-fix · <kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> jump to gaps · <kbd>Ctrl/⌘</kbd>+<kbd>S</kbd> download report · draft autosaves as you type · share code: copy it, paste it into the ticket box anywhere SpecForge runs, ticket restores (the URL hash carries it too)</p>
+      </section>
+
+      <section class="panel" aria-labelledby="historyH">
+        <h2 id="historyH"><span class="step">↺</span> Recent tickets</h2>
+        <p class="hint">Your last gated tickets, kept in this browser. Reopen one or bin it — your call.</p>
+        <div id="historyList"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="queueH">
+        <h2 id="queueH"><span class="step">03</span> Sprint queue</h2>
+        <p class="hint">Tickets you've gated and kept. Saved in this browser only — reload and they're still here. Nothing is pre-loaded; an empty queue is an empty queue.</p>
+        <div id="queueList"></div>
+        <div class="actions" style="margin-top:4px">
+          <button class="btn small" id="csvBtn" type="button">Export CSV</button>
+          <button class="btn small danger" id="queueClearBtn" type="button">Clear queue</button>
+          <span class="mono" id="queueTotal" style="font-size:12.5px;color:var(--muted);align-self:center"></span>
+        </div>
+      </section>
     </div>
 
-    <!-- Two-Column Workspace (40% / 60% Stitch Layout) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-      <!-- Left Column (40% -> 5 cols) -->
-      <div class="lg:col-span-5 space-y-4">
-
-        <!-- 1. Rough PM / Slack Ticket -->
-        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-sm font-semibold">1. Rough PM / Slack Ticket</h1>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Paste any rough requirement to gate before sprint</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="wordMeta" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[11px] font-mono text-slate-500 tabular-nums">0 words</span>
-              <button id="clearBtn" type="button" class="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white">Clear</button>
-            </div>
+    <div class="stack">
+      <section class="panel" aria-labelledby="verdictH">
+        <h2 id="verdictH"><span class="step">02</span> Gate verdict</h2>
+        <div class="verdict-top">
+          <div>
+            <div class="score-num" aria-live="polite" aria-label="INVEST readiness score"><span id="scoreNum">0</span><small> / 100</small></div>
+            <div class="score-cap">INVEST readiness</div>
           </div>
-
-          <textarea id="rawInput" rows="5" placeholder="e.g. As a mobile banking user, I want to lock my debit card within 500ms so that I can prevent unauthorized charges if lost." class="w-full rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] p-3 text-xs leading-relaxed focus:outline-none focus:border-[#0d9488]"></textarea>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="autoFixBtn" type="button" class="h-8 px-3 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors">
-              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
-              <span>Rule Auto-Fix</span>
-            </button>
-            <button id="aiRefineBtn" type="button" class="h-8 px-3 rounded bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-40 transition-colors">
-              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
-              <span>AI Refine (Groq)</span>
-            </button>
-            <button id="diagnoseBtn" type="button" class="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium disabled:opacity-40 transition-colors">
-              Diagnose
-            </button>
-            <button id="addQueueBtn" type="button" class="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium inline-flex items-center gap-1.5 ml-auto">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Add to Queue</span>
-            </button>
-          </div>
+          <div class="stamp idle" id="stamp">No ticket</div>
         </div>
-
-        <!-- 2. Interactive Definition of Ready (DoR) Checklist -->
-        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold flex items-center gap-1.5">
-              <i data-lucide="shield-check" class="w-4 h-4 text-[#0d9488]"></i>
-              <span>Definition of Ready (DoR)</span>
-            </h2>
-            <span id="dorCount" class="text-[11px] font-mono text-slate-500 tabular-nums">0 / 4 checked</span>
-          </div>
-          <div id="dorChecklist" class="space-y-2 text-xs"></div>
+        <p class="verdict-line" id="verdictLine" aria-live="polite">Nothing on the bench. Paste a ticket and the gate will inspect it.</p>
+        <div class="readouts">
+          <div class="readout"><div class="k">Est. size</div><div class="v" id="roSP">—</div><div class="n">Rule guess from scope signals. The team still estimates for real.</div></div>
+          <div class="readout"><div class="k">Spillover risk</div><div class="v" id="roRisk">—</div><div class="n">Derived from the score. Below 80, it doesn't go in.</div></div>
+          <div class="readout"><div class="k">Gaps flagged</div><div class="v" id="roGaps">—</div><div class="n">Failed signals across the six criteria.</div></div>
         </div>
+        <details class="scoring">
+          <summary>How the score is calculated — the whole model, no secrets</summary>
+          <ul>
+            <li><b>Weights:</b> Independent 15 · Negotiable 15 · Valuable 20 · Estimable 15 · Small 20 · Testable 15 = 100. Ready at 80+.</li>
+            <li><b>Signals only:</b> named actor + action, “so that…” value clause, a number with a unit (3 seconds, 18%, 5 MB), an error/fallback path, an explicit boundary (only / out of scope / up to N), acceptance criteria, observable result.</li>
+            <li><b>Penalties:</b> scope sprawl (“also”, “maybe”, “everything”), stated dependencies/blockers, and adjectives (“fast”, “secure”, “better”) standing in for measurements.</li>
+            <li><b>Empty ticket = 0.</b> Vague ticket = low. Nothing is inferred, averaged, or hallucinated — every point in the audit names the signal that earned or lost it.</li>
+          </ul>
+        </details>
+      </section>
 
-        <!-- 3. Refined Backlog Queue (persisted in localStorage) -->
-        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-[#e2e8f0] dark:border-white/10 flex items-center justify-between">
-            <h2 class="text-sm font-semibold">Refined Backlog Queue</h2>
-            <span id="queueMeta" class="text-[11px] font-mono text-slate-500 tabular-nums">0 SP total</span>
-          </div>
-          <div id="queueList" class="divide-y divide-slate-100 dark:divide-white/5 text-xs"></div>
+      <section class="panel" aria-label="Inspection output">
+        <div class="tabs" role="tablist" aria-label="SpecForge output">
+          <button class="tab" role="tab" id="tab-audit" aria-controls="pane-audit" aria-selected="true" type="button">INVEST Audit</button>
+          <button class="tab" role="tab" id="tab-refined" aria-controls="pane-refined" aria-selected="false" type="button">Refined Story</button>
+          <button class="tab" role="tab" id="tab-slices" aria-controls="pane-slices" aria-selected="false" type="button">Vertical Slices</button>
+          <button class="tab" role="tab" id="tab-qa" aria-controls="pane-qa" aria-selected="false" type="button">QA Test Cases</button>
+          <button class="tab" role="tab" id="tab-ba" aria-controls="pane-ba" aria-selected="false" type="button">Before / After</button>
         </div>
+        <div class="tabpane" id="pane-audit" role="tabpanel" aria-labelledby="tab-audit"></div>
+        <div class="tabpane" id="pane-refined" role="tabpanel" aria-labelledby="tab-refined" hidden></div>
+        <div class="tabpane" id="pane-slices" role="tabpanel" aria-labelledby="tab-slices" hidden></div>
+        <div class="tabpane" id="pane-qa" role="tabpanel" aria-labelledby="tab-qa" hidden></div>
+        <div class="tabpane" id="pane-ba" role="tabpanel" aria-labelledby="tab-ba" hidden></div>
+      </section>
+    </div>
+  </div>
+</main>
 
-      </div>
+<footer>
+  <div class="rule">
+    <span>Rule engine by default. AI only if you bring a key. Built by <a href="https://layyzee.github.io/" target="_blank" rel="noopener">Balaji Palani</a>.</span>
+    <span class="mono" style="font-size:12px">Vanilla JS · no backend · queue + key stay in your browser</span>
+  </div>
+</footer>
 
-      <!-- Right Column (60% -> 7 cols) -->
-      <div class="lg:col-span-7 space-y-4">
+<dialog id="settingsDlg" aria-labelledby="settingsH">
+  <div class="dlg-in">
+    <h2 id="settingsH">Settings — AI Refine</h2>
+    <p>The gate runs entirely on rules. AI Refine is optional and off until you add your own Groq API key.</p>
+    <div class="disclosure">
+      <b>What leaves your browser:</b> nothing, until you click <b>AI Refine</b>. Then your ticket text is sent to Groq's API with your key, and the reply comes back as a suggestion. Your key is stored only in this browser's local storage — never in this page, never sent anywhere else.
+    </div>
+    <div class="field">
+      <label for="groqKey">Groq API key (optional)</label>
+      <input id="groqKey" type="password" autocomplete="off" placeholder="gsk_… — leave empty for rule engine only">
+    </div>
+    <div class="field">
+      <label for="groqModel">Model</label>
+      <input id="groqModel" type="text" autocomplete="off" value="llama-3.3-70b-versatile">
+    </div>
+    <p id="keyState" class="mono" style="font-size:12.5px"></p>
+    <div class="dlg-actions">
+      <button class="btn primary" id="settingsSave" type="button">Save</button>
+      <button class="btn danger" id="settingsRemove" type="button">Remove key</button>
+      <button class="btn" id="settingsClose" type="button">Close</button>
+    </div>
+  </div>
+</dialog>
 
-        <!-- Summary Header Card -->
-        <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-4">
-              <div>
-                <div class="text-xs text-slate-500 dark:text-slate-400">Sprint Readiness</div>
-                <div class="flex items-baseline gap-1.5 mt-0.5">
-                  <span id="totalScore" class="text-3xl font-semibold tabular-nums">74</span>
-                  <span class="text-xs text-slate-400">/ 100</span>
-                </div>
-              </div>
-              <span id="readinessBadge" class="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                NEEDS REFINEMENT
-              </span>
-              <span id="pointsBadge" class="px-2.5 py-1 rounded text-xs font-mono font-medium bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 tabular-nums">
-                Est: 3 SP
-              </span>
-              <span id="riskBadge" class="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                Spillover: MEDIUM
-              </span>
-            </div>
-          </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var store={
+  get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
 
-          <!-- Segmented Tab Bar -->
-          <div class="flex flex-wrap gap-1 rounded border border-[#e2e8f0] dark:border-white/10 p-0.5 bg-[#f8fafc] dark:bg-[#09090b]">
-            <button type="button" data-tab="invest" class="tab-btn px-2.5 py-1 rounded text-xs font-medium bg-white dark:bg-[#11131b] border border-[#e2e8f0] dark:border-white/10">INVEST</button>
-            <button type="button" data-tab="story" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Refined Story</button>
-            <button type="button" data-tab="slices" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Vertical Slices (3)</button>
-            <button type="button" data-tab="gherkin" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">QA Test Cases</button>
-            <button type="button" data-tab="diff" class="tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500">Before / After</button>
-          </div>
-        </div>
+var PRESETS=[
+ {id:"SPEC-402",label:"SPEC-402 · WebAuthn",sub:"messy — the usual suspect",text:"SPEC-402 WebAuthn login. As a returning user, I want to login with fingerprint / passkey instead of OTP sometimes so that checkout is faster. Should complete in under 3 seconds and be secure and easy. Also add device management and maybe social login later. If fingerprint fails, fall back to OTP. Needs to work on all phones. Security team to review."},
+ {id:"PAY-204",label:"PAY-204 · PSD2 webhook",sub:"ready — written properly",text:"PAY-204 PSD2 webhook retry and idempotency gate. As a payments operator, I want duplicate PSD2 webhook callbacks to be safely ignored so that a settled payment is never settled twice. Scope is only the duplicate-callback path for one gateway endpoint. When a duplicate callback arrives within 24 hours with the same idempotency_key, the system returns HTTP 200, does not re-trigger ledger settlement, and logs the duplicate to the audit stream. If the idempotency_key is missing or invalid, return HTTP 400 and log the rejection reason. Acceptance: Given a settled payment event evt_901, when the same callback is delivered again within 24 hours, then settlement runs 0 additional times and the audit log shows 1 duplicate event. Out of scope: new payment methods and refund flows."},
+ {id:"TAX-402",label:"TAX-402 · GST split",sub:"half-baked — close, not ready",text:"TAX-402 GST invoice tax split. As a merchant, I want invoices to show CGST and SGST separately so that filing is easier at month end. Tax rate is 18% total. Rounding should be correct. If the state code is missing, show an error. Also export to PDF and email the invoice."},
+ {id:"KYC-305",label:"KYC-305 · Doc re-upload",sub:"tight — small and testable",text:"KYC-305 Document re-upload. As a customer, I want to re-upload a rejected PAN card image up to 3 times within 7 days so that onboarding is not blocked by one bad scan. If the file is over 5 MB or not JPG/PNG, show a clear error. When a valid JPG under 5 MB is uploaded, the status changes to in review within 60 seconds. Out of scope: video KYC and address proof."},
+ {id:"BAD-001",label:"BAD-001 · The classic",sub:"deliberately terrible — watch it bounce",text:"BAD-001 Make the app better and faster ASAP. Users are complaining. Fix everything, improve the UX, add AI somehow and make it pop. Deadline was yesterday."}
+];
 
-        <!-- Tab 1: INVEST 3x2 Grid -->
-        <div id="panel-invest" class="tab-panel space-y-4">
-          <div id="investGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
-          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2 text-xs">
-            <div class="font-semibold flex items-center gap-1.5">
-              <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-[#0d9488]"></i>
-              <span>Actionable Refinement Notes</span>
-            </div>
-            <ul id="lintList" class="space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
-          </div>
-        </div>
+var TECH=["WebAuthn","passkey","fingerprint","OTP","PSD2","webhook","idempotency_key","GST","CGST","SGST","PAN","KYC","JPG","PNG","PDF","API","checkout","invoice","ledger","audit log"];
+var VAGUE=["fast","faster","secure","easy","better","soon","sometimes","somehow","everything","pop","improve","correct","clear","seamless","robust","user-friendly","ASAP","all phones","all users","maybe","later"];
 
-        <!-- Tab 2: Refined Jira Story -->
-        <div id="panel-story" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 id="storyKeyTitle" class="text-sm font-semibold">SPEC-402 · Refined Jira Story</h2>
-            <button id="copyStoryBtn" type="button" class="h-7 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium hover:bg-slate-50 dark:hover:bg-white/5 inline-flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3 h-3"></i>
-              <span>Copy Jira Markdown</span>
-            </button>
-          </div>
-          <div id="storyBody" class="text-xs space-y-3 leading-relaxed text-slate-700 dark:text-slate-300"></div>
-        </div>
+function uniq(a){var s={},o=[];a.forEach(function(x){var k=String(x).toLowerCase();if(!s[k]){s[k]=1;o.push(x)}});return o}
 
-        <!-- Tab 3: Vertical Slices (Story Splitter) -->
-        <div id="panel-slices" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-semibold">Vertical Story Splitter</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Decompose into independent, shippable sprint slices</p>
-            </div>
-            <button id="queueSlicesBtn" type="button" class="h-7 px-2.5 rounded bg-[#0d9488] text-white text-xs font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="layers" class="w-3 h-3"></i>
-              <span>Add All 3 Slices to Queue</span>
-            </button>
-          </div>
-          <div id="slicesList" class="space-y-3"></div>
-        </div>
+function analyze(raw){
+  var text=(raw||"").trim();
+  var words=text?text.split(/\s+/).length:0;
+  var lower=text.toLowerCase();
+  var idMatch=text.match(/\b[A-Z]{2,}-\d+\b/);
+  var title=text.replace(/^\s*[A-Z]{2,}-\d+\s*/,"").split(/[.\n]/)[0].trim();
+  if(title.length>90)title=title.slice(0,90).trim()+"…";
 
-        <!-- Tab 4: QA Test Cases (.feature) -->
-        <div id="panel-gherkin" class="tab-panel hidden rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-semibold">Executable QA Test Cases (.feature)</h2>
-            <button id="copyFeatureBtn" type="button" class="h-7 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 text-xs font-medium hover:bg-slate-50 dark:hover:bg-white/5 inline-flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3 h-3"></i>
-              <span>Copy .feature</span>
-            </button>
-          </div>
-          <pre id="gherkinBody" class="p-4 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs font-mono leading-relaxed overflow-x-auto"></pre>
-        </div>
+  var measurable=uniq((text.match(/\b\d+(?:\.\d+)?\s?(?:ms|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|%|MB|GB|attempts?|times|retries)(?=$|[\s.,;:)\]])/gi)||[]).map(function(s){return s.trim()}));
+  var httpCodes=uniq(text.match(/HTTP\s?\d{3}/gi)||[]);
+  var tech=TECH.filter(function(t){return lower.indexOf(t.toLowerCase())>-1});
+  var specifics=uniq(measurable.concat(httpCodes).concat(tech));
+  var vagueFound=uniq(VAGUE.filter(function(v){return new RegExp("\\b"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(text)}));
 
-        <!-- Tab 5: Before / After -->
-        <div id="panel-diff" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2">
-            <span class="text-[11px] font-mono uppercase text-rose-600 dark:text-rose-400 font-semibold">Before (Raw Input)</span>
-            <p id="diffBefore" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
-          </div>
-          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 space-y-2">
-            <span class="text-[11px] font-mono uppercase text-emerald-600 dark:text-emerald-400 font-semibold">After (Sprint-Ready + AC)</span>
-            <div id="diffAfter" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed space-y-2"></div>
-          </div>
-        </div>
+  var actorMatch=text.match(/\bas an?\s+([a-z][a-z ]{2,30}?)(?:,|\s+i want)/i)||text.match(/\b(users?|customers?|merchants?|operators?|admins?|payers?)\s+(?:should|can|must|want)\b/i);
+  var actor=actorMatch?actorMatch[1].trim():null;
+  var hasAction=/\bi want\b|\bshould\b|\bmust\b|\bcan\b/i.test(text);
+  var actorAction=!!(actor&&hasAction);
+  var valueMatch=text.match(/\bso that\s+([^.]+)/i)||text.match(/\bin order to\s+([^.]+)/i);
+  var value=valueMatch?valueMatch[1].trim():null;
+  var outcome=/\b(never|prevent|reduce|not blocked|easier|falls|drop|avoid|no longer)\b/i.test(text);
+  var errorMatch=text.match(/\b(if|when)\b[^.]*\b(fails?|missing|invalid|duplicate|error|reject\w*|over|not|expires?|timeout)\b[^.]*/i);
+  var hasError=!!errorMatch||/\bfall ?back\b|\bfallback\b|\berror\b|\binvalid\b|\bduplicate\b/i.test(text);
+  var fallback=/\bfall ?back\b|\bfallback\b|\binstead\b|\bkeep (the )?previous\b/i.test(text);
+  var bounded=/\bonly\b|\bout of scope\b|\bup to\s+\d|\blimited to\b|\bsingle\b/i.test(text);
+  var boundaries=/\bout of scope\b|\bonly\b|\bup to\s+\d|\bnot include\b|\bmax(imum)?\s+\d/i.test(text);
+  var sprawlHits=uniq((lower.match(/\balso\b|\bplus\b|\bin addition\b|\bmaybe\b|\blater\b|\beverything\b|\bsomehow\b|\ball phones\b|\ball users\b/g)||[]));
+  var depMatch=text.match(/\b(depends on|blocked by|waiting for|team to review|to review|third[- ]party|vendor)\b[^.]*/i);
+  var acceptance=/\bgiven\b[\s\S]*\bwhen\b[\s\S]*\bthen\b/i.test(text)||/\bacceptance\b/i.test(text);
+  var observable=/\breturns?\b|\bshows?\b|\blogs?\b|\bstatus changes\b|\bdisplays?\b|HTTP\s?\d{3}|\bcan use\b/i.test(text);
+  var wantMatch=text.match(/\bi want\s+(?:to\s+)?([^.]+)/i);
 
-      </div>
-    </section>
-  </main>
+  function crit(letter,name,q,max){return{letter:letter,name:name,q:q,max:max,score:0,pass:[],fail:[],fix:""}}
+  var I=crit("I","Independent","Can it ship alone?",15),
+      N=crit("N","Negotiable","Room to discuss how?",15),
+      V=crit("V","Valuable","Who wins, and how do we know?",20),
+      E=crit("E","Estimable","Can the team size it?",15),
+      S=crit("S","Small","Fits in one sprint?",20),
+      T=crit("T","Testable","Can QA prove it works?",15);
+  var criteria=[I,N,V,E,S,T];
 
-  <script>
-    const PRESETS = {
-      'SPEC-402': {
-        key: 'SPEC-402',
-        title: 'WebAuthn Biometric Passkey Sign-In',
-        raw: 'Users should be able to log in quickly with FaceID or TouchID instead of passwords. Make it seamless and handle device errors properly.',
-        fixed: 'As a registered user, I want to authenticate via WebAuthn FaceID/TouchID within 800ms so that I can sign in without password friction. If biometric hardware is unavailable or fails 3 times, fall back to OTP verification.',
-      },
-      'PAY-204': {
-        key: 'PAY-204',
-        title: 'PSD2 Idempotent Payment Webhook Ingestion',
-        raw: 'As a payment gateway, I want to ingest PSD2 settlement webhooks idempotently within 500ms so that duplicate callbacks never double-credit a customer ledger. If signature verification fails, return HTTP 401 and alert.',
-      },
-      'TAX-402': {
-        key: 'TAX-402',
-        title: 'Section 44ADA Presumptive Tax Shield Calculator',
-        raw: 'As a freelance consultant, I want to calculate my Section 44ADA 50% presumptive taxable income within 300ms so that I avoid advance-tax interest penalties. If gross receipts exceed 75L, prompt for tax audit mode.',
-      },
-      'KYC-305': {
-        key: 'KYC-305',
-        title: 'Video eKYC OCR Confidence & Manual Fallback Gate',
-        raw: 'As an onboarding applicant, I want Aadhaar OCR extraction at >= 85% confidence within 2s so that my KYC completes without manual delay. If lighting fails or confidence is below 85%, route to a live agent queue.',
-      },
-    };
+  if(!text){
+    criteria.forEach(function(c){c.fail.push("No ticket text — nothing to inspect.");c.fix="Paste a ticket. The gate does not grade imagination."});
+    return{empty:true,text:"",words:0,id:null,title:"",score:0,criteria:criteria,gaps:6,sp:"—",risk:"—",verdict:"none",
+      sig:{specifics:[],measurable:[],vague:[],actor:null,value:null}};
+  }
 
-    const WEASEL_WORDS = ['quickly', 'fast', 'seamless', 'seamlessly', 'properly', 'etc', 'soon', 'easy', 'user-friendly', 'optimize', 'nice', 'good', 'better'];
+  /* Independent */
+  if(actorAction){I.score+=6;I.pass.push("<b>"+esc(actor)+"</b> and the action are named — the change stands on its own.")}
+  else I.fail.push("No named actor doing a named action — can't tell what ships alone.");
+  if(!depMatch){I.score+=5;I.pass.push("No blocker or dependency stated.")}
+  else I.fail.push("Dependency in the text: “"+esc(depMatch[0].trim())+"” — that team is now on your critical path.");
+  if(bounded&&sprawlHits.length===0){I.score+=4;I.pass.push("Scope is explicitly bounded.")}
+  else if(sprawlHits.length){I.fail.push("Scope sprawl: <b>"+esc(sprawlHits.join(", "))+"</b> — that's more than one ticket wearing a trench coat.")}
+  else{I.score+=2;I.fail.push("No explicit boundary (only / out of scope / up to N).")}
+  I.fix="Split the extras into their own tickets and name anything you're waiting on.";
 
-    const rawInput = document.getElementById('rawInput');
-    const presetSelect = document.getElementById('presetSelect');
-    const diagnoseBtn = document.getElementById('diagnoseBtn');
-    const autoFixBtn = document.getElementById('autoFixBtn');
-    const wordMeta = document.getElementById('wordMeta');
-    const lintList = document.getElementById('lintList');
-    const totalScoreEl = document.getElementById('totalScore');
-    const readinessBadge = document.getElementById('readinessBadge');
-    const pointsBadge = document.getElementById('pointsBadge');
-    const riskBadge = document.getElementById('riskBadge');
-    const investGrid = document.getElementById('investGrid');
-    const dorChecklist = document.getElementById('dorChecklist');
-    const dorCount = document.getElementById('dorCount');
-    const queueList = document.getElementById('queueList');
-    const queueMeta = document.getElementById('queueMeta');
-    const csvBtnLabel = document.getElementById('csvBtnLabel');
-    const storyKeyTitle = document.getElementById('storyKeyTitle');
-    const storyBody = document.getElementById('storyBody');
-    const slicesList = document.getElementById('slicesList');
-    const gherkinBody = document.getElementById('gherkinBody');
-    const diffBefore = document.getElementById('diffBefore');
-    const diffAfter = document.getElementById('diffAfter');
-    const toastBar = document.getElementById('toastBar');
-    const toastText = document.getElementById('toastText');
+  /* Negotiable */
+  if(value){N.score+=6;N.pass.push("Outcome stated (“so that "+esc(value)+"”) — the team can negotiate the how.")}
+  else N.fail.push("No “so that…” outcome — every implementation detail becomes an argument.");
+  if(boundaries){N.score+=5;N.pass.push("Boundaries/exclusions are written down.")}
+  else N.fail.push("No boundaries or exclusions — scope will be negotiated mid-sprint, badly.");
+  if(fallback){N.score+=4;N.pass.push("A fallback/alternative path is mentioned.")}
+  else N.fail.push("No fallback or alternative — one path, take it or leave it.");
+  N.fix="State the outcome, write what's out of scope, and say what happens when the happy path dies.";
 
-    let currentResult = null;
-    let queue = JSON.parse(localStorage.getItem('specforge_queue_v2') || 'null') || [
-      { key: 'SPEC-398', title: 'Webhook Retry & Dead-Letter Policy', score: 92, points: 3, ac: 'Retry 3x with exponential backoff; route failures to DLQ.' },
-    ];
-    let manualDorOverrides = {};
+  /* Valuable */
+  if(actorAction){V.score+=8;V.pass.push("A real actor wants this: <b>"+esc(actor)+"</b>.")}
+  else V.fail.push("Nobody specific is asking. “Users are complaining” is not a persona.");
+  if(value){V.score+=7;V.pass.push("Value clause present: “so that "+esc(value)+"”.")}
+  else V.fail.push("No value clause — why are we building this, exactly?");
+  if(outcome||measurable.length&&value){V.score+=5;V.pass.push("The benefit is observable, not a vibe.")}
+  else V.fail.push(vagueFound.length?"Benefit is adjectives: <b>"+esc(vagueFound.join(", "))+"</b>. Adjectives don't ship.":"No observable benefit stated.");
+  V.fix="As a [actor], I want [change], so that [measurable outcome]. Fill all three blanks.";
 
-    function showToast(msg) {
-      toastText.textContent = msg;
-      toastBar.classList.remove('hidden');
-    }
-    document.getElementById('toastClose').onclick = () => toastBar.classList.add('hidden');
+  /* Estimable */
+  if(measurable.length){E.score+=5;E.pass.push("Measurable thresholds: <b>"+esc(measurable.join(", "))+"</b>.")}
+  else E.fail.push("No number with a unit anywhere — nothing to estimate against.");
+  if(hasError){E.score+=4;E.pass.push("Error/fallback path is at least mentioned.")}
+  else E.fail.push("No error path — the team will discover it on day 4 of the sprint.");
+  if(bounded){E.score+=3;E.pass.push("Bounded scope keeps the estimate honest.")}
+  else E.fail.push("Unbounded scope — estimates will be fiction.");
+  if(specifics.length>=2){E.score+=3;E.pass.push("Concrete specifics kept: <b>"+esc(specifics.slice(0,5).join(", "))+"</b>.")}
+  else E.fail.push("Almost no concrete specifics (systems, limits, formats).");
+  E.fix="Add thresholds, the error path, and a boundary. Then ask for an estimate.";
 
-    function articleFor(word) {
-      return /^[aeiou]/i.test(word.trim()) ? 'an' : 'a';
-    }
+  /* Small */
+  if(bounded){S.score+=12;S.pass.push("Explicitly bounded — one flow, one slice.")}
+  else if(words>=15){S.score+=6;S.fail.push("No boundary stated, so size is a guess.")}
+  else{S.score+=2;S.fail.push("Too little text to judge size — unknown is not small.")}
+  if(sprawlHits.length===0){S.score+=8;S.pass.push("No extra features smuggled in.")}
+  else if(sprawlHits.length===1){S.score+=4;S.fail.push("One extra thing riding along: <b>"+esc(sprawlHits[0])+"</b>.")}
+  else S.fail.push("Feature sprawl (<b>"+esc(sprawlHits.join(", "))+"</b>) — this will not fit one sprint.");
+  S.fix="Cut it to the smallest slice that proves value. The rest gets its own ticket.";
 
-    function extractCapability(clean) {
-      let cap = clean
-        .replace(/^as\s+(an?|the)\s+[^,]+,?\s*/i, '')
-        .split(/\bso that\b/i)[0]
-        .trim()
-        .replace(/\.$/, '');
-      cap = cap
-        .replace(/^i want to\s+/i, '')
-        .replace(/^i want\s+/i, '')
-        .replace(/^users?\s+should be able to\s+/i, '');
-      return cap || 'complete the requested workflow';
-    }
+  /* Testable */
+  if(measurable.length){T.score+=6;T.pass.push("QA can assert: <b>"+esc(measurable.join(", "))+"</b>.")}
+  else T.fail.push("No measurable threshold — QA cannot pass or fail this.");
+  if(acceptance){T.score+=5;T.pass.push("Acceptance criteria / Given-When-Then present.")}
+  else T.fail.push("No acceptance criteria in the ticket.");
+  if(observable){T.score+=4;T.pass.push("Observable result (return value, status, log, message).")}
+  else T.fail.push("No observable result described — “works” is not a test.");
+  T.fix="Write Given/When/Then with a number in it. If QA can't fail it, it isn't testable.";
 
-    function analyzeRequirement(text, activeKey) {
-      const clean = text.trim();
-      const words = clean ? clean.split(/\s+/) : [];
-      const foundWeasels = WEASEL_WORDS.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(clean));
+  var score=criteria.reduce(function(a,c){return a+c.score},0);
+  var gaps=criteria.reduce(function(a,c){return a+c.fail.length},0);
+  var sp, risk=score>=80?"LOW":score>=60?"MEDIUM":"HIGH";
+  if(words<8&&score<40)sp="?";
+  else if(sprawlHits.length>=2)sp=words>40?"8":"13";
+  else if(bounded&&score>=80)sp="3";
+  else if(sprawlHits.length===1)sp="5";
+  else sp=score>=80?"3":"5";
 
-      const hasRole = /\bas\s+(an?|the)\b/i.test(clean);
-      const hasValue = /\bso that\b/i.test(clean) || /\bin order to\b/i.test(clean);
-      const slaMatch = clean.match(/(\d+\s*(?:ms|s|sec|seconds|%|l|mb|kb|min|hours|h))/i);
-      const hasThreshold = Boolean(slaMatch);
-      const hasNegativeCase = /\bif\b|\bfail|\berror|\btimeout|\bduplicate|\binvalid|\bfallback|\bwithout\b|\bexceed/i.test(clean);
-      const isTooBig = words.length > 75 || (clean.match(/\band\b/gi) || []).length >= 3;
+  return{empty:false,text:text,words:words,id:idMatch?idMatch[0]:null,title:title,score:score,
+    criteria:criteria,gaps:gaps,sp:sp,risk:risk,verdict:score>=80?"ready":"not",
+    sig:{specifics:specifics,measurable:measurable,vague:vagueFound,actor:actor,value:value,
+      want:wantMatch?wantMatch[1].replace(/\s+so that\s+.*$/i,"").trim():null,errorText:errorMatch?errorMatch[0].trim():null,
+      hasError:hasError,bounded:bounded,sprawl:sprawlHits,acceptance:acceptance}};
+}
 
-      const dims = [
-        { name: 'Independent', score: isTooBig ? 10 : 15, max: 15, note: isTooBig ? 'Multiple capabilities; split vertically.' : 'Single cohesive capability boundary.' },
-        { name: 'Negotiable', score: /must use|hardcode|table column/i.test(clean) ? 10 : 15, max: 15, note: 'Focused on outcome rather than rigid UI.' },
-        { name: 'Valuable', score: hasRole && hasValue ? 20 : hasRole || hasValue ? 14 : 8, max: 20, note: hasRole && hasValue ? 'Clear persona and business outcome.' : 'Add "As a [role] ... so that [value]".' },
-        { name: 'Estimable', score: foundWeasels.length === 0 ? 15 : Math.max(6, 15 - foundWeasels.length * 3), max: 15, note: foundWeasels.length ? `Replace vague terms: ${foundWeasels.join(', ')}.` : 'Clear scope with minimal ambiguity.' },
-        { name: 'Small', score: isTooBig ? 8 : 15, max: 15, note: isTooBig ? 'Exceeds single-sprint slice size.' : 'Fits comfortably within a single sprint.' },
-        { name: 'Testable', score: (hasThreshold ? 10 : 5) + (hasNegativeCase ? 10 : 4), max: 20, note: hasNegativeCase ? 'Includes failure/edge-case path.' : 'Missing explicit failure or timeout criteria.' },
-      ];
+/* ---------- generation from extracted specifics ---------- */
+function ph(s){return '<span class="ph">['+esc(s)+']</span>'}
+function refinedParts(a){
+  var actor=a.sig.actor||"[name the actor]";
+  var want=a.sig.want||(a.title?a.title.charAt(0).toLowerCase()+a.title.slice(1):"[state the change]");
+  var value=a.sig.value||"[state the outcome — who benefits, measurably]";
+  var meas=a.sig.measurable.length?a.sig.measurable.join(", "):"[define SLA / threshold]";
+  var err=a.sig.errorText||"[define the error path — what the user sees, what gets logged]";
+  return{actor:actor,want:want,value:value,meas:meas,err:err};
+}
+function gherkin(a){
+  var p=refinedParts(a);
+  return "Scenario: Happy path — "+(a.title||"the change")+"\n"+
+    "  Given "+p.actor+" is in the starting state [confirm precondition]\n"+
+    "  When they "+p.want+"\n"+
+    "  Then the result is observable within "+p.meas+"\n"+
+    "  And the outcome is recorded [log / status / message — confirm which]\n\n"+
+    "Scenario: Negative path\n"+
+    "  Given the request is invalid or the dependency fails\n"+
+    "  When "+p.actor+" attempts the same action\n"+
+    "  Then "+p.err+"\n"+
+    "  And no partial state is left behind [confirm]\n\n"+
+    "Scenario: Boundary\n"+
+    "  Given the input sits exactly at the limit ("+p.meas+")\n"+
+    "  When the action runs\n"+
+    "  Then behaviour at the limit is [define: accepted / rejected] and just past it is [define]";
+}
+function autoFixText(a){
+  var p=refinedParts(a);
+  var kept=a.sig.specifics.length?a.sig.specifics.join(", "):"none found — add systems, limits, formats";
+  return (a.id?a.id+" ":"")+(a.title||"[title]")+"\n\n"+
+    "As a "+p.actor+", I want "+p.want+", so that "+p.value+".\n\n"+
+    "Acceptance criteria:\n"+
+    "- Happy path completes within "+p.meas+".\n"+
+    "- Error path: "+p.err+".\n"+
+    "- Result is observable: [status / message / log entry — pick one and name it].\n"+
+    "- Out of scope: [list exclusions explicitly].\n\n"+
+    "Kept from your ticket (not invented): "+kept+".\n"+
+    "Placeholders in [brackets] are yours to fill — SpecForge does not invent SLA numbers.";
+}
+function markdown(a){
+  if(a.empty)return "";
+  var lines=["# "+(a.id?a.id+" ":"")+(a.title||"Untitled ticket"),"",
+    "**INVEST readiness:** "+a.score+"/100 — "+(a.verdict==="ready"?"READY":"NOT READY"),
+    "**Est. size (rule guess):** "+a.sp+" SP · **Spillover risk:** "+a.risk,"",
+    "## Original ticket","",a.text,"","## INVEST audit",""];
+  a.criteria.forEach(function(c){
+    lines.push("### "+c.letter+" — "+c.name+" ("+c.score+"/"+c.max+")");
+    c.pass.forEach(function(x){lines.push("- ✓ "+x.replace(/<[^>]+>/g,""))});
+    c.fail.forEach(function(x){lines.push("- ✗ "+x.replace(/<[^>]+>/g,""))});
+    if(c.fail.length)lines.push("- Fix: "+c.fix);
+    lines.push("");
+  });
+  lines.push("## Refined story (template suggestion — edit before use)","","```",autoFixText(a),"```","",
+    "## Gherkin","","```gherkin",gherkin(a),"```","");
+  return lines.join("\n");
+}
 
-      const total = dims.reduce((a, d) => a + d.score, 0);
-      const points = isTooBig ? 8 : total < 75 ? 5 : words.length > 32 ? 3 : 2;
-      const risk = total >= 80 && !isTooBig ? 'LOW' : total >= 65 ? 'MEDIUM' : 'HIGH';
+/* ---------- state ---------- */
+var ticketEl=$("ticket"), current=analyze(""), lastVerdict="none";
+var beforeSnapshot=null, afterText=null, afterLabel=null;
+var queue=store.get("specforge.queue.v1",[]);
+var history=store.get("specforge.history.v1",[]);
 
-      const lints = [];
-      if (!hasRole) lints.push('Missing user persona ("As a [role]").');
-      if (!hasValue) lints.push('Missing business outcome ("So that [measurable value]").');
-      if (foundWeasels.length) lints.push(`Ambiguous words found: ${foundWeasels.join(', ')} — replace with measurable SLAs.`);
-      if (!hasThreshold) lints.push('No numeric SLA/threshold specified (e.g., <= 500ms, >= 85% confidence).');
-      if (!hasNegativeCase) lints.push('Missing negative/fallback path (timeout, invalid input, or retry behavior).');
-      if (lints.length === 0) lints.push('Zero critical ambiguities detected. Ready for Sprint Planning.');
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+}
+function emptyHTML(big,small){
+  return '<div class="empty"><div class="big">'+esc(big)+'</div><div>'+esc(small)+'</div></div>';
+}
 
-      const preset = activeKey && PRESETS[activeKey];
-      const key = preset ? preset.key : 'STORY-NEW';
-      const title = preset ? preset.title : (clean.split(/[.!?]/)[0].slice(0, 64) || 'Refined User Story');
+/* ---------- rendering ---------- */
+function renderVerdict(a){
+  $("scoreNum").textContent=a.score;
+  var stamp=$("stamp"), mini=$("miniVerdict");
+  var label=a.empty?"No ticket":a.verdict==="ready"?"Ready":"Not ready";
+  stamp.textContent=label;
+  stamp.className="stamp "+(a.empty?"idle":a.verdict);
+  if(a.verdict!==lastVerdict&&!a.empty){
+    stamp.classList.remove("pop");void stamp.offsetWidth;stamp.classList.add("pop");
+    if(a.verdict==="ready")sparks(stamp);
+  }
+  lastVerdict=a.verdict;
+  mini.textContent=a.empty?"0 / 100 · NO TICKET":a.score+" / 100 · "+(a.verdict==="ready"?"READY":"NOT READY");
+  mini.className="mini-verdict "+(a.empty?"":a.verdict);
+  $("verdictLine").innerHTML=a.empty
+    ?"Nothing on the bench. Paste a ticket and the gate will inspect it."
+    :a.verdict==="ready"
+      ?"<b>"+esc(a.id||"This ticket")+"</b> clears the gate at <b>"+a.score+"/100</b>. "+(a.gaps?a.gaps+" minor gap(s) still flagged below — read them before planning.":"No gaps flagged. Rare. Enjoy it.")
+      :"<b>"+esc(a.id||"This ticket")+"</b> bounces at <b>"+a.score+"/100</b> with <b>"+a.gaps+" flagged gap(s)</b>. It does not enter the sprint like this. Fix the ✗ lines, or split it.";
+  $("roSP").textContent=a.empty?"—":a.sp+(a.sp==="?"?"":" SP");
+  $("roRisk").textContent=a.risk;
+  $("roGaps").textContent=a.empty?"—":a.gaps;
+  $("metaId").textContent=a.id||"—";
+  $("metaWords").textContent=a.words;
+  $("metaSpecs").textContent=a.sig.specifics.length?a.sig.specifics.slice(0,6).join(", "):"none";
+}
+function sparks(el){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(var i=0;i<10;i++){
+    var s=document.createElement("span");s.className="spark";s.textContent="✦";
+    s.style.left=(15+Math.random()*70)+"%";s.style.top="50%";
+    s.style.setProperty("--dx",((Math.random()*90)-45)+"px");
+    s.style.setProperty("--dy",(-30-Math.random()*55)+"px");
+    el.appendChild(s);(function(n){setTimeout(function(){n.remove()},950)})(s);
+  }
+}
+function renderAudit(a){
+  var pane=$("pane-audit");
+  if(a.empty){
+    pane.innerHTML='<div class="empty onboarding"><div class="stamp idle" style="display:inline-block;margin:4px 0 14px">No ticket on the bench</div>'+
+      '<div class="big">The gate is idle</div><div>Paste a rough ticket on the left, or load a sample and watch it get inspected — including one that gets rejected on sight.</div>'+
+      '<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn primary" type="button" data-load-preset="0">Load SPEC-402 (messy)</button>'+
+      '<button class="btn" type="button" data-load-preset="4">Load BAD-001 (terrible)</button>'+
+      '<button class="btn" type="button" data-focus-ticket="1">Paste my ticket</button></div></div>';
+    return;
+  }
+  pane.innerHTML=a.criteria.map(function(c){
+    var segs="",filled=Math.round(c.score/c.max*10);
+    for(var i=0;i<10;i++)segs+='<span class="seg'+(i<filled?" on"+(c.score===c.max?" full":""):"")+'"></span>';
+    var why=c.pass.map(function(x){return '<li class="pass">'+x+'</li>'}).join("")+
+            c.fail.map(function(x){return '<li class="fail">'+x+'</li>'}).join("");
+    return '<div class="inv-row" data-crit="'+c.letter+'"><div class="inv-head">'+
+      '<span class="inv-letter">'+c.letter+'</span><span class="inv-name">'+c.name+'</span>'+
+      '<span class="inv-q">'+c.q+'</span><span class="inv-score">'+c.score+'<small> / '+c.max+'</small></span></div>'+
+      '<div class="segs" aria-hidden="true">'+segs+'</div><ul class="why">'+why+'</ul>'+
+      (c.fail.length?'<div class="gap-fix"><b>Fix:</b> '+esc(c.fix)+'</div>':"")+'</div>';
+  }).join("")+
+  '<p class="hint" style="margin-top:4px">Every point above traces to a signal in your text — actor, measurable threshold, error path, boundary, sprawl. No signal, no points. That is the entire scoring model; there is no hidden AI judging you.</p>';
+}
+function renderRefined(a){
+  var pane=$("pane-refined");
+  if(a.empty){pane.innerHTML=emptyHTML("Nothing to refine","Paste a ticket first. SpecForge will not fabricate a refined story out of thin air — that was the old version's party trick.");return}
+  var p=refinedParts(a);
+  function mark(s){return esc(s).replace(/\[([^\]]+)\]/g,'<span class="ph">[$1]</span>')}
+  var kept=a.sig.specifics.length
+    ?'<div class="pane-label">Kept from your ticket — not invented</div><div class="kept">'+a.sig.specifics.map(function(s){return '<span class="chip"><b>'+esc(s)+'</b></span>'}).join("")+'</div>'
+    :'<div class="pane-label">Kept from your ticket</div><p class="hint">No concrete specifics found. That is itself a finding.</p>';
+  pane.innerHTML=
+    '<div class="pane-label">Refined story — template suggestion, edit before use</div>'+
+    '<p class="story">As a '+mark(p.actor)+', I want '+mark(p.want)+', so that '+mark(p.value)+'.</p>'+kept+
+    '<div class="pane-label">Gherkin — happy, negative, boundary</div><pre class="block">'+esc(gherkin(a))+'</pre>'+
+    '<div class="pane-label">Definition of Done</div><ul class="dod">'+
+    '<li><b>Acceptance criteria pass</b> in the test environment, including the negative path.</li>'+
+    '<li><b>Threshold verified:</b> '+mark(p.meas)+' — measured, not assumed.</li>'+
+    '<li><b>Error path handled:</b> '+mark(p.err)+'.</li>'+
+    '<li><b>Observable:</b> log / status / message exists so support can see what happened.</li>'+
+    '<li><b>No scope creep:</b> anything in [brackets] was decided before the sprint, not during it.</li></ul>';
+}
+function renderSlices(a){
+  var pane=$("pane-slices");
+  if(a.empty){pane.innerHTML=emptyHTML("No slices without a ticket","Vertical slices are cut from your ticket's actual scope. Paste one first.");return}
+  var p=refinedParts(a), t=a.title||"the change";
+  var slices=[
+    ["Slice 1 — Walking skeleton","Thinnest end-to-end path for <b>"+esc(t)+"</b>: "+esc(p.actor)+" can "+esc(p.want)+" on the happy path only, behind a flag if needed. Proves the plumbing before polish."],
+    ["Slice 2 — Failure is a feature","The negative path: "+esc(p.err)+". Includes the message "+esc(p.actor)+" sees and what gets logged. This slice is where mid-sprint blockers go to die."],
+    ["Slice 3 — Limits & proof","Boundary behaviour at <b>"+esc(p.meas)+"</b>, observability (log/status), and the acceptance test run with QA. Ship when the numbers hold, not when it demos well."]
+  ];
+  pane.innerHTML='<p class="hint">Three vertical slices, each shippable and testable on its own. If Slice 1 alone feels big, the ticket was never small.</p>'+
+    slices.map(function(s,i){return '<div class="slice"><h3><span class="no">0'+(i+1)+'</span>'+esc(s[0])+'</h3><p>'+s[1]+'</p></div>'}).join("");
+}
+function renderQA(a){
+  var pane=$("pane-qa");
+  if(a.empty){pane.innerHTML=emptyHTML("No test cases without a ticket","QA cases are generated from your ticket's thresholds and error paths — paste one first.");return}
+  var p=refinedParts(a);
+  var cases=[
+    ["Happy path","Positive","Valid input, "+p.actor+" completes: "+p.want+".","Result observable within "+p.meas+"; status/log confirms success."],
+    ["Negative path","Negative","Invalid input or dependency failure mid-action.","Error handled as specified: "+p.err+"; no partial state left behind."],
+    ["Boundary","Edge","Input exactly at the limit ("+p.meas+"), then one step past it.","At-limit behaviour matches spec [confirm]; past-limit is rejected cleanly, not silently."],
+    ["Regression / observability","Regression","Repeat the action twice in a row (double-submit / retry).","Second run is safe — idempotent or clearly rejected [confirm which]; both attempts visible in logs."]
+  ];
+  pane.innerHTML=cases.map(function(c,i){
+    return '<div class="qa"><span class="type">'+esc(c[1])+'</span><h3><span class="no">TC-'+(i+1)+'</span>'+esc(c[0])+'</h3>'+
+      '<dl><dt>Steps</dt><dd>'+esc(c[2])+'</dd><dt>Expected</dt><dd>'+esc(c[3])+'</dd></dl></div>';
+  }).join("")+'<p class="hint">Bracketed bits are decisions your ticket hasn\'t made yet. QA will ask. Better now than in the sprint.</p>';
+}
+function renderBA(a){
+  var pane=$("pane-ba");
+  if(!afterText){
+    pane.innerHTML=emptyHTML("No rewrite yet","Hit Auto-Fix (or AI Refine with your own key). Your original stays untouched on the left — the suggestion lands on the right, labelled as a suggestion. The old version overwrote your ticket. This one doesn't.");
+    return;
+  }
+  pane.innerHTML='<div class="ba-grid"><div><div class="pane-label">Before — your original, preserved</div><pre class="block">'+esc(beforeSnapshot||"")+'</pre></div>'+
+    '<div><div class="pane-label">After — '+esc(afterLabel||"suggestion")+'</div><pre class="block">'+esc(afterText)+'</pre></div></div>'+
+    '<p class="hint">Template suggestion — edit before use. Specifics from your ticket are kept verbatim; anything unknown is a [bracketed placeholder], never an invented number.</p>';
+}
+function renderAll(a){renderVerdict(a);renderAudit(a);renderRefined(a);renderSlices(a);renderQA(a);renderBA(a)}
 
-      const roleText = hasRole ? (clean.match(/as\s+(?:an?|the)\s+([^,]+)/i)?.[1] || 'user').trim() : 'authenticated user';
-      const capabilityText = extractCapability(clean);
-      const valueText = hasValue
-        ? (clean.split(/\bso that\b/i)[1] || 'the workflow completes reliably').split('.')[0].trim()
-        : 'the workflow completes within measurable SLA bounds';
+/* ---------- queue & history ---------- */
+function statusOf(score){return score>=80?"READY":"NOT READY"}
+function renderQueue(){
+  var list=$("queueList");
+  if(!queue.length){list.innerHTML=emptyHTML("Queue is empty","Gate a ticket, then add it here. No fake seed rows — if it's in the queue, you put it there.");}
+  else list.innerHTML=queue.map(function(q,i){
+    return '<div class="queue-row"><span class="qid">'+esc(q.id||"UNTAGGED")+'</span>'+
+      '<span class="qtitle">'+esc(q.title||"Untitled")+'</span>'+
+      '<span class="qstatus '+(q.score>=80?"ready":"not")+'">'+statusOf(q.score)+'</span>'+
+      '<span class="qmeta">'+q.score+'/100 · '+esc(q.sp)+' SP · risk '+esc(q.risk)+'</span>'+
+      '<span class="qbtns"><button class="btn small" type="button" data-q-load="'+i+'">Load</button>'+
+      '<button class="btn small danger" type="button" data-q-del="'+i+'" aria-label="Remove ' +esc(q.id||"ticket")+' from queue">Remove</button></span></div>';
+  }).join("");
+  var totalSP=queue.reduce(function(s,q){return s+(parseInt(q.sp,10)||0)},0);
+  $("queueTotal").textContent=queue.length?queue.length+" ticket(s) · "+totalSP+" SP total · "+queue.filter(function(q){return q.score>=80}).length+" ready":"";
+  store.set("specforge.queue.v1",queue);
+}
+function renderHistory(){
+  var list=$("historyList");if(!list)return;
+  if(!history.length){list.innerHTML='<p class="hint" style="margin:0">Nothing yet. Tickets you load, fix, or queue land here so a refresh never eats your work.</p>';}
+  else list.innerHTML=history.map(function(h,i){
+    return '<div class="queue-row"><span class="qid">'+esc(h.id||"UNTAGGED")+'</span>'+
+      '<span class="qtitle">'+esc(h.title||"Untitled")+'</span>'+
+      '<span class="qmeta">'+h.score+'/100 · '+esc(h.when)+'</span>'+
+      '<span class="qbtns"><button class="btn small" type="button" data-h-load="'+i+'">Reopen</button>'+
+      '<button class="btn small danger" type="button" data-h-del="'+i+'" aria-label="Delete history entry">Delete</button></span></div>';
+  }).join("");
+  store.set("specforge.history.v1",history);
+}
+function pushHistory(a){
+  if(a.empty||a.words<3)return;
+  history=history.filter(function(h){return h.text!==a.text});
+  history.unshift({id:a.id,title:a.title,score:a.score,text:a.text,
+    when:new Date().toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})});
+  history=history.slice(0,12);renderHistory();
+}
 
-      const slaTarget = slaMatch ? slaMatch[1] : '<= 2s p95';
+/* ---------- input handling ---------- */
+var draftTimer=null, hashTimer=null;
+function setTicket(text,opts){
+  opts=opts||{};
+  ticketEl.value=text;
+  current=analyze(text);
+  document.querySelectorAll(".preset").forEach(function(b){
+    b.classList.toggle("active",PRESETS[+b.dataset.preset].text===text.trim());
+  });
+  renderAll(current);
+  store.set("specforge.draft.v1",text);
+  clearTimeout(hashTimer);
+  hashTimer=setTimeout(function(){
+    try{
+      var code=text.trim()?("#t="+encodeShare(text)):"";
+      history.replaceState(null,"",code||location.pathname+location.search);
+    }catch(e){}
+  },400);
+  if(opts.history)pushHistory(current);
+}
+ticketEl.addEventListener("input",function(){
+  var v=ticketEl.value;
+  if(v.trim().indexOf("SF1.")===0){
+    var decoded=decodeShare(v.trim().slice(4));
+    if(decoded){setTicket(decoded,{history:true});toast("Share code restored — ticket loaded.");return}
+  }
+  current=analyze(v);renderAll(current);
+  document.querySelectorAll(".preset").forEach(function(b){b.classList.remove("active")});
+  clearTimeout(draftTimer);
+  draftTimer=setTimeout(function(){store.set("specforge.draft.v1",v)},300);
+  clearTimeout(hashTimer);
+  hashTimer=setTimeout(function(){
+    try{history.replaceState(null,"",v.trim()?("#t="+encodeShare(v)):(location.pathname+location.search))}catch(e){}
+  },600);
+});
+ticketEl.addEventListener("blur",function(){pushHistory(current)});
 
-      const acs = [
-        `Given ${articleFor(roleText)} ${roleText}, when executing "${capabilityText}", the primary path meets ${slaTarget}.`,
-        hasNegativeCase
-          ? 'When a failure, timeout, or threshold breach occurs, execute the defined fallback without data loss.'
-          : 'When validation or downstream API fails (HTTP 4xx/5xx), return a structured error and preserve user state.',
-        'Emit a structured telemetry event with correlation ID and outcome status.',
-      ];
+/* presets */
+var presetsEl=$("presets");
+presetsEl.innerHTML=PRESETS.map(function(p,i){
+  return '<button class="preset" type="button" data-preset="'+i+'">'+esc(p.label)+'<small>'+esc(p.sub)+'</small></button>';
+}).join("");
+presetsEl.addEventListener("click",function(e){
+  var b=e.target.closest("[data-preset]");if(!b)return;
+  beforeSnapshot=null;afterText=null;
+  setTicket(PRESETS[+b.dataset.preset].text,{history:true});
+  toast(PRESETS[+b.dataset.preset].id+" on the bench — "+current.score+"/100, "+(current.verdict==="ready"?"READY":"NOT READY")+".");
+});
+document.addEventListener("click",function(e){
+  var lp=e.target.closest("[data-load-preset]");
+  if(lp){beforeSnapshot=null;afterText=null;setTicket(PRESETS[+lp.dataset.loadPreset].text,{history:true});return}
+  if(e.target.closest("[data-focus-ticket]")){ticketEl.focus();ticketEl.scrollIntoView({behavior:"smooth",block:"center"})}
+});
 
-      const slices = [
-        { key: `${key}-S1`, title: `${title}: Core Happy Path`, points: 2, badge: 'Core Value', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', ac: acs[0] },
-        { key: `${key}-S2`, title: `${title}: Error & Fallback Guard`, points: 2, badge: 'Resilience', cls: 'bg-teal-500/10 text-teal-700 dark:text-teal-400', ac: acs[1] },
-        { key: `${key}-S3`, title: `${title}: Audit & SLA Telemetry`, points: 1, badge: 'Observability', cls: 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300', ac: acs[2] },
-      ];
+/* tabs */
+var tabs=Array.prototype.slice.call(document.querySelectorAll(".tab"));
+function selectTab(name){
+  tabs.forEach(function(t){
+    var on=t.id==="tab-"+name;
+    t.setAttribute("aria-selected",on?"true":"false");
+    $("pane-"+t.id.slice(4)).hidden=!on;
+  });
+}
+tabs.forEach(function(t){t.addEventListener("click",function(){selectTab(t.id.slice(4))})});
 
-      const feature = [
-        `Feature: ${key} - ${title}`,
-        ``,
-        `  Scenario: Happy path completes within SLA`,
-        `    Given an active ${roleText}`,
-        `    When the user executes "${capabilityText.slice(0, 72)}"`,
-        `    Then the system completes within ${slaTarget}`,
-        `    And records a structured telemetry event`,
-        ``,
-        `  Scenario: Graceful fallback on failure or invalid state`,
-        `    Given an active ${roleText}`,
-        `    When the downstream check fails, times out, or breaches threshold`,
-        `    Then the system preserves input state and triggers the fallback path`,
-      ].join('\n');
+/* ---------- actions ---------- */
+function requireTicket(){
+  if(current.empty){toast("No ticket on the bench — paste one first.");ticketEl.focus();return false}
+  return true;
+}
+function doAutoFix(){
+  if(!requireTicket())return;
+  beforeSnapshot=current.text;
+  afterText=autoFixText(current);
+  afterLabel="template suggestion — edit before use";
+  renderBA(current);selectTab("ba");pushHistory(current);
+  toast("Auto-Fix done. Original preserved — suggestion is on the right, placeholders and all.");
+  $("pane-ba").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("autofixBtn").addEventListener("click",doAutoFix);
+$("gapsBtn").addEventListener("click",function(){
+  if(!requireTicket())return;
+  selectTab("audit");
+  var rows=document.querySelectorAll(".inv-row");
+  var first=null;
+  rows.forEach(function(r,i){
+    var hasFail=current.criteria[i].fail.length>0;
+    r.classList.toggle("flash",hasFail);
+    if(hasFail&&!first)first=r;
+  });
+  if(first){first.scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(function(){rows.forEach(function(r){r.classList.remove("flash")})},2400);
+    toast(current.gaps+" gap(s) flagged — highlighted in the audit.");}
+  else toast("No gaps. This ticket is annoyingly well written.");
+});
+$("clearBtn").addEventListener("click",function(){
+  beforeSnapshot=null;afterText=null;setTicket("");ticketEl.focus();
+  toast("Bench cleared. Draft wiped too.");
+});
+$("queueAddBtn").addEventListener("click",function(){
+  if(!requireTicket())return;
+  var entry={id:current.id,title:current.title,score:current.score,sp:current.sp,risk:current.risk,text:current.text};
+  var idx=queue.findIndex(function(q){return q.text===entry.text});
+  if(idx>-1){queue[idx]=entry;toast("Already in the queue — updated to "+entry.score+"/100 instead of duplicating it.")}
+  else{queue.push(entry);toast((entry.id||"Ticket")+" queued at "+entry.score+"/100 ("+statusOf(entry.score)+").")}
+  renderQueue();pushHistory(current);
+});
+function copyText(text,msg){
+  function done(){toast(msg)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){toast("Copy failed — select the text manually.")}
+    ta.remove();
+  }
+}
+$("copyBtn").addEventListener("click",function(){
+  if(!requireTicket())return;
+  copyText(markdown(current),"Markdown copied — audit, refined story and Gherkin included.");
+});
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},800);
+}
+var dlBtn=$("downloadBtn");
+if(dlBtn)dlBtn.addEventListener("click",function(){
+  if(!requireTicket())return;
+  download((current.id||"specforge-ticket").toLowerCase()+"-gate-report.md",markdown(current),"text/markdown;charset=utf-8");
+  toast("Gate report downloaded as Markdown.");
+});
+$("csvBtn").addEventListener("click",function(){
+  if(!queue.length){toast("Queue is empty — nothing to export. No fake rows, remember?");return}
+  function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var rows=[["Issue key","Summary","Status","INVEST score","Story Points","Spillover risk","Description"].join(",")];
+  queue.forEach(function(q){
+    rows.push([cell(q.id||""),cell(q.title||""),cell(statusOf(q.score)),q.score,cell(q.sp),cell(q.risk),cell(q.text)].join(","));
+  });
+  download("specforge-sprint-queue.csv",rows.join("\n"),"text/csv;charset=utf-8");
+  toast("Queue exported — Jira-import friendly columns.");
+});
+$("queueClearBtn").addEventListener("click",function(){
+  if(!queue.length){toast("Queue is already empty.");return}
+  queue=[];renderQueue();toast("Queue cleared.");
+});
+$("queueList").addEventListener("click",function(e){
+  var load=e.target.closest("[data-q-load]"),del=e.target.closest("[data-q-del]");
+  if(load){var q=queue[+load.dataset.qLoad];beforeSnapshot=null;afterText=null;setTicket(q.text);toast((q.id||"Ticket")+" back on the bench.")}
+  if(del){var gone=queue.splice(+del.dataset.qDel,1)[0];renderQueue();toast((gone.id||"Ticket")+" removed from queue.")}
+});
+var historyList=$("historyList");
+if(historyList)historyList.addEventListener("click",function(e){
+  var load=e.target.closest("[data-h-load]"),del=e.target.closest("[data-h-del]");
+  if(load){var h=history[+load.dataset.hLoad];beforeSnapshot=null;afterText=null;setTicket(h.text);toast((h.id||"Ticket")+" reopened from history.")}
+  if(del){history.splice(+del.dataset.hDel,1);renderHistory();toast("History entry deleted.")}
+});
 
-      const dor = [
-        { id: 'persona', label: 'Clear User Persona & Business Value', auto: hasRole && hasValue },
-        { id: 'sla', label: 'Measurable SLA / Numeric Threshold', auto: hasThreshold },
-        { id: 'negative', label: 'Negative & Fallback Edge Cases', auto: hasNegativeCase },
-        { id: 'small', label: 'Small Enough for 1 Sprint (<= 5 SP)', auto: !isTooBig },
-      ];
+/* ---------- share code ---------- */
+function encodeShare(text){
+  var bytes=new TextEncoder().encode(text),bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b)});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeShare(code){
+  try{
+    var b64=code.replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length%4)b64+="=";
+    var bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }catch(e){return null}
+}
+var shareBtn=$("shareBtn");
+if(shareBtn)shareBtn.addEventListener("click",function(){
+  if(!requireTicket())return;
+  copyText("SF1."+encodeShare(current.text),"Share code copied — paste it into SpecForge anywhere and the ticket restores. No server involved.");
+});
 
-      return { key, title, clean, words: words.length, dims, total, points, risk, lints, roleText, capabilityText, valueText, acs, slices, feature, dor };
-    }
+/* ---------- settings + AI ---------- */
+var dlg=$("settingsDlg");
+function refreshKeyState(){
+  var key=store.get("specforge.groqKey","");
+  $("keyState").textContent=key?"Key saved in this browser. AI Refine will use model: "+store.get("specforge.groqModel","llama-3.3-70b-versatile"):"No key saved — rule engine only. That is a perfectly good way to live.";
+  $("groqModel").value=store.get("specforge.groqModel","llama-3.3-70b-versatile");
+}
+$("settingsBtn").addEventListener("click",function(){refreshKeyState();$("groqKey").value="";if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")});
+$("settingsClose").addEventListener("click",function(){dlg.close()});
+$("settingsSave").addEventListener("click",function(){
+  var key=$("groqKey").value.trim(),model=$("groqModel").value.trim()||"llama-3.3-70b-versatile";
+  if(key)store.set("specforge.groqKey",key);
+  store.set("specforge.groqModel",model);
+  refreshKeyState();dlg.close();
+  toast(key?"Key saved in this browser only. AI Refine is armed.":"Settings saved — still rule engine only.");
+});
+$("settingsRemove").addEventListener("click",function(){
+  store.del("specforge.groqKey");$("groqKey").value="";refreshKeyState();
+  toast("Key removed from this browser.");
+});
+$("aiBtn").addEventListener("click",function(){
+  if(!requireTicket())return;
+  var key=store.get("specforge.groqKey",""),model=store.get("specforge.groqModel","llama-3.3-70b-versatile");
+  if(!key){
+    toast("No Groq key — rule engine only. Add your own key in Settings if you want AI.");
+    refreshKeyState();if(dlg.showModal)dlg.showModal();return;
+  }
+  var btn=$("aiBtn");btn.disabled=true;btn.textContent="Forging with AI…";
+  fetch("https://api.groq.com/openai/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:model,temperature:0.3,messages:[
+      {role:"system",content:"You refine Scrum user stories. Preserve every specific number, system name and detail from the original. Never invent SLA numbers, metrics or events — use [bracketed placeholders] for anything unknown. Output: refined story (As a/I want/so that), acceptance criteria, Given/When/Then scenarios including a negative path, and out-of-scope. Be concise and dry."},
+      {role:"user",content:"Refine this ticket:\n\n"+current.text}
+    ]})
+  }).then(function(r){
+    if(!r.ok)throw new Error("Groq returned "+r.status);
+    return r.json();
+  }).then(function(data){
+    var out=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(!out)throw new Error("Empty reply from Groq");
+    beforeSnapshot=current.text;afterText=out.trim();
+    afterLabel="AI suggestion ("+model+") — edit before use";
+    renderBA(current);selectTab("ba");pushHistory(current);
+    toast("AI suggestion landed in Before / After. Original untouched.");
+  }).catch(function(err){
+    toast("AI Refine failed ("+err.message+"). Rule engine still works — try Auto-Fix.");
+  }).finally(function(){btn.disabled=false;btn.textContent="AI Refine"});
+});
 
-    function renderQueue() {
-      localStorage.setItem('specforge_queue_v2', JSON.stringify(queue));
-      const totalSp = queue.reduce((a, q) => a + (q.points || 0), 0);
-      queueMeta.textContent = `${queue.length} tickets · ${totalSp} SP`;
-      csvBtnLabel.textContent = `Export Backlog CSV (${queue.length})`;
+/* ---------- theme ---------- */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  document.body.classList.toggle("blueprint",t==="light");
+  $("themeBtn").textContent=t==="light"?"Steel":"Blueprint";
+  store.set("specforge.theme",t);
+}
+$("themeBtn").addEventListener("click",function(){
+  applyTheme(document.documentElement.getAttribute("data-theme")==="light"?"dark":"light");
+});
+applyTheme(store.get("specforge.theme","dark"));
 
-      if (!queue.length) {
-        queueList.innerHTML = '<div class="p-4 text-slate-400 text-center">No tickets queued yet. Click "Add to Queue".</div>';
-        return;
-      }
+/* ---------- shortcuts ---------- */
+document.addEventListener("keydown",function(e){
+  var mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key==="Enter"){e.preventDefault();doAutoFix()}
+  else if(mod&&(e.key==="k"||e.key==="K")){e.preventDefault();$("gapsBtn").click()}
+  else if(mod&&(e.key==="s"||e.key==="S")){e.preventDefault();if(dlBtn)dlBtn.click()}
+});
 
-      queueList.innerHTML = queue.map((q, idx) => `
-        <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#f8fafc] dark:hover:bg-white/5">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-mono font-semibold text-[#0d9488] dark:text-teal-400">${q.key}</span>
-              <span class="font-medium truncate">${q.title}</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0 font-mono text-[11px] tabular-nums">
-            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">${q.score}/100</span>
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10">${q.points} SP</span>
-            <button type="button" data-del="${idx}" aria-label="Remove from queue" class="text-slate-400 hover:text-rose-600 p-0.5">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      queueList.querySelectorAll('[data-del]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          queue.splice(Number(btn.getAttribute('data-del')), 1);
-          renderQueue();
-        });
-      });
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function render() {
-      const text = rawInput.value;
-      const res = analyzeRequirement(text, presetSelect.value);
-      currentResult = res;
-
-      wordMeta.textContent = `${res.words} words`;
-      diagnoseBtn.disabled = res.words === 0;
-      autoFixBtn.disabled = res.words === 0;
-
-      lintList.innerHTML = res.lints.map((l) => `<li>${l}</li>`).join('');
-      totalScoreEl.textContent = res.total;
-      pointsBadge.textContent = `Est: ${res.points} SP`;
-
-      if (res.total >= 80) {
-        readinessBadge.textContent = 'READY FOR SPRINT';
-        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
-      } else if (res.total >= 60) {
-        readinessBadge.textContent = 'NEEDS REFINEMENT';
-        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400';
-      } else {
-        readinessBadge.textContent = 'BLOCKED FROM SPRINT';
-        readinessBadge.className = 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400';
-      }
-
-      riskBadge.textContent = `Spillover: ${res.risk}`;
-      riskBadge.className = res.risk === 'LOW'
-        ? 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-        : res.risk === 'MEDIUM'
-        ? 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400'
-        : 'px-2.5 py-1 rounded text-xs font-mono font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400';
-
-      // DoR Checklist
-      let checkedCount = 0;
-      dorChecklist.innerHTML = res.dor.map((item) => {
-        const checked = manualDorOverrides[item.id] !== undefined ? manualDorOverrides[item.id] : item.auto;
-        if (checked) checkedCount++;
-        return `
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input type="checkbox" data-dor="${item.id}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-[#0d9488] focus:ring-[#0d9488]" />
-            <span class="${checked ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500'}">${item.label}</span>
-          </label>
-        `;
-      }).join('');
-      dorCount.textContent = `${checkedCount} / ${res.dor.length} checked`;
-      dorChecklist.querySelectorAll('[data-dor]').forEach((cb) => {
-        cb.addEventListener('change', () => {
-          manualDorOverrides[cb.getAttribute('data-dor')] = cb.checked;
-          render();
-        });
-      });
-
-      // INVEST 3x2 Grid
-      investGrid.innerHTML = res.dims.map((d) => {
-        const pct = Math.round((d.score / d.max) * 100);
-        const pass = pct >= 80;
-        const badgeCls = pass
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400';
-        const barCls = pass ? 'bg-emerald-500' : 'bg-amber-500';
-        const iconName = pass ? 'check-circle-2' : 'alert-triangle';
-        const iconColor = pass ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
-        return `
-          <div class="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-4 flex flex-col justify-between gap-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <i data-lucide="${iconName}" class="w-3.5 h-3.5 ${iconColor}"></i>
-                ${d.name}
-              </span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold tabular-nums ${badgeCls}">${d.score}/${d.max}</span>
-            </div>
-            <div class="h-1.5 w-full rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-              <div style="width:${pct}%" class="h-full ${barCls}"></div>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${d.note}</p>
-          </div>
-        `;
-      }).join('');
-
-      storyKeyTitle.textContent = `${res.key} · ${res.title}`;
-      storyBody.innerHTML = `
-        <p><strong>As ${articleFor(res.roleText)}</strong> ${res.roleText}, <strong>I want to</strong> ${res.capabilityText}, <strong>so that</strong> ${res.valueText}.</p>
-        <div>
-          <div class="font-semibold mb-1">Acceptance Criteria</div>
-          <ul class="list-disc pl-4 space-y-1">${res.acs.map((a) => `<li>${a}</li>`).join('')}</ul>
-        </div>
-      `;
-
-      slicesList.innerHTML = res.slices.map((s) => `
-        <div class="p-4 rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-xs">
-              <span class="font-mono font-semibold text-[#0d9488] dark:text-teal-400">${s.key}</span>
-              <span class="font-semibold">${s.title}</span>
-            </div>
-            <div class="flex items-center gap-2 text-[11px] font-mono">
-              <span class="px-1.5 py-0.5 rounded ${s.cls}">${s.badge}</span>
-              <span class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-[#e2e8f0] dark:border-white/10 tabular-nums">${s.points} SP</span>
-            </div>
-          </div>
-          <p class="text-xs text-slate-600 dark:text-slate-300">${s.ac}</p>
-        </div>
-      `).join('');
-
-      gherkinBody.textContent = res.feature;
-      diffBefore.textContent = res.clean || 'No requirement entered.';
-      diffAfter.innerHTML = storyBody.innerHTML;
-
-      renderQueue();
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    autoFixBtn.addEventListener('click', () => {
-      const preset = PRESETS[presetSelect.value];
-      if (preset && preset.fixed) {
-        rawInput.value = preset.fixed;
-      } else if (currentResult) {
-        const cleanedCap = currentResult.capabilityText
-          .replace(/\b(quickly|fast|seamless|seamlessly|properly|easy)\b/gi, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-        rawInput.value = `As ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${cleanedCap} within 500ms so that ${currentResult.valueText}. If the request fails or times out, display an actionable fallback without data loss.`;
-      }
-      manualDorOverrides = {};
-      render();
-      showToast('Auto-Fixed ticket to Sprint-Ready status with measurable SLA & fallback path.');
-    });
-
-    document.getElementById('addQueueBtn').addEventListener('click', () => {
-      if (!currentResult || !currentResult.clean) return;
-      const existsIdx = queue.findIndex((q) => q.key === currentResult.key);
-      const item = {
-        key: currentResult.key,
-        title: currentResult.title,
-        score: currentResult.total,
-        points: currentResult.points,
-        ac: currentResult.acs.join(' | '),
-      };
-      if (existsIdx >= 0) queue[existsIdx] = item;
-      else queue.unshift(item);
-      renderQueue();
-      showToast(`Saved ${item.key} (${item.score}/100, ${item.points} SP) to Refined Backlog Queue.`);
-    });
-
-    document.getElementById('queueSlicesBtn').addEventListener('click', () => {
-      if (!currentResult) return;
-      for (const s of currentResult.slices.slice().reverse()) {
-        if (!queue.some((q) => q.key === s.key)) {
-          queue.unshift({ key: s.key, title: s.title, score: Math.max(85, currentResult.total), points: s.points, ac: s.ac });
-        }
-      }
-      renderQueue();
-      showToast(`Added 3 vertical slices (${currentResult.key}-S1..S3) to Refined Backlog Queue.`);
-    });
-
-    document.getElementById('sendApexBtn').addEventListener('click', async () => {
-      if (!currentResult) return;
-      const payload = {
-        title: `${currentResult.key}: ${currentResult.title}`,
-        description: `As ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${currentResult.capabilityText}, so that ${currentResult.valueText}.`,
-        story_points: currentResult.points,
-        type: 'story',
-        acceptance_criteria: currentResult.acs.join('\n'),
-      };
-      try {
-        const res = await fetch('http://127.0.0.1:3004/api/issues', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showToast(`Pushed ${currentResult.key} directly to local Apex Agile (:3004)!`);
-          return;
-        }
-      } catch {
-        // Fallback when running publicly on GitHub Pages without local :3004
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).catch(() => {});
-      }
-      showToast('Apex Agile (:3004) not running locally — copied structured Apex Agile JSON payload to clipboard.');
-    });
-
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          const active = b === btn;
-          b.className = active
-            ? 'tab-btn px-2.5 py-1 rounded text-xs font-medium bg-white dark:bg-[#11131b] border border-[#e2e8f0] dark:border-white/10'
-            : 'tab-btn px-2.5 py-1 rounded text-xs font-medium text-slate-500';
-        });
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
-        document.getElementById(`panel-${target}`).classList.remove('hidden');
-      });
-    });
-
-    presetSelect.addEventListener('change', () => {
-      const p = PRESETS[presetSelect.value];
-      if (p) {
-        rawInput.value = p.raw;
-        manualDorOverrides = {};
-        render();
-      }
-    });
-
-    rawInput.addEventListener('input', () => {
-      presetSelect.value = '';
-      manualDorOverrides = {};
-      render();
-    });
-
-    diagnoseBtn.addEventListener('click', render);
-    clearBtn.addEventListener('click', () => {
-      presetSelect.value = '';
-      rawInput.value = '';
-      manualDorOverrides = {};
-      render();
-    });
-
-    document.getElementById('themeBtn').addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      const btn = document.getElementById('themeBtn');
-      btn.innerHTML = isDark
-        ? '<i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>'
-        : '<i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>';
-      if (window.lucide) window.lucide.createIcons();
-    });
-
-    function copyWithFeedback(btn, text, originalLabel) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      const span = btn.querySelector('span');
-      if (span) {
-        span.textContent = 'Copied!';
-        setTimeout(() => { span.textContent = originalLabel; }, 1600);
-      }
-    }
-
-    document.getElementById('copyStoryBtn').addEventListener('click', (e) => {
-      if (!currentResult) return;
-      const md = `### ${currentResult.key}: ${currentResult.title}\n\nAs ${articleFor(currentResult.roleText)} ${currentResult.roleText}, I want to ${currentResult.capabilityText}, so that ${currentResult.valueText}.\n\n**Story Points:** ${currentResult.points} SP\n**Acceptance Criteria:**\n${currentResult.acs.map((a) => `- ${a}`).join('\n')}`;
-      copyWithFeedback(e.currentTarget, md, 'Copy Jira Markdown');
-    });
-
-    document.getElementById('copyFeatureBtn').addEventListener('click', (e) => {
-      if (!currentResult) return;
-      copyWithFeedback(e.currentTarget, currentResult.feature, 'Copy .feature');
-    });
-
-    document.getElementById('csvBtn').addEventListener('click', () => {
-      const rows = queue.length ? queue : currentResult ? [{
-        key: currentResult.key, title: currentResult.title, score: currentResult.total, points: currentResult.points, ac: currentResult.acs.join(' | ')
-      }] : [];
-      if (!rows.length) return;
-      const header = 'Key,Summary,INVEST_Score,Story_Points,Acceptance_Criteria\n';
-      const body = rows.map((r) => `"${r.key}","${r.title.replace(/"/g, '""')}",${r.score},${r.points},"${(r.ac || '').replace(/"/g, '""')}"`).join('\n');
-      const blob = new Blob([header + body + '\n'], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `SpecForge_Backlog_${rows.length}_Stories.csv`;
-      a.click();
-    });
-
-    document.getElementById('groqKeyBtn').addEventListener('click', () => {
-      const existing = localStorage.getItem('specforge_groq_key') || '';
-      const entered = window.prompt('Optional: Paste your free Groq API Key (console.groq.com/keys). Stored only in your browser localStorage:', existing);
-      if (entered !== null) {
-        if (entered.trim()) {
-          localStorage.setItem('specforge_groq_key', entered.trim());
-          showToast('Groq API key saved locally in browser. Click "AI Refine (Groq)" to use Llama 3.3 70B.');
-        } else {
-          localStorage.removeItem('specforge_groq_key');
-          showToast('Cleared local Groq API key.');
-        }
-      }
-    });
-
-    document.getElementById('aiRefineBtn').addEventListener('click', async () => {
-      const text = rawInput.value.trim();
-      if (!text) return;
-      const btn = document.getElementById('aiRefineBtn');
-      const span = btn.querySelector('span');
-      btn.disabled = true;
-      if (span) span.textContent = 'Refining...';
-      try {
-        const localKey = localStorage.getItem('specforge_groq_key') || '';
-        const endpoint = ['localhost', '127.0.0.1'].includes(window.location.hostname)
-          ? 'http://127.0.0.1:3005/api/specforge'
-          : 'https://flow-pulse-one.vercel.app/api/specforge';
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(localKey ? { 'x-groq-key': localKey } : {}),
-          },
-          body: JSON.stringify({ requirement: text }),
-        });
-        const data = await res.json();
-        if (data.aiUsed && data.result) {
-          const r = data.result;
-          if (r.rewritten_story) rawInput.value = r.rewritten_story;
-          manualDorOverrides = {};
-          render();
-          if (Array.isArray(r.acceptance_criteria) && r.acceptance_criteria.length) {
-            currentResult.acs = r.acceptance_criteria;
-            storyBody.innerHTML = `<p><strong>${r.title || currentResult.title}:</strong> ${r.rewritten_story}</p><div><div class="font-semibold mb-1">AI Acceptance Criteria (${data.model})</div><ul class="list-disc pl-4 space-y-1">${r.acceptance_criteria.map((a) => `<li>${a}</li>`).join('')}</ul></div>`;
-            diffAfter.innerHTML = storyBody.innerHTML;
-          }
-          if (r.gherkin) {
-            currentResult.feature = r.gherkin;
-            gherkinBody.textContent = r.gherkin;
-          }
-          if (Array.isArray(r.vertical_slices) && r.vertical_slices.length) {
-            currentResult.slices = r.vertical_slices.map((sl, i) => ({
-              key: `${currentResult.key}-S${i + 1}`,
-              title: sl.title,
-              points: sl.points || 2,
-              badge: sl.badge || 'Slice',
-              cls: 'bg-teal-500/10 text-teal-700 dark:text-teal-400',
-              ac: sl.ac || '',
-            }));
-          }
-          showToast(`AI Refined via ${data.model}!`);
-        } else {
-          showToast(data.reason || 'Groq key not set — click "Groq Key" or use "Rule Auto-Fix".');
-        }
-      } catch (err) {
-        showToast('Could not reach Groq AI endpoint; instant rulebook remains active.');
-      } finally {
-        btn.disabled = false;
-        if (span) span.textContent = 'AI Refine (Groq)';
-      }
-    });
-
-    rawInput.value = PRESETS['SPEC-402'].raw;
-    render();
-  </script>
+/* ---------- boot: hash > draft > empty bench ---------- */
+renderQueue();renderHistory();
+var bootText="";
+try{
+  var m=location.hash.match(/#t=([A-Za-z0-9\-_]+)/);
+  if(m)bootText=decodeShare(m[1])||"";
+}catch(e){}
+if(!bootText)bootText=store.get("specforge.draft.v1","");
+setTicket(bootText||"");
+if(bootText)toast("Draft restored — refresh never eats your work here.");
+})();
+</script>
 </body>
 </html>
