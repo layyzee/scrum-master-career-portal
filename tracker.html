@@ -2443,7 +2443,27 @@
       { id: 'app-559', company: 'Acuity Analytics', role: 'Scrum Master', platform: 'Naukri', location: 'Hybrid - Chennai', date: '2026-12-25', status: 'Applied', url: 'https://www.naukri.com/job-listings-scrum-master-acuity-analytics-chennai-8-to-13-years-231226028376' },
       { id: 'app-560', company: 'Acuity Analytics', role: 'Scrum Master', platform: 'LinkedIn Easy Apply', location: 'Chennai, India', date: '2026-12-25', status: 'Applied', url: 'https://www.linkedin.com/jobs/view/4504458046/' },
       { id: 'app-561', company: 'Sai Dhanvi Agile Corp / CalibreQA', role: 'Scrum Master (Hybrid - Chennai)', platform: 'Direct Recruiter Outreach', location: 'Chennai, India', date: '2026-12-26', status: 'Applied', contact: 'Lakshmi Padmanabhan (hr@calibreqa.com)', url: 'https://www.linkedin.com/posts/lakshmi-padmanabhan-a22216180_scrummaster-share-7542216284797845504-cXU-/' },
-      { id: 'app-562', company: 'Qtloads Tech & Transit', role: 'Scrum Master', platform: 'Naukri', location: 'New Delhi, India', date: '2026-12-27', status: 'Applied', contact: 'Naukri Apply', url: 'https://www.naukri.com/job-listings-scrum-master-qtloads-tech-transit-new-delhi-0-to-5-years-251226012057' }
+      { id: 'app-562', company: 'Qtloads Tech & Transit', role: 'Scrum Master', platform: 'Naukri', location: 'New Delhi, India', date: '2026-12-27', status: 'Applied', contact: 'Naukri Apply', url: 'https://www.naukri.com/job-listings-scrum-master-qtloads-tech-transit-new-delhi-0-to-5-years-251226012057' },
+            {
+                id: "app-563",
+                company: "Confidential (Saloni Jurel)",
+                role: "Scrum Master (Remote)",
+                location: "Remote (10 AM - 7 PM IST)",
+                platform: "LinkedIn Post (Email: verazinctech@gmail.com)",
+                date: "2026-12-28",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with ATS resume attached"
+            },
+            {
+                id: "app-564",
+                company: "Crosslinker / Client (AK Tripathi)",
+                role: "SAFe Agile Scrum Master (WFH)",
+                location: "Delhi / WFH",
+                platform: "LinkedIn Post (Email: info@crosslinker.in)",
+                date: "2026-12-28",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with ATS resume attached"
+            }
     ];
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
@@ -2464,7 +2484,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v68");
+      const stored = localStorage.getItem("apptracker_data_v69");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2485,7 +2505,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v68", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v69", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
