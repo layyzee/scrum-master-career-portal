@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Dependency Radar — cross-team dependencies, ROAM board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#f7f6f4; --panel:#ffffff; --ink:#201a1e; --muted:#6b6268; --faint:#978c92;
+    --line:#e6e0e3; --line-strong:#d3c8cd;
+    --accent:#c81e4e; --accent-bright:#ff375f; --accent-dark:#a3133e; --accent-soft:#fdeef2;
+    --owned:#c81e4e; --mitigated:#a86a00; --accepted:#5b6b7c; --resolved:#2e7d4f;
+    --warn-bg:#fdf6e0; --warn-ink:#6d5200; --err-bg:#fdeeee; --err-ink:#8c1d1d;
+    --radius:10px;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+    font-size:15px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .num, .mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  button, select, input, textarea{ font:inherit; color:inherit; }
+  button{ min-height:38px; cursor:pointer; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  header{
+    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    padding:18px 28px 12px; max-width:1240px; margin:0 auto; width:100%;
+  }
+  .wordmark{ font-size:19px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
+  .wordmark span{ color:var(--accent); }
+  header .tag{ color:var(--muted); font-size:13.5px; text-align:right; }
+  main{ max-width:1240px; margin:0 auto; padding:2px 28px 48px; width:100%; display:grid; gap:16px; }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; min-width:0; }
+  h2{ font-size:16px; font-weight:600; margin:0 0 10px; letter-spacing:-.005em; }
+  h3{ font-size:14.5px; font-weight:600; margin:0 0 6px; }
+  .hint{ color:var(--muted); font-size:13px; margin:0; }
+  .toolbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .toolbar .example{ font-size:13.5px; color:var(--muted); margin-right:auto; }
+  .toolbar .example strong{ color:var(--ink); font-weight:600; }
+  .toolbar label{ font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  select, input[type="text"], input[type="number"], input[type="date"], textarea{
+    border:1px solid var(--line-strong); border-radius:8px; background:#fff; padding:7px 10px; min-height:38px;
+  }
+  .btn{ border:1px solid var(--line-strong); background:#fff; border-radius:8px; padding:7px 14px; font-size:14px; font-weight:500; }
+  .btn:hover{ border-color:var(--accent); color:var(--accent-dark); }
+  .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .btn-primary:hover{ background:var(--accent-dark); color:#fff; }
+  .btn-danger:hover{ border-color:var(--err-ink); color:var(--err-ink); background:var(--err-bg); }
+  .btn-small{ min-height:36px; padding:5px 10px; font-size:13.5px; }
+  .attention{ border-left:3px solid var(--accent); }
+  .attention h2{ margin-bottom:6px; }
+  .attention ul{ margin:0; padding:0; list-style:none; display:grid; gap:2px; }
+  .attention li button{ border:0; background:transparent; text-align:left; padding:6px 4px; width:100%; font-size:14.5px; border-radius:6px; min-height:36px; }
+  .attention li button:hover{ background:var(--accent-soft); }
+  .attention .kind{ font-weight:600; }
+  .attention .kind.circular{ color:var(--accent-dark); }
+  .attention .kind.unowned{ color:var(--warn-ink); }
+  .attention .kind.overdue{ color:var(--err-ink); }
+  .attention .clear{ color:var(--muted); font-size:14.5px; margin:0; }
+  .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--line-strong); }
+  .tabs button{ border:0; background:transparent; padding:9px 16px; font-size:14.5px; font-weight:500; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; min-height:42px; white-space:nowrap; }
+  .tabs button[aria-selected="true"]{ color:var(--ink); font-weight:600; border-bottom-color:var(--accent); }
+  .graph-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+  .graph-scroll{ overflow-x:auto; padding-bottom:4px; }
+  .graph-scroll svg{ display:block; margin:0 auto; }
+  .legend{ display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:10px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .legend .item{ display:inline-flex; align-items:center; gap:8px; }
+  .legend .swatch{ width:26px; border-top:3px solid; display:inline-block; }
+  .legend .swatch.dashed{ border-top-style:dashed; }
+  .findings{ margin-top:14px; display:grid; gap:8px; font-size:14.5px; }
+  .findings p{ margin:0; }
+  .findings .chain{ font-weight:500; }
+  .findings .chain .arrow{ color:var(--accent); font-weight:600; }
+  .node{ cursor:pointer; }
+  .node rect{ fill:#fff; stroke:var(--line-strong); stroke-width:1.2; }
+  .node:hover rect{ stroke:var(--accent); }
+  .node.selected rect{ stroke:var(--accent); stroke-width:2.2; }
+  .node.in-chain rect{ stroke:var(--accent); stroke-width:1.8; }
+  .node.in-cycle rect{ stroke:var(--accent-dark); stroke-dasharray:5 3; }
+  .node text{ font-family:"IBM Plex Sans", sans-serif; fill:var(--ink); }
+  .node .tname{ font-size:14px; font-weight:600; }
+  .node .tsub{ font-size:11.5px; fill:var(--muted); }
+  .edge{ cursor:pointer; }
+  .edge .hit{ stroke:transparent; stroke-width:16; fill:none; }
+  .edge .line{ fill:none; }
+  .edge-label{ font-size:11px; pointer-events:none; font-family:"IBM Plex Sans", sans-serif; paint-order:stroke; stroke:#fff; stroke-width:4.5px; }
+  .edge text{ font-size:11px; font-family:"IBM Plex Sans", sans-serif; paint-order:stroke; stroke:#fff; stroke-width:3.5px; }
+  .dim{ opacity:.3; }
+  .label-dim{ opacity:.72; }
+  .empty{ color:var(--muted); font-size:14.5px; padding:26px 6px; text-align:center; }
+  .side{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
+  .summary-panel{ display:flex; flex-direction:column; }
+  .summary-panel .copy-row{ margin-top:auto; }
+  .inspector .who{ font-size:17px; font-weight:700; margin:0 0 2px; }
+  .inspector .sub{ color:var(--muted); font-size:13.5px; margin:0 0 8px; }
+  .inspector h3{ margin-top:10px; }
+  .inspector ul{ margin:0; padding:0; list-style:none; display:grid; gap:6px; font-size:14px; }
+  .inspector li{ border-top:1px solid var(--line); padding-top:6px; }
+  .inspector li.dep-row{ display:flex; align-items:flex-start; gap:10px; }
+  .inspector .dep-text{ flex:1; min-width:0; }
+  .inspector li.dep-row .btn{ flex:none; margin-top:1px; }
+  .inspector li:first-child{ border-top:0; padding-top:0; }
+  .inspector .need{ font-weight:500; }
+  .inspector .meta{ color:var(--muted); font-size:13px; }
+  .blast{ background:var(--accent-soft); border-radius:8px; padding:10px 14px; font-size:14px; margin-top:10px; }
+  .blast strong{ color:var(--accent-dark); }
+  .status-owned{ color:var(--owned); font-weight:600; }
+  .status-mitigated{ color:var(--mitigated); font-weight:600; }
+  .status-accepted{ color:var(--accepted); font-weight:600; }
+  .status-resolved{ color:var(--resolved); font-weight:600; }
+  .summary-text{ background:#fbf9fa; border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-size:14px; margin:0 0 12px; white-space:pre-wrap; word-break:break-word; }
+  .copy-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .msg{ font-size:13.5px; color:var(--accent-dark); font-weight:500; }
+  .msg.error{ color:var(--err-ink); }
+  .board{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; align-items:start; }
+  .board-col{ background:#fbf9fa; border:1px solid var(--line); border-radius:var(--radius); padding:14px; min-width:0; }
+  .board-col h2{ font-size:15px; margin-bottom:2px; }
+  .board-col .col-note{ color:var(--muted); font-size:12.5px; margin:0 0 12px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+  .card .route{ font-weight:600; font-size:14.5px; margin:0 0 2px; }
+  .card .route .arrow{ color:var(--accent); }
+  .card .need{ margin:0 0 8px; font-size:14px; }
+  .card .meta{ color:var(--muted); font-size:13px; margin:0 0 10px; }
+  .card .meta .no-owner{ color:var(--warn-ink); font-weight:600; }
+  .card .card-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .card select{ flex:1; min-width:96px; min-height:36px; padding:5px 8px; font-size:13.5px; }
+  .card .card-actions{ flex-wrap:nowrap; }
+  .board-empty{ color:var(--faint); font-size:13.5px; margin:0; padding:6px 2px; }
+  .filters{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .filters label{ font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  table{ width:100%; border-collapse:collapse; font-size:14.5px; table-layout:fixed; }
+  th{ text-align:left; font-weight:500; color:var(--muted); font-size:13px; padding:6px 12px 8px 0; border-bottom:1px solid var(--line-strong); }
+  th button{ border:0; background:transparent; padding:4px 2px; min-height:36px; font-size:13px; font-weight:500; color:var(--muted); }
+  th button:hover{ color:var(--accent-dark); }
+  td{ padding:10px 12px 10px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td{ border-bottom:0; }
+  td .route{ font-weight:600; white-space:nowrap; }
+  td .route .arrow{ color:var(--accent); }
+  td .note{ color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .urgency-overdue{ color:var(--err-ink); font-weight:600; }
+  .urgency-due{ color:var(--warn-ink); font-weight:600; }
+  .urgency-later{ color:var(--muted); }
+  .no-owner{ color:var(--warn-ink); font-weight:600; }
+  footer{ max-width:1240px; margin:0 auto; padding:0 28px 40px; color:var(--faint); font-size:13px; }
+  dialog{ border:1px solid var(--line-strong); border-radius:12px; padding:0; width:min(560px, calc(100vw - 28px)); color:var(--ink); background:#fff; }
+  dialog::backdrop{ background:rgba(32,26,30,.42); }
+  .dialog-body{ padding:20px 22px 22px; max-height:min(86vh, 860px); overflow-y:auto; }
+  .dialog-body h2{ font-size:17px; margin-bottom:14px; }
+  .field{ margin-bottom:13px; }
+  .field label{ display:block; font-size:13.5px; font-weight:500; margin-bottom:5px; }
+  .field label .sub{ font-weight:400; color:var(--muted); }
+  .field select, .field input, .field textarea{ width:100%; }
+  .field select, .field input{ height:38px; }
+  .field textarea.mono-area{ min-height:130px; }
+  .field textarea{ min-height:64px; resize:vertical; }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .dialog-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+  .dialog-actions .spacer{ flex:1; }
+  .notice{ display:none; border-radius:8px; padding:10px 12px; font-size:13.5px; margin:12px 0 0; }
+  .notice.show{ display:block; }
+  .notice.warn{ background:var(--warn-bg); color:var(--warn-ink); }
+  .notice.error{ background:var(--err-bg); color:var(--err-ink); }
+  .notice.ok{ background:#e9f5ee; color:#1e5c38; }
+  .team-row{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .team-row:last-of-type{ border-bottom:0; }
+  .team-row .tname{ font-weight:600; flex:1; min-width:0; overflow-wrap:anywhere; }
+  .team-row .tcount{ color:var(--muted); font-size:13px; white-space:nowrap; }
+  .add-team{ display:flex; gap:8px; margin-top:14px; }
+  .add-team input{ flex:1; min-width:0; }
+  .mono-area{ font-family:"IBM Plex Mono", monospace; font-size:13px; min-height:130px; width:100%; resize:vertical; }
+  .export-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  @media (max-width: 980px){
+    .side{ grid-template-columns:1fr; }
+    .board{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 640px){
+    header{ padding:14px 16px 8px; }
+    header .tag{ display:none; }
+    main{ padding:2px 12px 40px; gap:12px; }
+    .panel{ padding:16px 14px; }
+    .toolbar .example{ flex-basis:100%; margin-right:0; }
+    .board{ grid-template-columns:1fr; }
+    .tabs button{ padding:9px 10px; font-size:14px; }
+    footer{ padding:0 16px 34px; }
+    .two{ grid-template-columns:1fr; }
+    table, tbody, tr, td{ display:block; width:100%; }
+    colgroup{ display:none; }
+    .dialog-body{ padding:16px 16px 18px; }
+    .field{ margin-bottom:10px; }
+    thead{ display:none; }
+    tr{ border-bottom:1px solid var(--line); padding:10px 0; }
+    tr:last-child{ border-bottom:0; }
+    td{ border-bottom:0; padding:2px 0; }
+    td .route{ white-space:normal; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">Dependency<span> Radar</span></div>
+  <div class="tag">Cross-team dependencies, ROAMed before week three</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <p class="example" id="exampleNote"><strong>Example ART</strong> — replace with your teams. Six squads, one circular blocker already in there.</p>
+    <span class="msg" id="savedNote" aria-live="polite"></span>
+    <label for="currentSprint">Current sprint
+      <select id="currentSprint" aria-label="Current sprint"></select>
+    </label>
+    <button type="button" class="btn" id="teamsBtn">Teams</button>
+    <button type="button" class="btn" id="importBtn">Import / export</button>
+    <button type="button" class="btn btn-primary" id="addDepBtn">Add dependency</button>
+  </div>
+
+  <section class="panel attention" aria-labelledby="attention-h">
+    <h2 id="attention-h">Needs attention now</h2>
+    <div id="attentionBody"></div>
+  </section>
+
+  <div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button type="button" role="tab" id="tab-graph" aria-selected="true" aria-controls="view-graph">Graph</button>
+      <button type="button" role="tab" id="tab-board" aria-selected="false" aria-controls="view-board">ROAM board</button>
+      <button type="button" role="tab" id="tab-table" aria-selected="false" aria-controls="view-table">All dependencies</button>
+    </div>
+  </div>
+
+  <section id="view-graph" role="tabpanel" aria-labelledby="tab-graph">
+    <div class="graph-grid">
+      <div class="panel">
+        <h2>Who is waiting on whom</h2>
+        <p class="hint" style="margin-bottom:12px">Arrows point from the waiting team to the team that must deliver. Resolved dependencies leave the graph. Tap a team or an arrow to inspect it.</p>
+        <div class="graph-scroll" id="graphScroll"></div>
+        <div class="legend" id="legend"></div>
+        <div class="findings" id="findings"></div>
+      </div>
+      <div class="side">
+        <section class="panel inspector" aria-labelledby="inspector-h">
+          <h2 id="inspector-h" class="hint" style="font-size:13px; margin-bottom:8px">Selected</h2>
+          <div id="inspectorBody"></div>
+        </section>
+        <section class="panel summary-panel" aria-labelledby="summary-h">
+          <h2 id="summary-h">Scrum of Scrums summary</h2>
+          <p class="summary-text" id="summaryText"></p>
+          <div class="copy-row">
+            <button type="button" class="btn btn-primary" id="copySummaryBtn">Copy summary</button>
+            <span class="msg" id="copyMsg" aria-live="polite"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="view-table" role="tabpanel" aria-labelledby="tab-table" hidden>
+    <div class="panel">
+      <div class="filters">
+        <label for="filterTeam">Team
+          <select id="filterTeam"><option value="">All teams</option></select>
+        </label>
+        <label for="filterRoam">ROAM
+          <select id="filterRoam">
+            <option value="">All statuses</option>
+            <option>Resolved</option><option>Owned</option><option>Accepted</option><option>Mitigated</option>
+          </select>
+        </label>
+        <label for="sortBy">Sort by
+          <select id="sortBy">
+            <option value="needed">Needed by</option>
+            <option value="waiting">Waiting team</option>
+            <option value="provider">Providing team</option>
+            <option value="roam">ROAM status</option>
+          </select>
+        </label>
+        <span class="hint" id="tableCount" aria-live="polite"></span>
+      </div>
+      <div id="tableWrap"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  ROAM: Resolved (no longer a risk), Owned (someone is on it), Accepted (we live with it), Mitigated (a plan reduces the impact).
+  Circular and chain checks run on unresolved dependencies only. Changes save in this browser.
+</footer>
+
+<dialog id="depDialog" aria-labelledby="depDialog-h">
+  <form method="dialog" class="dialog-body" id="depForm" novalidate>
+    <h2 id="depDialog-h">Add dependency</h2>
+    <div class="two">
+      <div class="field">
+        <label for="fWaiting">Waiting team</label>
+        <select id="fWaiting"></select>
+      </div>
+      <div class="field">
+        <label for="fProvider">Providing team</label>
+        <select id="fProvider"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fNeed">What is needed <span class="sub">— in plain words</span></label>
+      <input type="text" id="fNeed" placeholder="Tokenised card vault API" autocomplete="off">
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="fSprint">Needed by sprint <span class="sub">(optional if date set)</span></label>
+        <input type="number" id="fSprint" min="1" max="99" step="1" inputmode="numeric" placeholder="3">
+      </div>
+      <div class="field">
+        <label for="fDate">Or needed by date</label>
+        <input type="date" id="fDate">
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="fRoam">ROAM status</label>
+        <select id="fRoam">
+          <option>Owned</option><option>Accepted</option><option>Mitigated</option><option>Resolved</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fOwner">Owner <span class="sub">(leave blank = unowned)</span></label>
+        <input type="text" id="fOwner" placeholder="Name" autocomplete="off">
+      </div>
+    </div>
+    <div class="field">
+      <label for="fNote">Note <span class="sub">(optional)</span></label>
+      <textarea id="fNote" placeholder="What happens if this slips?"></textarea>
+    </div>
+    <p class="notice" id="depNotice" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-danger" id="deleteDepBtn" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="cancelDepBtn">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="saveDepBtn">Save dependency</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="teamsDialog" aria-labelledby="teamsDialog-h">
+  <div class="dialog-body">
+    <h2 id="teamsDialog-h">Teams</h2>
+    <div id="teamList"></div>
+    <p class="notice" id="teamNotice" aria-live="polite"></p>
+    <div class="add-team">
+      <input type="text" id="newTeamName" placeholder="New team name" aria-label="New team name" autocomplete="off">
+      <button type="button" class="btn btn-primary" id="addTeamBtn">Add team</button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="resetExampleBtn">Reset example ART</button>
+      <button type="button" class="btn" id="clearAllBtn">Start empty</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="closeTeamsBtn">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="importDialog" aria-labelledby="importDialog-h">
+  <div class="dialog-body">
+    <h2 id="importDialog-h">Import / export</h2>
+    <div class="field">
+      <label for="importArea">Paste CSV <span class="sub">— waiting, provider, need, needed_by, roam, owner, note. Header row optional. needed_by is a sprint number or a YYYY-MM-DD date. Unknown teams are added.</span></label>
+      <textarea id="importArea" class="mono-area" placeholder="waiting,provider,need,needed_by,roam,owner&#10;Checkout,Payments,Tokenised card vault API,2,Owned,Rohan"></textarea>
+    </div>
+    <p class="notice" id="importNotice" aria-live="polite"></p>
+    <div class="dialog-actions" style="margin-top:12px">
+      <button type="button" class="btn" id="importAddBtn">Add to current</button>
+      <button type="button" class="btn btn-primary" id="importReplaceBtn">Replace current</button>
+    </div>
+    <h3 style="margin-top:22px">Export current data</h3>
+    <div class="export-row">
+      <button type="button" class="btn" id="copyCsvBtn">Copy CSV</button>
+      <button type="button" class="btn" id="downloadCsvBtn">Download CSV</button>
+      <button type="button" class="btn" id="copyJsonBtn">Copy JSON</button>
+      <button type="button" class="btn" id="downloadJsonBtn">Download JSON</button>
+    </div>
+    <p class="notice" id="exportNotice" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="closeImportBtn">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/*CORE START*/
+var ROAM_ORDER = ["Resolved", "Owned", "Accepted", "Mitigated"];
+function activeDeps(deps){ return deps.filter(function(d){ return d.roam !== "Resolved"; }); }
+function adjacency(teams, deps){
+  var out = {}, into = {};
+  teams.forEach(function(t){ out[t] = []; into[t] = []; });
+  deps.forEach(function(d){
+    if (out[d.waiting] && into[d.provider]){
+      if (out[d.waiting].indexOf(d.provider) === -1) out[d.waiting].push(d.provider);
+      if (into[d.provider].indexOf(d.waiting) === -1) into[d.provider].push(d.waiting);
+    }
+  });
+  return { out: out, into: into };
+}
+function stronglyConnected(teams, deps){
+  var adj = adjacency(teams, deps).out;
+  var index = {}, low = {}, onStack = {}, stack = [], result = [], counter = 0;
+  function visit(v){
+    index[v] = low[v] = counter++;
+    stack.push(v); onStack[v] = true;
+    adj[v].forEach(function(w){
+      if (index[w] === undefined){ visit(w); low[v] = Math.min(low[v], low[w]); }
+      else if (onStack[w]){ low[v] = Math.min(low[v], index[w]); }
+    });
+    if (low[v] === index[v]){
+      var comp = [], w;
+      do { w = stack.pop(); onStack[w] = false; comp.push(w); } while (w !== v);
+      result.push(comp.reverse());
+    }
+  }
+  teams.forEach(function(t){ if (index[t] === undefined) visit(t); });
+  return result;
+}
+function findCycles(teams, deps){
+  var adj = adjacency(teams, deps).out;
+  var cycles = [];
+  stronglyConnected(teams, deps).forEach(function(comp){
+    var inComp = {};
+    comp.forEach(function(t){ inComp[t] = true; });
+    var selfLoop = comp.length === 1 && adj[comp[0]].indexOf(comp[0]) !== -1;
+    if (comp.length < 2 && !selfLoop) return;
+    if (selfLoop){ cycles.push([comp[0], comp[0]]); return; }
+    var start = comp.slice().sort(function(a,b){ return teams.indexOf(a) - teams.indexOf(b); })[0];
+    var path = [start], seen = {}; seen[start] = true;
+    var found = null;
+    (function dfs(v){
+      if (found) return;
+      var next = adj[v].filter(function(w){ return inComp[w]; })
+        .sort(function(a,b){ return teams.indexOf(a) - teams.indexOf(b); });
+      for (var i = 0; i < next.length; i++){
+        var w = next[i];
+        if (w === start && path.length > 1){ found = path.concat([start]); return; }
+        if (!seen[w]){ seen[w] = true; path.push(w); dfs(w); path.pop(); delete seen[w]; if (found) return; }
+      }
+    })(start);
+    if (found) cycles.push(found);
+  });
+  return cycles;
+}
+function longestChain(teams, deps){
+  var adj = adjacency(teams, deps).out;
+  var best = [], budget = 400000;
+  teams.forEach(function(start){
+    var path = [start], seen = {}; seen[start] = true;
+    (function dfs(v){
+      if (budget-- <= 0) return;
+      if (path.length > best.length) best = path.slice();
+      var next = adj[v].slice().sort(function(a,b){ return teams.indexOf(a) - teams.indexOf(b); });
+      next.forEach(function(w){
+        if (!seen[w]){ seen[w] = true; path.push(w); dfs(w); path.pop(); delete seen[w]; }
+      });
+    })(start);
+  });
+  return best;
+}
+function blastRadius(team, teams, deps){
+  var into = adjacency(teams, deps).into;
+  var dist = {}, queue = [team]; dist[team] = 0;
+  while (queue.length){
+    var v = queue.shift();
+    (into[v] || []).forEach(function(w){
+      if (dist[w] === undefined){ dist[w] = dist[v] + 1; queue.push(w); }
+    });
+  }
+  return Object.keys(dist)
+    .filter(function(t){ return t !== team; })
+    .map(function(t){ return { team: t, distance: dist[t] }; })
+    .sort(function(a,b){ return a.distance - b.distance || a.team.localeCompare(b.team); });
+}
+function layoutLayers(teams, deps){
+  var comps = stronglyConnected(teams, deps);
+  var compOf = {};
+  comps.forEach(function(c, i){ c.forEach(function(t){ compOf[t] = i; }); });
+  var layer = comps.map(function(){ return 0; });
+  var edges = [];
+  deps.forEach(function(d){
+    var a = compOf[d.waiting], b = compOf[d.provider];
+    if (a !== undefined && b !== undefined && a !== b) edges.push([a, b]);
+  });
+  for (var pass = 0; pass < comps.length; pass++){
+    var changed = false;
+    edges.forEach(function(e){
+      if (layer[e[1]] < layer[e[0]] + 1){ layer[e[1]] = layer[e[0]] + 1; changed = true; }
+    });
+    if (!changed) break;
+  }
+  var byLayer = {};
+  teams.forEach(function(t){
+    var l = layer[compOf[t]];
+    if (!byLayer[l]) byLayer[l] = [];
+    byLayer[l].push(t);
+  });
+  return byLayer;
+}
+function parseCSV(text){
+  var rows = [], row = [], field = "", inQuotes = false, i, c;
+  var src = String(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (i = 0; i < src.length; i++){
+    c = src[i];
+    if (inQuotes){
+      if (c === '"'){
+        if (src[i + 1] === '"'){ field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else if (c === '"'){ inQuotes = true; }
+    else if (c === ","){ row.push(field); field = ""; }
+    else if (c === "\n"){ row.push(field); field = ""; rows.push(row); row = []; }
+    else field += c;
+  }
+  if (field !== "" || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+function csvEscape(v){
+  v = v == null ? "" : String(v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function parseNeededBy(raw){
+  raw = String(raw || "").trim();
+  if (!raw) return { sprint: null, date: "" };
+  var m = raw.match(/^(?:sprint\s*)?(\d{1,2})$/i);
+  if (m) return { sprint: parseInt(m[1], 10), date: "" };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw) && !isNaN(Date.parse(raw))) return { sprint: null, date: raw };
+  return null;
+}
+/*CORE END*/
+
+var EXAMPLE_TEAMS = ["Mobile", "Checkout", "Payments", "Data", "Identity", "Platform"];
+var EXAMPLE_DEPS = [
+  { id: 1, waiting: "Mobile", provider: "Checkout", need: "Deep-link contract for order tracking", neededSprint: 3, neededDate: "", roam: "Owned", owner: "Asha", note: "Tracking screen is blocked without the final URL shape." },
+  { id: 2, waiting: "Checkout", provider: "Payments", need: "Tokenised card vault API", neededSprint: 2, neededDate: "", roam: "Owned", owner: "Rohan", note: "" },
+  { id: 3, waiting: "Payments", provider: "Identity", need: "Step-up authentication events", neededSprint: 2, neededDate: "", roam: "Mitigated", owner: "Meera", note: "Fallback: email OTP if events slip a sprint." },
+  { id: 4, waiting: "Identity", provider: "Platform", need: "Secrets rotation in staging", neededSprint: 1, neededDate: "", roam: "Accepted", owner: "", note: "Raised at PI planning, still nobody's name on it." },
+  { id: 5, waiting: "Data", provider: "Payments", need: "Settlement file schema v2", neededSprint: 3, neededDate: "", roam: "Owned", owner: "Kabir", note: "" },
+  { id: 6, waiting: "Payments", provider: "Data", need: "Chargeback reason codes", neededSprint: 3, neededDate: "", roam: "Owned", owner: "Kabir", note: "Payments cannot finish settlement until Data agrees the codes Data is waiting on Payments for." },
+  { id: 7, waiting: "Checkout", provider: "Identity", need: "Guest checkout session rules", neededSprint: 4, neededDate: "", roam: "Resolved", owner: "Sana", note: "" },
+  { id: 8, waiting: "Mobile", provider: "Platform", need: "Push certificate renewal", neededSprint: 2, neededDate: "", roam: "Accepted", owner: "", note: "Cert expires mid-PI; renewal process unclear." },
+  { id: 9, waiting: "Data", provider: "Platform", need: "Warehouse compute quota increase", neededSprint: 5, neededDate: "", roam: "Mitigated", owner: "Dev", note: "Nightly jobs throttled until quota lands." },
+  { id: 10, waiting: "Data", provider: "Identity", need: "Consent audit export", neededSprint: 4, neededDate: "", roam: "Owned", owner: "Priya", note: "" }
+];
+var state = {
+  teams: EXAMPLE_TEAMS.slice(),
+  deps: JSON.parse(JSON.stringify(EXAMPLE_DEPS)),
+  currentSprint: 2, isExample: true, nextId: 11,
+  selectedTeam: "Platform", selectedDepId: null, interacted: false,
+  view: "graph", filterTeam: "", filterRoam: "", sortBy: "needed",
+  editingId: null, duplicateArmed: false, pendingDeleteTeam: null
+};
+var ROAM_COLORS = { Owned: "#c81e4e", Mitigated: "#a86a00", Accepted: "#5b6b7c", Resolved: "#2e7d4f" };
+var ROAM_NOTES = { Resolved: "No longer a risk", Owned: "Someone is on it", Accepted: "We live with it", Mitigated: "A plan reduces the impact" };
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function depById(id){ return state.deps.filter(function(d){ return d.id === id; })[0] || null; }
+function neededLabel(d){
+  if (d.neededDate) return d.neededDate;
+  if (d.neededSprint) return "Sprint " + d.neededSprint;
+  return "No date set";
+}
+function urgency(d){
+  if (d.roam === "Resolved") return { key: "later", label: "Resolved" };
+  if (d.neededSprint){
+    if (d.neededSprint < state.currentSprint) return { key: "overdue", label: "Overdue — needed Sprint " + d.neededSprint };
+    if (d.neededSprint === state.currentSprint) return { key: "due", label: "Due this sprint" };
+    return { key: "later", label: "Sprint " + d.neededSprint };
+  }
+  if (d.neededDate){
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var due = new Date(d.neededDate + "T00:00:00");
+    var days = Math.round((due - today) / 86400000);
+    if (days < 0) return { key: "overdue", label: "Overdue — needed " + d.neededDate };
+    if (days <= 14) return { key: "due", label: "Due " + d.neededDate };
+    return { key: "later", label: d.neededDate };
+  }
+  return { key: "later", label: "No date set" };
+}
+function analysis(){
+  var active = activeDeps(state.deps);
+  return {
+    active: active,
+    cycles: findCycles(state.teams, active),
+    chain: longestChain(state.teams, active),
+    unowned: active.filter(function(d){ return !d.owner.trim(); }),
+    overdue: active.filter(function(d){ return urgency(d).key === "overdue"; })
+  };
+}
+function markEdited(){
+  if (state.isExample){
+    state.isExample = false;
+    $("exampleNote").innerHTML = "Your ART — edited from the example. Changes save in this browser.";
+  }
+}
+
+/* ---------- persistence (this browser only) ---------- */
+var STORAGE_KEY = "dependency-radar-v1";
+var persistenceReady = false;
+function saveState(){
+  if (!persistenceReady) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      teams: state.teams, deps: state.deps,
+      currentSprint: state.currentSprint, isExample: state.isExample, nextId: state.nextId,
+      selectedTeam: state.selectedTeam, selectedDepId: state.selectedDepId,
+      view: state.view, filterTeam: state.filterTeam, filterRoam: state.filterRoam, sortBy: state.sortBy
+    }));
+    $("savedNote").textContent = "Saved in this browser.";
+  } catch (e) {
+    $("savedNote").textContent = "Saving is unavailable in this browser — changes will not persist.";
+  }
+}
+function loadState(){
+  var raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  var saved;
+  try { saved = JSON.parse(raw); } catch (e) { return false; }
+  if (!saved || typeof saved !== "object") return false;
+  if (!Array.isArray(saved.teams) || saved.teams.length > 100 ||
+      !saved.teams.every(function(t){ return typeof t === "string" && t.trim(); })) return false;
+  var seen = {};
+  for (var i = 0; i < saved.teams.length; i++){
+    var key = saved.teams[i].toLowerCase();
+    if (seen[key]) return false;
+    seen[key] = true;
+  }
+  if (!Array.isArray(saved.deps) || saved.deps.length > 1000) return false;
+  var depsOk = saved.deps.every(function(d){
+    return d && typeof d === "object" && typeof d.id === "number" && isFinite(d.id) &&
+      saved.teams.indexOf(d.waiting) !== -1 && saved.teams.indexOf(d.provider) !== -1 &&
+      d.waiting !== d.provider && typeof d.need === "string" && d.need.trim() &&
+      (d.neededSprint === null || (typeof d.neededSprint === "number" && d.neededSprint >= 1 && d.neededSprint <= 99)) &&
+      typeof d.neededDate === "string" && ROAM_ORDER.indexOf(d.roam) !== -1 &&
+      typeof d.owner === "string" && typeof d.note === "string";
+  });
+  if (!depsOk) return false;
+  state.teams = saved.teams.slice();
+  state.deps = JSON.parse(JSON.stringify(saved.deps));
+  if (typeof saved.currentSprint === "number" && saved.currentSprint >= 1 && saved.currentSprint <= 12)
+    state.currentSprint = Math.round(saved.currentSprint);
+  state.isExample = saved.isExample === true;
+  var maxId = state.deps.reduce(function(m, d){ return Math.max(m, d.id); }, 0);
+  state.nextId = (typeof saved.nextId === "number" && saved.nextId > maxId) ? Math.round(saved.nextId) : maxId + 1;
+  state.selectedTeam = state.teams.indexOf(saved.selectedTeam) !== -1 ? saved.selectedTeam : (state.teams[0] || null);
+  state.selectedDepId = state.deps.some(function(d){ return d.id === saved.selectedDepId; }) ? saved.selectedDepId : null;
+  if (state.selectedDepId) state.selectedTeam = null;
+  if (["graph", "board", "table"].indexOf(saved.view) !== -1) state.view = saved.view;
+  if (saved.filterTeam === "" || state.teams.indexOf(saved.filterTeam) !== -1) state.filterTeam = saved.filterTeam;
+  if (saved.filterRoam === "" || ROAM_ORDER.indexOf(saved.filterRoam) !== -1) state.filterRoam = saved.filterRoam;
+  if (["needed", "waiting", "provider", "roam"].indexOf(saved.sortBy) !== -1) state.sortBy = saved.sortBy;
+  if (!state.isExample){
+    $("exampleNote").innerHTML = state.teams.length
+      ? "Your ART — edited from the example. Changes save in this browser."
+      : "Empty ART — add your teams to begin.";
+  }
+  $("savedNote").textContent = "Restored your saved ART from this browser.";
+  return true;
+}
+function firstDepOnPath(path){
+  for (var i = 0; i + 1 < path.length; i++){
+    var hit = activeDeps(state.deps).filter(function(d){ return d.waiting === path[i] && d.provider === path[i + 1]; })[0];
+    if (hit) return hit.id;
+  }
+  return null;
+}
+function renderAttention(a){
+  var items = [];
+  a.cycles.forEach(function(cyc){
+    items.push({ kind: "circular", label: "Circular blocker",
+      text: cyc.join(" → ") + " — neither side can start until one dependency is broken or resequenced.",
+      depId: firstDepOnPath(cyc) });
+  });
+  a.unowned.forEach(function(d){
+    items.push({ kind: "unowned", label: "Unowned",
+      text: d.waiting + " is waiting on " + d.provider + " for “" + d.need + "” (" + neededLabel(d) + ") and nobody owns it.",
+      depId: d.id });
+  });
+  a.overdue.forEach(function(d){
+    items.push({ kind: "overdue", label: "Overdue",
+      text: d.waiting + " needed “" + d.need + "” from " + d.provider + " by " + neededLabel(d) + "; it is Sprint " + state.currentSprint + " now.",
+      depId: d.id });
+  });
+  if (!items.length){
+    $("attentionBody").innerHTML = '<p class="clear">Nothing circular, unowned or overdue in Sprint ' + state.currentSprint + '. That is the week-one picture you want.</p>';
+    return;
+  }
+  $("attentionBody").innerHTML = "<ul>" + items.map(function(it, i){
+    return '<li><button type="button" data-attention="' + i + '"><span class="kind ' + it.kind + '">' +
+      it.label + ":</span> " + esc(it.text) + "</button></li>";
+  }).join("") + "</ul>";
+  Array.prototype.forEach.call($("attentionBody").querySelectorAll("[data-attention]"), function(btn){
+    btn.addEventListener("click", function(){
+      var it = items[Number(btn.getAttribute("data-attention"))];
+      if (it.depId) selectDep(it.depId, true);
+    });
+  });
+}
+function bezPoint(t, x1, y1, cx1, cy1, cx2, cy2, x2, y2){
+  var u = 1 - t;
+  return {
+    x: u*u*u*x1 + 3*u*u*t*cx1 + 3*u*t*t*cx2 + t*t*t*x2,
+    y: u*u*u*y1 + 3*u*u*t*cy1 + 3*u*t*t*cy2 + t*t*t*y2
+  };
+}
+function renderGraph(a){
+  var wrap = $("graphScroll");
+  if (!state.teams.length){
+    wrap.innerHTML = '<p class="empty">No teams yet. Add your squads under Teams, then record who is waiting on whom.</p>';
+    $("legend").innerHTML = ""; $("findings").innerHTML = "";
+    return;
+  }
+  var byLayer = layoutLayers(state.teams, a.active);
+  var layerKeys = Object.keys(byLayer).map(Number).sort(function(x, y){ return x - y; });
+  var NODE_W = 148, NODE_H = 54, X_GAP = 240, Y_GAP = 160, PAD = 18;
+  var maxRows = Math.max.apply(null, layerKeys.map(function(k){ return byLayer[k].length; }).concat([1]));
+  var width = Math.max(680, PAD * 2 + (layerKeys.length - 1) * X_GAP + NODE_W);
+  var height = Math.max(264, PAD * 2 + (maxRows - 1) * Y_GAP + NODE_H);
+  var pos = {};
+  layerKeys.forEach(function(k, li){
+    var col = byLayer[k];
+    var colHeight = (col.length - 1) * Y_GAP;
+    var startY = (height - colHeight) / 2;
+    col.forEach(function(t, ri){
+      pos[t] = { x: PAD + li * X_GAP, y: startY + ri * Y_GAP - NODE_H / 2, layer: li };
+    });
+  });
+  var cyclePairs = {}, cycleTeams = {};
+  a.cycles.forEach(function(cyc){
+    cyc.forEach(function(t){ cycleTeams[t] = true; });
+    for (var i = 0; i + 1 < cyc.length; i++) cyclePairs[cyc[i] + "→" + cyc[i + 1]] = true;
+  });
+  var chainPairs = {}, chainTeams = {};
+  a.chain.forEach(function(t){ chainTeams[t] = true; });
+  for (var ci = 0; ci + 1 < a.chain.length; ci++) chainPairs[a.chain[ci] + "→" + a.chain[ci + 1]] = true;
+  var selTeam = state.selectedTeam, selDep = state.selectedDepId;
+  function depDim(d){
+    if (!state.interacted) return false;
+    if (selDep) return d.id !== selDep;
+    if (selTeam) return d.waiting !== selTeam && d.provider !== selTeam;
+    return false;
+  }
+  function teamDim(t){
+    if (selDep){ var d = depById(selDep); return d && t !== d.waiting && t !== d.provider; }
+    if (selTeam){
+      if (t === selTeam) return false;
+      return !a.active.some(function(d){
+        return (d.waiting === selTeam && d.provider === t) || (d.provider === selTeam && d.waiting === t);
+      });
+    }
+    return false;
+  }
+  var pairCount = {}, pairSeen = {};
+  a.active.forEach(function(d){ var k = d.waiting + "→" + d.provider; pairCount[k] = (pairCount[k] || 0) + 1; });
+  var defs = "<defs>" + Object.keys(ROAM_COLORS).map(function(r){
+    return '<marker id="arr-' + r + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">' +
+      '<path d="M0,0 L10,5 L0,10 z" fill="' + ROAM_COLORS[r] + '"/></marker>';
+  }).join("") +
+    '<marker id="arr-cycle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">' +
+    '<path d="M0,0 L10,5 L0,10 z" fill="#a3133e"/></marker></defs>';
+  var labelSvg = [];
+  var edgesSvg = a.active.map(function(d){
+    var p1 = pos[d.waiting], p2 = pos[d.provider];
+    if (!p1 || !p2) return "";
+    var key = d.waiting + "→" + d.provider;
+    pairSeen[key] = (pairSeen[key] || 0) + 1;
+    var offset = (pairSeen[key] - (pairCount[key] + 1) / 2) * 26;
+    var isCycle = !!cyclePairs[key];
+    var isChain = !!chainPairs[key];
+    var color = isCycle ? "#a3133e" : ROAM_COLORS[d.roam];
+    var x1, y1, x2, y2, cx1, cy1, cx2, cy2, lx, ly;
+    if (p1.layer === p2.layer){
+      var dir = p2.y > p1.y ? 1 : -1;
+      var side = dir > 0 ? 1 : -1;
+      x1 = p1.x + NODE_W / 2 + side * 40; y1 = p1.y + (dir > 0 ? NODE_H : 0);
+      x2 = p2.x + NODE_W / 2 + side * 40; y2 = p2.y + (dir > 0 ? 0 : NODE_H);
+      cx1 = x1 + side * 78; cy1 = y1 + dir * 8;
+      cx2 = x2 + side * 78; cy2 = y2 - dir * 8;
+      lx = p1.x + NODE_W / 2 + side * 14; ly = (y1 + y2) / 2 + dir * 24;
+    } else if (p2.layer > p1.layer){
+      x1 = p1.x + NODE_W; y1 = p1.y + NODE_H / 2 + offset * 0.4;
+      x2 = p2.x - 3; y2 = p2.y + NODE_H / 2 + offset * 0.4;
+      var bend = Math.max(42, (x2 - x1) / 2);
+      var span = p2.layer - p1.layer;
+      var bow = span > 1 ? 54 + span * 12 : 0;
+      cx1 = x1 + bend; cy1 = y1 + offset + bow;
+      cx2 = x2 - bend; cy2 = y2 + offset + bow;
+      var pt = bezPoint(span > 1 ? 0.3 : 0.5, x1, y1, cx1, cy1, cx2, cy2, x2, y2);
+      lx = pt.x; ly = pt.y - 11;
+    } else {
+      x1 = p1.x; y1 = p1.y + NODE_H / 2 + offset * 0.4;
+      x2 = p2.x + NODE_W + 3; y2 = p2.y + NODE_H / 2 + offset * 0.4;
+      var bend2 = Math.max(42, (x1 - x2) / 2);
+      cx1 = x1 - bend2; cy1 = y1 + offset + 30;
+      cx2 = x2 + bend2; cy2 = y2 + offset + 30;
+      var pt2 = bezPoint(0.5, x1, y1, cx1, cy1, cx2, cy2, x2, y2);
+      lx = pt2.x; ly = pt2.y + 18;
+    }
+    var label = d.roam + (d.neededSprint ? " · S" + d.neededSprint : d.neededDate ? " · " + d.neededDate.slice(5) : "");
+    if (isCycle) label += " · circular";
+    var labelW = label.length * 5.4 + 8;
+    labelSvg.push('<rect x="' + (lx - labelW / 2) + '" y="' + (ly - 10) + '" width="' + labelW +
+      '" height="13" rx="3" fill="#fff"/>');
+    labelSvg.push('<text class="edge-label' + (depDim(d) ? " label-dim" : "") + '" x="' + lx + '" y="' +
+      ly + '" text-anchor="middle" fill="' + color + '">' + esc(label) + "</text>");
+    var w = isCycle ? 3.4 : isChain ? 3.2 : 1.8;
+    return '<g class="edge' + (depDim(d) ? " dim" : "") + '" data-dep="' + d.id + '" tabindex="0" role="button" aria-label="' +
+      esc(d.waiting + " waiting on " + d.provider + " for " + d.need + ", " + d.roam) + '">' +
+      "<title>" + esc(d.waiting + " → " + d.provider + ": " + d.need) + "</title>" +
+      '<path class="hit" d="M' + x1 + "," + y1 + " C" + cx1 + "," + cy1 + " " + cx2 + "," + cy2 + " " + x2 + "," + y2 + '"/>' +
+      '<path class="line" d="M' + x1 + "," + y1 + " C" + cx1 + "," + cy1 + " " + cx2 + "," + cy2 + " " + x2 + "," + y2 +
+      '" stroke="' + color + '" stroke-width="' + w + '"' + (isCycle ? ' stroke-dasharray="7 5"' : "") +
+      ' marker-end="url(#arr-' + (isCycle ? "cycle" : d.roam) + ')"/></g>';
+  }).join("");
+  var nodesSvg = state.teams.map(function(t){
+    var p = pos[t];
+    var waiting = a.active.filter(function(d){ return d.waiting === t; }).length;
+    var providing = a.active.filter(function(d){ return d.provider === t; }).length;
+    var sub = waiting + " waiting · " + providing + " to deliver";
+    var name = t.length > 19 ? t.slice(0, 18) + "…" : t;
+    var cls = "node" + (t === selTeam && !selDep ? " selected" : "") +
+      (chainTeams[t] ? " in-chain" : "") + (cycleTeams[t] ? " in-cycle" : "");
+    return '<g class="' + cls + '" data-team="' + esc(t) + '" tabindex="0" role="button" aria-label="Inspect ' + esc(t) + '">' +
+      "<title>" + esc(t) + "</title>" +
+      '<rect x="' + p.x + '" y="' + p.y + '" width="' + NODE_W + '" height="' + NODE_H + '" rx="9"/>' +
+      '<text class="tname" x="' + (p.x + 14) + '" y="' + (p.y + 24) + '">' + esc(name) + "</text>" +
+      '<text class="tsub" x="' + (p.x + 14) + '" y="' + (p.y + 42) + '">' + esc(sub) + "</text></g>";
+  }).join("");
+  wrap.innerHTML = (a.active.length ? "" : '<p class="empty">No unresolved dependencies. Every team can start — add one when that stops being true.</p>') +
+    '<svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + " " + height +
+    '" role="img" aria-label="Dependency graph">' + defs + edgesSvg + nodesSvg + labelSvg.join("") + "</svg>";
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-team]"), function(g){
+    function go(){ selectTeam(g.getAttribute("data-team")); }
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-dep]"), function(g){
+    function go(){ selectDep(Number(g.getAttribute("data-dep"))); }
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+  $("legend").innerHTML =
+    ROAM_ORDER.filter(function(r){ return r !== "Resolved"; }).map(function(r){
+      return '<span class="item"><span class="swatch" style="border-top-color:' + ROAM_COLORS[r] + '"></span>' + r + "</span>";
+    }).join("") +
+    '<span class="item"><span class="swatch dashed" style="border-top-color:#a3133e"></span>Circular blocker</span>' +
+    '<span class="item"><span class="swatch" style="border-top-color:#201a1e; border-top-width:4px"></span>Longest chain (thick)</span>';
+  var findings = [];
+  a.cycles.forEach(function(cyc){
+    findings.push("<p><strong>Circular:</strong> " + esc(cyc.join(" → ")) +
+      " — neither can start. Break it by resequencing one side, stubbing an interface, or moving one need to a later sprint.</p>");
+  });
+  if (a.chain.length > 1){
+    findings.push('<p><strong>Longest chain (' + a.chain.length + " teams, " + (a.chain.length - 1) + ' hops):</strong> <span class="chain">' +
+      a.chain.map(esc).join(' <span class="arrow">→</span> ') +
+      "</span>. A slip anywhere on this chain reaches " + esc(a.chain[0]) + ".</p>");
+  } else if (a.active.length){
+    findings.push("<p>No chain longer than one hop — dependencies are isolated, not compounding.</p>");
+  }
+  $("findings").innerHTML = findings.join("");
+}
+function depLine(d, perspective){
+  var other = perspective === "waiting" ? d.provider : d.waiting;
+  var verb = perspective === "waiting" ? "waiting on " : "needed by ";
+  return "<li class=\"dep-row\"><span class=\"dep-text\"><span class=\"need\">" + esc(d.need) + "</span><br><span class=\"meta\">" +
+    verb + esc(other) + " · " + neededLabel(d) + ' · <span class="status-' + d.roam.toLowerCase() + '">' + d.roam + "</span>" +
+    (d.owner.trim() ? " · " + esc(d.owner) : ' · <span class="no-owner">no owner</span>') +
+    '</span></span><button type="button" class="btn btn-small" data-edit="' + d.id + '">Edit</button></li>';
+}
+function renderInspector(a){
+  var body = $("inspectorBody");
+  if (state.selectedDepId && depById(state.selectedDepId)){
+    var d = depById(state.selectedDepId);
+    var blast = blastRadius(d.provider, state.teams, a.active);
+    body.innerHTML =
+      '<p class="who">' + esc(d.waiting) + ' <span style="color:var(--accent)">→</span> ' + esc(d.provider) + "</p>" +
+      '<p class="sub">' + esc(d.need) + "</p>" +
+      "<ul><li><span class=\"meta\">Needed by</span><br><strong>" + neededLabel(d) + "</strong> — " + esc(urgency(d).label) + "</li>" +
+      '<li><span class="meta">ROAM</span><br><span class="status-' + d.roam.toLowerCase() + '">' + d.roam + "</span> — " + ROAM_NOTES[d.roam] + "</li>" +
+      '<li><span class="meta">Owner</span><br>' + (d.owner.trim() ? esc(d.owner) : '<span class="no-owner">Nobody — assign one before this becomes a week-three surprise</span>') + "</li>" +
+      (d.note ? '<li><span class="meta">Note</span><br>' + esc(d.note) + "</li>" : "") + "</ul>" +
+      '<div class="blast">If <strong>' + esc(d.provider) + "</strong> slips, <strong>" + blast.length +
+      (blast.length === 1 ? " team is" : " teams are") + " blocked</strong>" +
+      (blast.length ? ": " + blast.map(function(b){ return esc(b.team); }).join(", ") + "." : ".") + "</div>" +
+      '<div class="copy-row" style="margin-top:14px"><button type="button" class="btn" data-edit="' + d.id + '">Edit dependency</button></div>';
+  } else if (state.selectedTeam && state.teams.indexOf(state.selectedTeam) !== -1){
+    var t = state.selectedTeam;
+    var waitingOn = a.active.filter(function(x){ return x.waiting === t; });
+    var providingTo = a.active.filter(function(x){ return x.provider === t; });
+    var blast2 = blastRadius(t, state.teams, a.active);
+    body.innerHTML =
+      '<p class="who">' + esc(t) + "</p>" +
+      '<p class="sub">' + waitingOn.length + " unresolved " + (waitingOn.length === 1 ? "dependency" : "dependencies") +
+      " waiting · " + providingTo.length + " to deliver</p>" +
+      (waitingOn.length ? "<h3>Waiting on</h3><ul>" + waitingOn.map(function(x){ return depLine(x, "waiting"); }).join("") + "</ul>" : "") +
+      (providingTo.length ? "<h3>Must deliver to</h3><ul>" + providingTo.map(function(x){ return depLine(x, "provider"); }).join("") + "</ul>" : "") +
+      (!waitingOn.length && !providingTo.length ? '<p class="hint">No unresolved dependencies touch this team.</p>' : "") +
+      '<div class="blast">Blast radius: if <strong>' + esc(t) + "</strong> slips, <strong>" + blast2.length +
+      (blast2.length === 1 ? " team is" : " teams are") + " blocked</strong>" +
+      (blast2.length ? " — " + blast2.map(function(b){
+        return esc(b.team) + (b.distance > 1 ? " (" + b.distance + " hops)" : "");
+      }).join(", ") + "." : ". Nobody is downstream of this team.") + "</div>";
+  } else {
+    body.innerHTML = '<p class="hint">Tap a team or an arrow in the graph to see its dependencies and blast radius.</p>';
+  }
+  Array.prototype.forEach.call(body.querySelectorAll("[data-edit]"), function(btn){
+    btn.addEventListener("click", function(){ openDepForm(Number(btn.getAttribute("data-edit"))); });
+  });
+}
+function summaryText(a){
+  var lines = [];
+  lines.push("Dependency check — Sprint " + state.currentSprint + (state.isExample ? " (example ART)" : ""));
+  lines.push(a.unowned.length + " unowned, " + a.cycles.length + " circular " +
+    (a.cycles.length === 1 ? "chain" : "chains") + ", " + a.overdue.length + " overdue, " +
+    a.active.length + " unresolved of " + state.deps.length + " dependencies.");
+  a.cycles.forEach(function(c){ lines.push("Circular: " + c.join(" → ") + " — needs one side resequenced."); });
+  if (a.chain.length > 1) lines.push("Longest chain (" + a.chain.length + " teams): " + a.chain.join(" → ") + ".");
+  a.unowned.forEach(function(d){
+    lines.push("Unowned: " + d.waiting + " waiting on " + d.provider + " for " + d.need + " (" + neededLabel(d) + ").");
+  });
+  a.overdue.forEach(function(d){
+    lines.push("Overdue: " + d.waiting + " needed " + d.need + " from " + d.provider + " by " + neededLabel(d) +
+      (d.owner.trim() ? " (owner: " + d.owner + ")." : " (no owner)."));
+  });
+  if (!a.unowned.length && !a.cycles.length && !a.overdue.length)
+    lines.push("Nothing circular, unowned or overdue. No escalations.");
+  return lines.join("\n");
+}
+function renderBoard(){
+  $("board").innerHTML = ROAM_ORDER.map(function(roam){
+    var list = state.deps.filter(function(d){ return d.roam === roam; })
+      .sort(function(x, y){ return (x.neededSprint || 99) - (y.neededSprint || 99) || x.waiting.localeCompare(y.waiting); });
+    var cards = list.map(function(d){
+      var u = urgency(d);
+      return '<article class="card"><p class="route">' + esc(d.waiting) + ' <span class="arrow">→</span> ' + esc(d.provider) + "</p>" +
+        '<p class="need">' + esc(d.need) + "</p>" +
+        '<p class="meta">' + neededLabel(d) +
+        (roam !== "Resolved" ? ' · <span class="urgency-' + u.key + '">' + esc(u.label) + "</span>" : "") +
+        " · " + (d.owner.trim() ? esc(d.owner) : '<span class="no-owner">no owner</span>') + "</p>" +
+        '<div class="card-actions"><label class="hint" for="move-' + d.id + '">Move to</label>' +
+        '<select id="move-' + d.id + '" data-move="' + d.id + '" aria-label="Move ' + esc(d.need) + ' to another ROAM status">' +
+        ROAM_ORDER.map(function(r){ return '<option' + (r === roam ? " selected" : "") + ">" + r + "</option>"; }).join("") +
+        '</select><button type="button" class="btn btn-small" data-edit="' + d.id + '">Edit</button></div></article>';
+    }).join("");
+    return '<section class="board-col" aria-label="' + roam + '"><h2><span class="status-' + roam.toLowerCase() + '">' +
+      roam + '</span> <span class="num" style="color:var(--muted); font-weight:500">(' + list.length + ")</span></h2>" +
+      '<p class="col-note">' + ROAM_NOTES[roam] + "</p>" +
+      (cards || '<p class="board-empty">Nothing here.</p>') + "</section>";
+  }).join("");
+  Array.prototype.forEach.call($("board").querySelectorAll("[data-move]"), function(sel){
+    sel.addEventListener("change", function(){
+      var d = depById(Number(sel.getAttribute("data-move")));
+      if (d){ d.roam = sel.value; markEdited(); render(); }
+    });
+  });
+  Array.prototype.forEach.call($("board").querySelectorAll("[data-edit]"), function(btn){
+    btn.addEventListener("click", function(){ openDepForm(Number(btn.getAttribute("data-edit"))); });
+  });
+}
+function renderTable(){
+  var team = $("filterTeam").value, roam = $("filterRoam").value, sort = $("sortBy").value;
+  var list = state.deps.filter(function(d){
+    return (!team || d.waiting === team || d.provider === team) && (!roam || d.roam === roam);
+  });
+  var sorters = {
+    needed: function(x, y){
+      var kx = x.neededSprint || (x.neededDate ? 50 : 99), ky = y.neededSprint || (y.neededDate ? 50 : 99);
+      return kx - ky || String(x.neededDate).localeCompare(String(y.neededDate)) || x.waiting.localeCompare(y.waiting);
+    },
+    waiting: function(x, y){ return x.waiting.localeCompare(y.waiting) || x.provider.localeCompare(y.provider); },
+    provider: function(x, y){ return x.provider.localeCompare(y.provider) || x.waiting.localeCompare(y.waiting); },
+    roam: function(x, y){ return ROAM_ORDER.indexOf(x.roam) - ROAM_ORDER.indexOf(y.roam) || x.waiting.localeCompare(y.waiting); }
+  };
+  list.sort(sorters[sort]);
+  $("tableCount").textContent = list.length + " of " + state.deps.length + " shown";
+  if (!list.length){
+    $("tableWrap").innerHTML = '<p class="empty">No dependencies match. Clear a filter, or add the first dependency.</p>';
+    return;
+  }
+  $("tableWrap").innerHTML = "<table><colgroup>" +
+    '<col style="width:17%"><col style="width:37%"><col style="width:19%">' +
+    '<col style="width:10%"><col style="width:10%"><col style="width:7%"></colgroup><thead><tr>' +
+    '<th><button type="button" data-sort="waiting">Waiting → providing</button></th>' +
+    "<th>What is needed</th>" +
+    '<th><button type="button" data-sort="needed">Needed by</button></th>' +
+    '<th><button type="button" data-sort="roam">ROAM</button></th>' +
+    "<th>Owner</th><th></th></tr></thead><tbody>" +
+    list.map(function(d){
+      var u = urgency(d);
+      return "<tr><td><span class=\"route\">" + esc(d.waiting) + ' <span class="arrow">→</span> ' + esc(d.provider) + "</span></td>" +
+        "<td>" + esc(d.need) + (d.note ? '<span class="note">' + esc(d.note) + "</span>" : "") + "</td>" +
+        '<td><span class="urgency-' + u.key + '">' + esc(u.label) + "</span></td>" +
+        '<td><span class="status-' + d.roam.toLowerCase() + '">' + d.roam + "</span></td>" +
+        "<td>" + (d.owner.trim() ? esc(d.owner) : '<span class="no-owner">No owner</span>') + "</td>" +
+        '<td><button type="button" class="btn btn-small" data-edit="' + d.id + '">Edit</button></td></tr>';
+    }).join("") + "</tbody></table>";
+  Array.prototype.forEach.call($("tableWrap").querySelectorAll("[data-sort]"), function(btn){
+    btn.addEventListener("click", function(){ $("sortBy").value = btn.getAttribute("data-sort"); state.sortBy = $("sortBy").value; saveState(); renderTable(); });
+  });
+  Array.prototype.forEach.call($("tableWrap").querySelectorAll("[data-edit]"), function(btn){
+    btn.addEventListener("click", function(){ openDepForm(Number(btn.getAttribute("data-edit"))); });
+  });
+}
+function selectTeam(t){ state.selectedTeam = t; state.selectedDepId = null; state.interacted = true; render(); }
+function selectDep(id, scroll){
+  state.interacted = true;
+  state.selectedDepId = id;
+  if (depById(id)) state.selectedTeam = null;
+  switchTab("graph");
+  render();
+  if (scroll) $("view-graph").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function switchTab(name){
+  state.view = name;
+  ["graph", "board", "table"].forEach(function(v){
+    $("tab-" + v).setAttribute("aria-selected", v === name ? "true" : "false");
+    $("view-" + v).hidden = v !== name;
+  });
+  saveState();
+}
+["graph", "board", "table"].forEach(function(v){
+  $("tab-" + v).addEventListener("click", function(){ switchTab(v); });
+});
+function fillTeamSelects(){
+  var opts = state.teams.map(function(t){ return '<option value="' + esc(t) + '">' + esc(t) + "</option>"; }).join("");
+  $("fWaiting").innerHTML = opts;
+  $("fProvider").innerHTML = opts;
+  var current = $("filterTeam").value;
+  $("filterTeam").innerHTML = '<option value="">All teams</option>' + opts;
+  if (state.teams.indexOf(current) !== -1) $("filterTeam").value = current;
+}
+function showNotice(el, text, kind){ el.textContent = text; el.className = "notice show " + kind; }
+function hideNotice(el){ el.className = "notice"; el.textContent = ""; }
+function openDepForm(id){
+  if (state.teams.length < 2){
+    openTeams();
+    showNotice($("teamNotice"), "Add at least two teams first — a dependency needs a waiting team and a providing team.", "warn");
+    return;
+  }
+  state.editingId = id || null;
+  state.duplicateArmed = false;
+  hideNotice($("depNotice"));
+  $("saveDepBtn").textContent = id ? "Save changes" : "Save dependency";
+  $("deleteDepBtn").hidden = !id;
+  $("depDialog-h").textContent = id ? "Edit dependency" : "Add dependency";
+  var d = id ? depById(id) : null;
+  $("fWaiting").value = d ? d.waiting : state.teams[0];
+  $("fProvider").value = d ? d.provider : state.teams[1];
+  $("fNeed").value = d ? d.need : "";
+  $("fSprint").value = d && d.neededSprint ? d.neededSprint : "";
+  $("fDate").value = d ? d.neededDate : "";
+  $("fRoam").value = d ? d.roam : "Owned";
+  $("fOwner").value = d ? d.owner : "";
+  $("fNote").value = d ? d.note : "";
+  $("depDialog").showModal();
+  $("fNeed").focus();
+}
+$("addDepBtn").addEventListener("click", function(){ openDepForm(null); });
+$("cancelDepBtn").addEventListener("click", function(){ $("depDialog").close(); });
+$("deleteDepBtn").addEventListener("click", function(){
+  if (!state.editingId) return;
+  state.deps = state.deps.filter(function(d){ return d.id !== state.editingId; });
+  if (state.selectedDepId === state.editingId) state.selectedDepId = null;
+  markEdited();
+  $("depDialog").close();
+  render();
+});
+$("depForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var waiting = $("fWaiting").value, provider = $("fProvider").value;
+  var need = $("fNeed").value.trim();
+  var sprintRaw = $("fSprint").value.trim(), date = $("fDate").value;
+  var notice = $("depNotice");
+  if (waiting === provider){
+    showNotice(notice, "A team cannot wait on itself. Pick a different providing team — self-dependencies hide the real blocker.", "error");
+    return;
+  }
+  if (!need){
+    showNotice(notice, "Say what is needed, in plain words. “API” is not enough for the providing team to act on.", "error");
+    $("fNeed").focus(); return;
+  }
+  var sprint = sprintRaw ? parseInt(sprintRaw, 10) : null;
+  if (sprintRaw && (isNaN(sprint) || sprint < 1 || sprint > 99)){
+    showNotice(notice, "Needed-by sprint must be a whole number between 1 and 99, or leave it blank and set a date.", "error");
+    return;
+  }
+  if (!sprint && !date){
+    showNotice(notice, "Set a needed-by sprint or a date. A dependency with no deadline never becomes urgent until it is too late.", "error");
+    return;
+  }
+  var dup = state.deps.filter(function(d){
+    return d.id !== state.editingId && d.waiting === waiting && d.provider === provider &&
+      d.need.trim().toLowerCase() === need.toLowerCase();
+  })[0];
+  if (dup && !state.duplicateArmed){
+    state.duplicateArmed = true;
+    $("saveDepBtn").textContent = "Save anyway";
+    showNotice(notice, "This looks like a duplicate: " + waiting + " → " + provider + " already has “" + dup.need +
+      "” (" + dup.roam + "). Edit that one instead, or press Save anyway if they are genuinely separate.", "warn");
+    return;
+  }
+  var record = {
+    id: state.editingId || state.nextId++,
+    waiting: waiting, provider: provider, need: need,
+    neededSprint: sprint, neededDate: date,
+    roam: $("fRoam").value, owner: $("fOwner").value.trim(), note: $("fNote").value.trim()
+  };
+  if (state.editingId){
+    state.deps = state.deps.map(function(d){ return d.id === record.id ? record : d; });
+  } else {
+    state.deps.push(record);
+  }
+  state.selectedDepId = record.id;
+  state.selectedTeam = null;
+  markEdited();
+  $("depDialog").close();
+  render();
+});
+function openTeams(){
+  hideNotice($("teamNotice"));
+  state.pendingDeleteTeam = null;
+  renderTeamList();
+  if (!$("teamsDialog").open) $("teamsDialog").showModal();
+}
+function renderTeamList(){
+  if (!state.teams.length){
+    $("teamList").innerHTML = '<p class="hint">No teams yet. Add your squads below.</p>';
+    return;
+  }
+  $("teamList").innerHTML = state.teams.map(function(t){
+    var count = state.deps.filter(function(d){ return d.waiting === t || d.provider === t; }).length;
+    var pending = state.pendingDeleteTeam === t;
+    return '<div class="team-row"><span class="tname">' + esc(t) + '</span>' +
+      '<span class="tcount">' + count + (count === 1 ? " dependency" : " dependencies") + "</span>" +
+      (pending
+        ? '<button type="button" class="btn btn-small btn-danger" data-confirm-delete="' + esc(t) + '">Delete team + ' + count + " deps</button>" +
+          '<button type="button" class="btn btn-small" data-cancel-delete="1">Keep</button>'
+        : '<button type="button" class="btn btn-small" data-delete-team="' + esc(t) + '">Remove</button>') +
+      "</div>";
+  }).join("");
+  Array.prototype.forEach.call($("teamList").querySelectorAll("[data-delete-team]"), function(btn){
+    btn.addEventListener("click", function(){
+      var t = btn.getAttribute("data-delete-team");
+      var count = state.deps.filter(function(d){ return d.waiting === t || d.provider === t; }).length;
+      if (count === 0){ deleteTeam(t); return; }
+      state.pendingDeleteTeam = t;
+      showNotice($("teamNotice"), t + " appears in " + count + (count === 1 ? " dependency" : " dependencies") +
+        ". Deleting the team deletes those too — reassign them first if they still matter.", "warn");
+      renderTeamList();
+    });
+  });
+  Array.prototype.forEach.call($("teamList").querySelectorAll("[data-confirm-delete]"), function(btn){
+    btn.addEventListener("click", function(){ deleteTeam(btn.getAttribute("data-confirm-delete")); });
+  });
+  Array.prototype.forEach.call($("teamList").querySelectorAll("[data-cancel-delete]"), function(btn){
+    btn.addEventListener("click", function(){
+      state.pendingDeleteTeam = null; hideNotice($("teamNotice")); renderTeamList();
+    });
+  });
+}
+function deleteTeam(t){
+  state.teams = state.teams.filter(function(x){ return x !== t; });
+  state.deps = state.deps.filter(function(d){ return d.waiting !== t && d.provider !== t; });
+  if (state.selectedTeam === t) state.selectedTeam = state.teams[0] || null;
+  if (state.selectedDepId && !depById(state.selectedDepId)) state.selectedDepId = null;
+  state.pendingDeleteTeam = null;
+  markEdited();
+  hideNotice($("teamNotice"));
+  fillTeamSelects();
+  renderTeamList();
+  render();
+}
+$("teamsBtn").addEventListener("click", openTeams);
+$("closeTeamsBtn").addEventListener("click", function(){ $("teamsDialog").close(); });
+$("addTeamBtn").addEventListener("click", addTeam);
+$("newTeamName").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); addTeam(); } });
+function addTeam(){
+  var name = $("newTeamName").value.trim();
+  if (!name){ showNotice($("teamNotice"), "Type a team name first.", "error"); return; }
+  if (state.teams.some(function(t){ return t.toLowerCase() === name.toLowerCase(); })){
+    showNotice($("teamNotice"), "“" + name + "” is already on the ART. Team names must be unique or arrows get ambiguous.", "error");
+    return;
+  }
+  state.teams.push(name);
+  $("newTeamName").value = "";
+  markEdited();
+  hideNotice($("teamNotice"));
+  fillTeamSelects();
+  renderTeamList();
+  render();
+}
+$("resetExampleBtn").addEventListener("click", function(){
+  state.teams = EXAMPLE_TEAMS.slice();
+  state.deps = JSON.parse(JSON.stringify(EXAMPLE_DEPS));
+  state.nextId = 11; state.currentSprint = 2; state.isExample = true;
+  state.selectedTeam = "Platform"; state.selectedDepId = null; state.pendingDeleteTeam = null; state.interacted = false;
+  $("currentSprint").value = "2";
+  $("exampleNote").innerHTML = "<strong>Example ART</strong> — replace with your teams. Six squads, one circular blocker already in there.";
+  hideNotice($("teamNotice"));
+  fillTeamSelects(); renderTeamList(); render();
+});
+$("clearAllBtn").addEventListener("click", function(){
+  state.teams = []; state.deps = []; state.selectedTeam = null; state.selectedDepId = null;
+  state.pendingDeleteTeam = null;
+  markEdited();
+  $("exampleNote").textContent = "Empty ART — add your teams to begin.";
+  hideNotice($("teamNotice"));
+  fillTeamSelects(); renderTeamList(); render();
+});
+$("importBtn").addEventListener("click", function(){
+  hideNotice($("importNotice")); hideNotice($("exportNotice"));
+  $("importDialog").showModal();
+});
+$("closeImportBtn").addEventListener("click", function(){ $("importDialog").close(); });
+function importCSV(replace){
+  var text = $("importArea").value;
+  var notice = $("importNotice");
+  if (!text.trim()){
+    showNotice(notice, "Paste CSV first — one dependency per row: waiting, provider, need, needed_by, roam, owner.", "error");
+    return;
+  }
+  var rows = parseCSV(text);
+  var errors = [], imported = [], newTeams = [];
+  var known = {};
+  (replace ? [] : state.teams).forEach(function(t){ known[t.toLowerCase()] = t; });
+  var existing = replace ? [] : state.deps.slice();
+  var startIndex = 0;
+  if (rows.length && /waiting/i.test(rows[0][0] || "")) startIndex = 1;
+  for (var i = startIndex; i < rows.length; i++){
+    var row = rows[i].map(function(c){ return c.trim(); });
+    var line = i + 1;
+    if (row.every(function(c){ return c === ""; })) continue;
+    if (row.length < 3){
+      errors.push("Line " + line + ": only " + row.length + " column(s) — need at least waiting, provider, need.");
+      continue;
+    }
+    var waiting = row[0], provider = row[1], need = row[2];
+    var neededRaw = row[3] || "", roamRaw = (row[4] || "Owned").trim(), owner = row[5] || "", note = row[6] || "";
+    if (!waiting || !provider || !need){
+      errors.push("Line " + line + ": waiting, provider and need are all required.");
+      continue;
+    }
+    if (waiting.toLowerCase() === provider.toLowerCase()){
+      errors.push("Line " + line + ": " + waiting + " cannot wait on itself — skipped.");
+      continue;
+    }
+    var roam = ROAM_ORDER.filter(function(r){ return r.toLowerCase() === roamRaw.toLowerCase(); })[0];
+    if (!roam){
+      errors.push("Line " + line + ": ROAM “" + roamRaw + "” is not Resolved, Owned, Accepted or Mitigated — skipped.");
+      continue;
+    }
+    var needed = parseNeededBy(neededRaw);
+    if (!needed){
+      errors.push("Line " + line + ": needed_by “" + neededRaw + "” is not a sprint number or YYYY-MM-DD date — skipped.");
+      continue;
+    }
+    [waiting, provider].forEach(function(t){
+      if (!known[t.toLowerCase()]){ known[t.toLowerCase()] = t; newTeams.push(t); }
+    });
+    waiting = known[waiting.toLowerCase()];
+    provider = known[provider.toLowerCase()];
+    var dup = existing.concat(imported).some(function(d){
+      return d.waiting === waiting && d.provider === provider &&
+        d.need.trim().toLowerCase() === need.toLowerCase();
+    });
+    if (dup){
+      errors.push("Line " + line + ": duplicate of an existing " + waiting + " → " + provider + " dependency — skipped.");
+      continue;
+    }
+    imported.push({
+      id: 0, waiting: waiting, provider: provider, need: need,
+      neededSprint: needed.sprint, neededDate: needed.date,
+      roam: roam, owner: owner, note: note
+    });
+  }
+  if (!imported.length){
+    showNotice(notice, "Nothing imported. " + (errors.join(" ") || "No usable rows found."), "error");
+    return;
+  }
+  if (replace){
+    state.teams = []; state.deps = [];
+    state.selectedTeam = null; state.selectedDepId = null;
+  }
+  newTeams.forEach(function(t){ if (state.teams.indexOf(t) === -1) state.teams.push(t); });
+  imported.forEach(function(d){ d.id = state.nextId++; state.deps.push(d); });
+  if (!state.selectedTeam && state.teams.length) state.selectedTeam = state.teams[0];
+  markEdited();
+  fillTeamSelects();
+  render();
+  var msg = "Imported " + imported.length + (imported.length === 1 ? " dependency" : " dependencies") +
+    (newTeams.length ? ", added teams: " + newTeams.join(", ") : "") + ".";
+  if (errors.length) msg += " " + errors.length + " row(s) skipped — " + errors.join(" ");
+  showNotice(notice, msg, errors.length ? "warn" : "ok");
+}
+$("importAddBtn").addEventListener("click", function(){ importCSV(false); });
+$("importReplaceBtn").addEventListener("click", function(){ importCSV(true); });
+function toCSV(){
+  var lines = ["waiting,provider,need,needed_by,roam,owner,note"];
+  state.deps.forEach(function(d){
+    lines.push([d.waiting, d.provider, d.need,
+      d.neededDate || (d.neededSprint || ""), d.roam, d.owner, d.note].map(csvEscape).join(","));
+  });
+  return lines.join("\n");
+}
+function toJSON(){
+  return JSON.stringify({
+    currentSprint: state.currentSprint,
+    teams: state.teams,
+    dependencies: state.deps.map(function(d){
+      return { waiting: d.waiting, provider: d.provider, need: d.need,
+        neededBySprint: d.neededSprint, neededByDate: d.neededDate || null,
+        roam: d.roam, owner: d.owner, note: d.note };
+    })
+  }, null, 2);
+}
+function copyText(text, done){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+  } else fallback();
+}
+function download(name, text, type){
+  var blob = new Blob([text], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 400);
+}
+$("copyCsvBtn").addEventListener("click", function(){
+  copyText(toCSV(), function(ok){
+    showNotice($("exportNotice"), ok ? "CSV copied — paste it into a sheet or a PI planning doc." : "Copy was blocked by the browser. Download the CSV instead.", ok ? "ok" : "error");
+  });
+});
+$("copyJsonBtn").addEventListener("click", function(){
+  copyText(toJSON(), function(ok){
+    showNotice($("exportNotice"), ok ? "JSON copied." : "Copy was blocked by the browser. Download the JSON instead.", ok ? "ok" : "error");
+  });
+});
+$("downloadCsvBtn").addEventListener("click", function(){
+  download("dependency-radar.csv", toCSV(), "text/csv");
+  showNotice($("exportNotice"), "CSV download started.", "ok");
+});
+$("downloadJsonBtn").addEventListener("click", function(){
+  download("dependency-radar.json", toJSON(), "application/json");
+  showNotice($("exportNotice"), "JSON download started.", "ok");
+});
+$("copySummaryBtn").addEventListener("click", function(){
+  copyText($("summaryText").textContent, function(ok){
+    $("copyMsg").textContent = ok ? "Copied — paste it into the Scrum of Scrums notes." : "Copy blocked; select the text and copy manually.";
+    $("copyMsg").className = "msg" + (ok ? "" : " error");
+  });
+});
+(function initSprints(){
+  var sel = $("currentSprint");
+  for (var s = 1; s <= 12; s++){
+    var o = document.createElement("option");
+    o.value = String(s); o.textContent = "Sprint " + s;
+    sel.appendChild(o);
+  }
+  sel.value = String(state.currentSprint);
+  sel.addEventListener("change", function(){
+    state.currentSprint = parseInt(sel.value, 10);
+    render();
+  });
+})();
+$("filterTeam").addEventListener("change", function(){ state.filterTeam = $("filterTeam").value; saveState(); renderTable(); });
+$("filterRoam").addEventListener("change", function(){ state.filterRoam = $("filterRoam").value; saveState(); renderTable(); });
+$("sortBy").addEventListener("change", function(){ state.sortBy = $("sortBy").value; saveState(); renderTable(); });
+function render(){
+  var a = analysis();
+  renderAttention(a);
+  renderGraph(a);
+  renderInspector(a);
+  $("summaryText").textContent = summaryText(a);
+  renderBoard();
+  renderTable();
+  saveState();
+}
+loadState();
+fillTeamSelects();
+$("currentSprint").value = String(state.currentSprint);
+$("filterTeam").value = state.filterTeam;
+$("filterRoam").value = state.filterRoam;
+$("sortBy").value = state.sortBy;
+switchTab(state.view);
+render();
+persistenceReady = true;
+</script>
+</body>
+</html>
