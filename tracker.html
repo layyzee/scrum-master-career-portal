@@ -249,7 +249,7 @@
 </div>
 </div>
 <div class="mt-space-md">
-<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">558</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-headline-xl" id="kpi-total-roles">561</span>
 <span class="font-label-md text-label-md text-on-surface-variant ml-1">Roles Tracked</span>
 </div>
 <div class="mt-space-sm flex items-center gap-space-xs">
@@ -2503,8 +2503,38 @@
                 date: "2026-12-28",
                 status: "Applied",
                 notes: "Emailed via Mac Mail with ATS resume attached"
+            },
+            {
+                id: "app-569",
+                company: "Taproot Solutions (Teja K)",
+                role: "Scrum Master (SAFe SSM 6.0 / AI-Native SAFe)",
+                location: "100% Remote",
+                platform: "LinkedIn Post (Email: teja.k@taprootsolutions.com)",
+                date: "2026-12-29",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached. Post: https://lnkd.in/p/dT7aS-FS"
+            },
+            {
+                id: "app-570",
+                company: "Codash (Rohit Bindal)",
+                role: "Scrum Master (SAFe)",
+                location: "Pune, India (Captive)",
+                platform: "LinkedIn Post (Email: rohit.bindal@codashs.com)",
+                date: "2026-12-29",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached. Post: https://lnkd.in/p/duxmb878"
+            },
+            {
+                id: "app-571",
+                company: "Delta System (Bhargav Prajapati)",
+                role: "Scrum Master (Banking Domain)",
+                location: "PAN India",
+                platform: "LinkedIn Post (Email: bhargav.prajapati@deltassi.com)",
+                date: "2026-12-29",
+                status: "Applied",
+                notes: "Emailed via Mac Mail with Balaji_Palani_Scrum_Master_2026_ATS.pdf attached. Post: https://lnkd.in/p/d6HGmiUB"
             }
-    ];
+        ];
   const STAGES_CONFIG = [
     { id: "applied", title: "Applied / In Review" },
     { id: "screening", title: "Recruiter Screening" },
@@ -2524,7 +2554,7 @@
 
   function loadApplications() {
     try {
-      const stored = localStorage.getItem("apptracker_data_v70");
+      const stored = localStorage.getItem("apptracker_data_v71");
       if (stored) {
         const parsed = JSON.parse(stored);
         const existingIds = new Set(parsed.map(a => a.id));
@@ -2545,7 +2575,7 @@
 
   function saveApplications() {
     try {
-      localStorage.setItem("apptracker_data_v70", JSON.stringify(applications));
+      localStorage.setItem("apptracker_data_v71", JSON.stringify(applications));
     } catch (e) {
       console.warn("localStorage write failed", e);
     }
