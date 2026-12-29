@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>StandupCopilot</title>
+<style>
+:root{
+  --bg:#f5f6f5; --panel:#ffffff; --ink:#18211b; --muted:#5d6a61; --faint:#849087;
+  --line:#dde3dd; --line-soft:#e8ece8;
+  --green:#177a3c; --green-bright:#30d158; --green-bg:#e9f6ec;
+  --amber:#8a5a00; --amber-bg:#fdf3dd;
+  --red:#b3261e; --red-bg:#fbeae8;
+  --field:#ffffff; --hover:#eef1ee;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121613; --panel:#1a201c; --ink:#e8ede9; --muted:#a7b3aa; --faint:#7e8c82;
+    --line:#2c352e; --line-soft:#242c26;
+    --green:#4ade80; --green-bg:#17301f;
+    --amber:#f2c14e; --amber-bg:#33280f;
+    --red:#ff8a80; --red-bg:#3a1a17;
+    --field:#151a17; --hover:#222a24;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:36px}
+:focus-visible{outline:2px solid var(--green-bright);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.wrap{max-width:1120px;margin:0 auto;padding:20px 20px 56px}
+
+/* Header */
+header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:4px 0 14px}
+.wordmark{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.wordmark .copilot{color:var(--green)}
+.example-note{color:var(--muted);font-size:13px}
+.date-nav{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.date-nav input[type="date"]{
+  background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums;
+}
+.btn{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:7px 14px;font-size:14px;font-weight:500;line-height:1.3;
+}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.btn.primary{color:#0c1a10}}
+.btn.primary:hover{filter:brightness(1.07);background:var(--green)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:7px 10px}
+.btn.quiet:hover{background:var(--hover);color:var(--ink)}
+.btn.danger{color:var(--red)}
+.btn.small{padding:5px 10px;font-size:13px;min-height:36px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn[disabled]:hover{background:var(--panel)}
+
+/* Tabs */
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav.tabs button{
+  background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;
+  padding:9px 14px;font-size:14.5px;font-weight:500;color:var(--muted);min-height:40px;
+}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--green-bright);font-weight:600}
+nav.tabs .count{color:var(--faint);font-variant-numeric:tabular-nums;font-weight:500}
+
+/* Summary sentence */
+.summary{font-size:16.5px;line-height:1.55;margin:2px 0 16px;max-width:760px}
+.summary strong{font-weight:650}
+.summary .warn{color:var(--amber);font-weight:600}
+.summary .ok{color:var(--green);font-weight:600}
+
+/* Attention */
+.attention{
+  background:var(--amber-bg);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 16px;margin-bottom:18px;
+}
+.attention h2{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px;color:var(--amber)}
+.attention ul{margin:0;padding:0;list-style:none}
+.attention li{padding:3px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.attention li .grow{flex:1;min-width:200px}
+.attention .meta{color:var(--muted);font-size:13.5px}
+
+/* Board layout */
+.board-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.panel > h2{font-size:15px;font-weight:650;margin:0;padding:14px 18px 10px}
+.panel .sub{color:var(--muted);font-size:13.5px;padding:0 18px 12px;margin:-6px 0 0}
+
+/* Member rows */
+.member{border-top:1px solid var(--line-soft);padding:14px 18px}
+.member:first-of-type{border-top:none}
+.member-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center}
+.avatar{
+  width:38px;height:38px;border-radius:50%;background:var(--green-bg);color:var(--green);
+  display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;letter-spacing:.01em;
+}
+.member-name{font-weight:600;line-height:1.3}
+.member-role{color:var(--muted);font-size:13px;line-height:1.35}
+.status{font-size:13.5px;font-weight:600;text-align:right;white-space:nowrap}
+.status.in{color:var(--green)}
+.status.missing{color:var(--amber)}
+.status.leave{color:var(--faint);font-weight:500}
+.status .time{display:block;color:var(--faint);font-weight:500;font-variant-numeric:tabular-nums;font-size:12.5px}
+.entry{margin:10px 0 2px 50px;display:grid;gap:8px}
+.entry .field-label{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-bottom:1px}
+.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.blocker-line{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:2px 0}
+.blocker-line .grow{flex:1;min-width:180px}
+.tracked-note{color:var(--green);font-size:13px;font-weight:600}
+.row-actions{margin:8px 0 0 50px;display:flex;gap:4px;flex-wrap:wrap}
+.confirm-box{
+  margin:10px 0 2px 50px;background:var(--red-bg);border-radius:8px;padding:10px 12px;font-size:14px;
+}
+.confirm-box .actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.empty-note{padding:18px;color:var(--muted)}
+
+/* Check-in form */
+form.checkin{padding:14px 18px 18px}
+form.checkin h2{font-size:15px;font-weight:650;margin:0 0 4px}
+form.checkin .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+label.f{display:block;margin-bottom:12px}
+label.f > span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+label.f > span .opt{color:var(--faint);font-weight:500}
+select,input[type="text"]{
+  width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+}
+textarea{
+  width:100%;background:var(--field);border:1px solid var(--line);border-radius:8px;
+  padding:9px 10px;resize:vertical;min-height:64px;line-height:1.45;
+}
+textarea:focus,select:focus,input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 2px var(--green-bg)}
+.timer-row{display:flex;align-items:center;gap:10px;margin:2px 0 14px;flex-wrap:wrap}
+.timer-clock{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;min-width:86px}
+.timer-clock .of{color:var(--faint);font-size:13px;font-weight:500}
+.timer-bar{flex:1;min-width:90px;height:5px;background:var(--line-soft);border-radius:3px;overflow:hidden}
+.timer-bar i{display:block;height:100%;width:0;background:var(--green-bright);transition:width .25s linear}
+.timer-bar.over i{background:var(--amber)}
+.voice-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.voice-note{color:var(--muted);font-size:13px;flex:1;min-width:190px}
+.form-error{background:var(--red-bg);color:var(--red);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:none}
+.form-error.show{display:block}
+.feedback{font-size:14px;color:var(--green);font-weight:600;margin-top:10px;min-height:21px}
+
+/* Tables / lists for blockers, history, team */
+.list-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.list-head h2{font-size:17px;font-weight:650;margin:0}
+.list-head .spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);border:none;padding:7px 14px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--green-bg);color:var(--green);font-weight:650}
+table.plain{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.plain th{
+  text-align:left;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);
+  padding:11px 14px;border-bottom:1px solid var(--line);
+}
+table.plain td{padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.plain tr:last-child td{border-bottom:none}
+table.plain td.num,table.plain th.num{text-align:right}
+.blocker-text{font-weight:550;overflow-wrap:anywhere}
+.cell-meta{color:var(--muted);font-size:13px;margin-top:2px}
+.unowned{color:var(--amber);font-weight:650}
+.resolved-text{color:var(--muted)}
+td select{width:auto;min-width:132px;padding:6px 8px;font-size:14px}
+.section-gap{margin-top:26px}
+.section-title{font-size:15px;font-weight:650;margin:0 0 4px}
+.section-sub{color:var(--muted);font-size:13.5px;margin:0 0 12px;max-width:680px}
+
+/* Digest */
+.digest-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+pre.digest{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+/* Team */
+.team-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--line-soft)}
+.team-row:first-of-type{border-top:none}
+.team-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.leave-label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);padding:8px 4px;cursor:pointer;white-space:nowrap}
+.leave-label input{width:18px;height:18px;accent-color:var(--green)}
+.add-member{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:16px 18px;border-top:1px solid var(--line-soft);align-items:end}
+.add-member label.f{margin:0}
+.team-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.team-actions .note{color:var(--muted);font-size:13.5px}
+
+footer{margin-top:34px;color:var(--faint);font-size:13px;border-top:1px solid var(--line-soft);padding-top:14px}
+
+@media (max-width:860px){
+  .board-grid{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding:14px 14px 48px}
+  .date-nav{margin-left:0;width:100%}
+  .date-nav input[type="date"]{flex:1}
+  nav.tabs button{flex:1;padding:9px 2px;font-size:13px;white-space:nowrap}
+  .entry,.row-actions,.confirm-box{margin-left:0}
+  .team-row{grid-template-columns:38px minmax(0,1fr)}
+  .team-row .row-end{grid-column:2;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .team-edit{grid-template-columns:1fr}
+  .add-member{grid-template-columns:1fr}
+  table.plain thead{display:none}
+  table.plain,table.plain tbody,table.plain tr,table.plain td{display:block;width:100%}
+  table.plain tr{border-bottom:1px solid var(--line);padding:6px 0}
+  table.plain tr:last-child{border-bottom:none}
+  table.plain td{border-bottom:none;padding:5px 14px}
+  table.plain td.num{text-align:left}
+  table.plain td::before{
+    content:attr(data-label);display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--faint);margin-bottom:2px;
+  }
+  table.plain td.no-label::before{display:none}
+  td select{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="wordmark">Standup<span class="copilot">Copilot</span></div>
+    <div class="example-note" id="exampleNote">Example team — replace with yours in Team</div>
+    <div class="date-nav">
+      <button class="btn small" id="prevDay" aria-label="Previous day">← Prev</button>
+      <input type="date" id="dateInput" aria-label="Standup date">
+      <button class="btn small" id="nextDay" aria-label="Next day">Next →</button>
+      <button class="btn small" id="todayBtn">Today</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-view="board" aria-selected="true">Board</button>
+    <button role="tab" data-view="blockers" aria-selected="false">Blockers <span class="count" id="blockerCount"></span></button>
+    <button role="tab" data-view="digest" aria-selected="false">Digest</button>
+    <button role="tab" data-view="history" aria-selected="false">History</button>
+    <button role="tab" data-view="team" aria-selected="false">Team</button>
+  </nav>
+
+  <main id="viewRoot"></main>
+
+  <footer>Check-ins, blockers and the digest all come from the same entries on this page. Dictation depends on your browser; voice is not recorded. <span id="footer-note" aria-live="polite">Changes save in this browser.</span></footer>
+</div>
+
+<script>
+"use strict";
+/*PURE START*/
+function isoOf(d){var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day;}
+function parseISO(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDaysISO(s,n){var d=parseISO(s);d.setDate(d.getDate()+n);return isoOf(d);}
+function daysBetween(a,b){return Math.round((parseISO(b)-parseISO(a))/86400000);}
+function blockerAge(b,asOf){
+  var end=(b.status==="Resolved"&&b.resolvedDate)?b.resolvedDate:asOf;
+  var n=daysBetween(b.raisedDate,end);return n<0?0:n;
+}
+function isOpenAsOf(b,date){
+  if(daysBetween(b.raisedDate,date)<0)return false;
+  if(b.status==="Resolved"&&b.resolvedDate&&daysBetween(b.resolvedDate,date)>=0)return false;
+  return true;
+}
+function entryFor(state,memberId,date){
+  for(var i=0;i<state.entries.length;i++){var e=state.entries[i];if(e.memberId===memberId&&e.date===date)return e;}
+  return null;
+}
+function upsertEntry(state,entry){
+  var existing=entryFor(state,entry.memberId,entry.date);
+  if(existing){
+    existing.yesterday=entry.yesterday;existing.today=entry.today;existing.blockers=entry.blockers;
+    return {entry:existing,created:false};
+  }
+  state.entries.push(entry);return {entry:entry,created:true};
+}
+function normBlocker(t){return (t||"").trim().replace(/\.+$/,"").toLowerCase();}
+function isTrackedLine(state,entry,line){
+  return state.blockers.some(function(b){
+    return b.sourceKey===entry.id+"|"+line||normBlocker(b.text)===normBlocker(line);
+  });
+}
+function blockerLines(text){
+  return (text||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
+}
+function boardData(state,date){
+  var checked=[],missing=[],onLeave=[];
+  state.members.forEach(function(m){
+    var e=entryFor(state,m.id,date);
+    if(m.onLeave){onLeave.push({member:m,entry:e});}
+    else if(e){checked.push({member:m,entry:e});}
+    else{missing.push({member:m,entry:null});}
+  });
+  var open=state.blockers.filter(function(b){return isOpenAsOf(b,date);})
+    .sort(function(a,b){return a.raisedDate<b.raisedDate?-1:a.raisedDate>b.raisedDate?1:0;});
+  var unowned=open.filter(function(b){return !b.ownerId;});
+  var untracked=[];
+  checked.concat(onLeave).forEach(function(row){
+    if(!row.entry)return;
+    blockerLines(row.entry.blockers).forEach(function(line){
+      var tracked=isTrackedLine(state,row.entry,line);
+      if(!tracked)untracked.push({member:row.member,entry:row.entry,text:line});
+    });
+  });
+  return {checked:checked,missing:missing,onLeave:onLeave,openBlockers:open,unowned:unowned,untracked:untracked,
+          expected:checked.length+missing.length};
+}
+function memberName(state,id){
+  var m=state.members.find(function(x){return x.id===id;});return m?m.name:null;
+}
+function prettyDate(iso){
+  return parseISO(iso).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function buildDigest(state,date,format){
+  var md=format==="md";
+  var b=boardData(state,date);
+  var L=[];
+  L.push((md?"# Standup digest — ":"Standup digest — ")+prettyDate(date));
+  L.push("");
+  L.push("Checked in "+b.checked.length+" of "+b.expected+"."+
+    (b.missing.length?" Still missing: "+b.missing.map(function(r){return r.member.name;}).join(", ")+".":" Everyone expected has checked in.")+
+    (b.onLeave.length?" On leave: "+b.onLeave.map(function(r){return r.member.name;}).join(", ")+".":""));
+  L.push("");
+  if(b.checked.length){
+    L.push(md?"## Check-ins":"Check-ins");
+    b.checked.forEach(function(r){
+      L.push("");
+      L.push(md?"**"+r.member.name+"** ("+r.member.role+")":r.member.name+" ("+r.member.role+")");
+      if(r.entry.yesterday.trim())L.push("Yesterday: "+r.entry.yesterday.trim());
+      if(r.entry.today.trim())L.push("Today: "+r.entry.today.trim());
+      var lines=blockerLines(r.entry.blockers);
+      if(lines.length)L.push("Blockers: "+lines.join("; "));
+    });
+    L.push("");
+  }
+  L.push(md?"## Blockers":"Blockers");
+  if(!b.openBlockers.length&&!b.untracked.length){
+    L.push("No open blockers.");
+  }else{
+    b.openBlockers.forEach(function(bl){
+      var owner=bl.ownerId?memberName(state,bl.ownerId):null;
+      L.push((md?"- ":"• ")+bl.text+" — owner: "+(owner||"no owner yet")+
+        ", raised by "+bl.raisedByName+" on "+bl.raisedDate+
+        " ("+blockerAge(bl,date)+(blockerAge(bl,date)===1?" day":" days")+" old, "+bl.status.toLowerCase()+")");
+    });
+    b.untracked.forEach(function(u){
+      L.push((md?"- ":"• ")+u.text+" — raised by "+u.member.name+" in today's check-in, not tracked yet");
+    });
+  }
+  if(b.missing.length){
+    L.push("");
+    L.push((md?"## Still to check in":"Still to check in")+": "+b.missing.map(function(r){return r.member.name;}).join(", "));
+  }
+  if(b.onLeave.length){
+    L.push("");
+    L.push((md?"## On leave":"On leave")+": "+b.onLeave.map(function(r){return r.member.name;}).join(", "));
+  }
+  return L.join("\n");
+}
+function participation(state,endDate,days){
+  var start=addDaysISO(endDate,-(days-1));
+  return state.members.map(function(m){
+    var mine=state.entries.filter(function(e){return e.memberId===m.id;});
+    var inRange=mine.filter(function(e){return daysBetween(start,e.date)>=0&&daysBetween(e.date,endDate)>=0;});
+    var last=mine.length?mine.map(function(e){return e.date;}).sort().pop():null;
+    var raised=state.blockers.filter(function(bl){return bl.raisedById===m.id;}).length;
+    var owning=state.blockers.filter(function(bl){return bl.ownerId===m.id&&bl.status!=="Resolved";}).length;
+    return {member:m,count:inRange.length,last:last,raised:raised,owning:owning};
+  });
+}
+/*PURE END*/
+
+/* ---------- Example data (labelled, replaceable) ---------- */
+var TODAY=isoOf(new Date());
+function dOff(n){return addDaysISO(TODAY,n);}
+var uid=100;
+function nextId(p){return p+(++uid);}
+
+var state={
+  view:"board",
+  date:TODAY,
+  blockerFilter:"open",
+  historyDays:7,
+  members:[
+    {id:"m1",name:"Priya Nair",role:"Frontend engineer",onLeave:false},
+    {id:"m2",name:"Daniel Osei",role:"Backend engineer",onLeave:false},
+    {id:"m3",name:"Meera Krishnan",role:"QA engineer",onLeave:false},
+    {id:"m4",name:"Tom Becker",role:"DevOps engineer",onLeave:false},
+    {id:"m5",name:"Sara Iqbal",role:"Product designer",onLeave:false},
+    {id:"m6",name:"Alex Morgan",role:"Backend engineer",onLeave:true}
+  ],
+  entries:[],
+  blockers:[]
+};
+function seedEntry(memberId,off,yesterday,today,blockers,time){
+  state.entries.push({id:nextId("e"),memberId:memberId,date:dOff(off),yesterday:yesterday,today:today,blockers:blockers,submittedAt:time});
+}
+/* Today */
+seedEntry("m1",0,"Finished the checkout address form validation and paired with Meera on the error states.",
+  "Wire the payment step to the new validation, then review Daniel's API changes.",
+  "Waiting on final copy for the payment error messages from Product.","09:04");
+seedEntry("m2",0,"Shipped the orders API pagination fix to staging and wrote the migration for invoice numbers.",
+  "Run the invoice migration on staging and watch the error rates before prod.",
+  "Staging database is too small to rehearse the invoice migration at prod volume.","09:11");
+seedEntry("m3",0,"Ran the regression pack on the release candidate — two failures, both in the address form, logged with steps.",
+  "Re-test the address form fixes and start the payment-step test cases.","","09:18");
+seedEntry("m4",0,"Rotated the staging certificates and fixed the flaky deploy step that kept timing out.",
+  "Set up the alert for migration job failures Daniel asked for.",
+  "Prod TLS certificate expires next month and renewal has not started.","09:26");
+/* Yesterday */
+seedEntry("m1",-1,"Built the address form fields and the postcode lookup.","Finish validation and error states with Meera.","","09:07");
+seedEntry("m2",-1,"Investigated the slow orders query — missing index on customer_id.","Ship the pagination fix and draft the invoice migration.","Staging database is too small to rehearse the invoice migration at prod volume.","09:15");
+seedEntry("m3",-1,"Wrote test cases for the address form and checkout totals.","Run the regression pack on the release candidate.","","09:21");
+seedEntry("m4",-1,"Upgraded the build runners and cleared the disk alerts.","Rotate staging certificates, look at the flaky deploy step.","","09:30");
+seedEntry("m5",-1,"Shared the payment-step mockups for review and updated the empty states.","Incorporate review comments and hand the payment step to Priya.","Waiting on final copy for the payment error messages from Product.","09:42");
+seedEntry("m6",-1,"Paired on the invoice numbering design before leave.","On leave from tomorrow.","" ,"09:50");
+/* Two days ago */
+seedEntry("m1",-2,"Fixed the basket total rounding bug.","Start the address form fields.","Postcode lookup API key still not provisioned for the new environment.","09:03");
+seedEntry("m2",-2,"Added tracing to the orders service.","Dig into the slow orders query.","","09:12");
+seedEntry("m3",-2,"Automated the checkout smoke tests.","Write address-form test cases.","","09:19");
+seedEntry("m5",-2,"Audited the checkout flow against the new brand guidelines.","Payment-step mockups.","","09:35");
+/* Three days ago */
+seedEntry("m1",-3,"Reviewed the checkout redesign with Sara.","Basket total rounding bug.","Postcode lookup API key still not provisioned for the new environment.","09:05");
+seedEntry("m2",-3,"Closed the auth token refresh tickets.","Tracing for the orders service.","","09:14");
+seedEntry("m4",-3,"Documented the rollback runbook.","Build runner upgrades.","","09:28");
+seedEntry("m6",-3,"Invoice numbering spike — sequence per region looks right.","Write up the design for Daniel.","","09:44");
+/* Four days ago */
+seedEntry("m1",-4,"Sprint planning and estimation for checkout.","Checkout redesign review with Sara.","","09:06");
+seedEntry("m3",-4,"Set up the new test data builder.","Checkout smoke tests.","","09:17");
+seedEntry("m5",-4,"Sprint planning; gathered checkout analytics.","Brand audit of the checkout flow.","","09:33");
+seedEntry("m6",-4,"Fixed the invoice PDF layout overflow.","Invoice numbering spike.","","09:47");
+
+function entryId(memberId,off){
+  var e=entryFor(state,memberId,dOff(off));return e?e.id:"";
+}
+state.blockers=[
+  {id:nextId("b"),text:"Staging database is too small to rehearse the invoice migration at prod volume",
+   raisedById:"m2",raisedByName:"Daniel Osei",ownerId:"m4",raisedDate:dOff(-1),status:"Waiting",resolvedDate:null,
+   sourceKey:entryId("m2",-1)+"|Staging database is too small to rehearse the invoice migration at prod volume"},
+  {id:nextId("b"),text:"Prod TLS certificate expires next month and renewal has not started",
+   raisedById:"m4",raisedByName:"Tom Becker",ownerId:null,raisedDate:dOff(0),status:"Open",resolvedDate:null,
+   sourceKey:entryId("m4",0)+"|Prod TLS certificate expires next month and renewal has not started."},
+  {id:nextId("b"),text:"Postcode lookup API key still not provisioned for the new environment",
+   raisedById:"m1",raisedByName:"Priya Nair",ownerId:"m4",raisedDate:dOff(-3),status:"Open",resolvedDate:null,
+   sourceKey:entryId("m1",-3)+"|Postcode lookup API key still not provisioned for the new environment"},
+  {id:nextId("b"),text:"Design review slot for the payment step kept slipping",
+   raisedById:"m5",raisedByName:"Sara Iqbal",ownerId:"m5",raisedDate:dOff(-4),status:"Resolved",resolvedDate:dOff(-2),
+   sourceKey:null}
+];
+
+
+/* ---------- persistence (this browser only) ---------- */
+var STORAGE_KEY="standupcopilot-v1";
+var persistenceReady=false;
+var isExample=true;
+function saveState(){
+  if(!persistenceReady)return;
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      members:state.members,entries:state.entries,blockers:state.blockers,
+      view:state.view,date:state.date,blockerFilter:state.blockerFilter,
+      historyDays:state.historyDays,isExample:isExample,uid:uid
+    }));
+    document.getElementById("footer-note").textContent="Saved in this browser.";
+  }catch(e){
+    document.getElementById("footer-note").textContent="Saving is unavailable in this browser — changes will not persist.";
+  }
+}
+function isISODate(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&isoOf(parseISO(v))===v;}
+function validSaved(saved){
+  if(!saved||typeof saved!=="object")return false;
+  if(!Array.isArray(saved.members)||saved.members.length>500)return false;
+  if(!Array.isArray(saved.entries)||saved.entries.length>10000)return false;
+  if(!Array.isArray(saved.blockers)||saved.blockers.length>5000)return false;
+  var seen={};
+  function uniq(id){if(typeof id!=="string"||!id||seen[id])return false;seen[id]=true;return true;}
+  if(!saved.members.every(function(m){return m&&uniq(m.id)&&typeof m.name==="string"&&
+      typeof m.role==="string"&&typeof m.onLeave==="boolean";}))return false;
+  if(!saved.entries.every(function(e){return e&&uniq(e.id)&&typeof e.memberId==="string"&&
+      isISODate(e.date)&&typeof e.yesterday==="string"&&typeof e.today==="string"&&
+      typeof e.blockers==="string"&&typeof e.submittedAt==="string";}))return false;
+  if(!saved.blockers.every(function(b){return b&&uniq(b.id)&&typeof b.text==="string"&&
+      (b.raisedById===null||typeof b.raisedById==="string")&&typeof b.raisedByName==="string"&&
+      (b.ownerId===null||typeof b.ownerId==="string")&&isISODate(b.raisedDate)&&
+      ["Open","Waiting","Resolved"].indexOf(b.status)!==-1&&
+      (b.resolvedDate===null||isISODate(b.resolvedDate))&&
+      (b.sourceKey===null||typeof b.sourceKey==="string");}))return false;
+  return true;
+}
+function loadState(){
+  var raw;
+  try{raw=localStorage.getItem(STORAGE_KEY);}catch(e){return false;}
+  if(!raw)return false;
+  var saved;
+  try{saved=JSON.parse(raw);}catch(e){return false;}
+  if(!validSaved(saved))return false;
+  state.members=JSON.parse(JSON.stringify(saved.members));
+  state.entries=JSON.parse(JSON.stringify(saved.entries));
+  state.blockers=JSON.parse(JSON.stringify(saved.blockers));
+  if(["board","blockers","digest","history","team"].indexOf(saved.view)!==-1)state.view=saved.view;
+  if(isISODate(saved.date))state.date=saved.date;
+  if(["open","all"].indexOf(saved.blockerFilter)!==-1)state.blockerFilter=saved.blockerFilter;
+  if([7,14,30].indexOf(saved.historyDays)!==-1)state.historyDays=saved.historyDays;
+  isExample=saved.isExample!==false;
+  var maxId=uid;
+  state.members.concat(state.entries,state.blockers).forEach(function(x){
+    var m=/(\d+)$/.exec(x.id);if(m)maxId=Math.max(maxId,parseInt(m[1],10));
+  });
+  uid=(typeof saved.uid==="number"&&saved.uid>maxId)?Math.round(saved.uid):maxId;
+  if(!isExample)document.getElementById("exampleNote").textContent="Your team";
+  document.getElementById("footer-note").textContent="Restored your saved standup from this browser.";
+  return true;
+}
+
+/* ---------- UI state ---------- */
+var form={memberId:"m5",yesterday:"",today:"",blockers:"",error:"",feedback:"",editing:false};
+var lastField="today";
+var confirmAction=null; /* {kind, id, label} */
+var timer={seconds:0,running:false,handle:null};
+var recognition=null,listening=false;
+
+var root=document.getElementById("viewRoot");
+var dateInput=document.getElementById("dateInput");
+dateInput.value=state.date;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function initials(name){
+  var p=name.trim().split(/\s+/);return ((p[0]||"")[0]||"")+((p[1]||"")[0]||"");
+}
+function isToday(){return state.date===TODAY;}
+function dayWord(){return isToday()?"today":prettyDate(state.date);}
+
+/* ---------- Render ---------- */
+function render(){
+  saveState();
+  dateInput.value=state.date;
+  document.querySelectorAll("nav.tabs button").forEach(function(btn){
+    btn.setAttribute("aria-selected",btn.dataset.view===state.view?"true":"false");
+  });
+  var open=state.blockers.filter(function(b){return b.status!=="Resolved";}).length;
+  document.getElementById("blockerCount").textContent=open?"("+open+")":"";
+  if(state.view==="board")renderBoard();
+  else if(state.view==="blockers")renderBlockers();
+  else if(state.view==="digest")renderDigest();
+  else if(state.view==="history")renderHistory();
+  else renderTeam();
+}
+
+function summaryHTML(b){
+  var parts=[];
+  parts.push("<strong>"+b.checked.length+" of "+b.expected+"</strong> checked in"+(isToday()?" today":" on "+prettyDate(state.date))+".");
+  if(b.missing.length)parts.push("<span class='warn'>Still missing: "+b.missing.map(function(r){return esc(r.member.name);}).join(", ")+".</span>");
+  else if(b.expected)parts.push("<span class='ok'>Everyone expected has checked in.</span>");
+  if(b.onLeave.length)parts.push("On leave: "+b.onLeave.map(function(r){return esc(r.member.name);}).join(", ")+".");
+  if(b.openBlockers.length){
+    parts.push("<strong>"+b.openBlockers.length+" open blocker"+(b.openBlockers.length===1?"":"s")+"</strong>"+
+      (b.unowned.length?" — <span class='warn'>"+b.unowned.length+" with no owner</span>":"")+".");
+  }else parts.push("No open blockers.");
+  if(b.untracked.length)parts.push(b.untracked.length+" blocker"+(b.untracked.length===1?"":"s")+" in check-ins not tracked yet.");
+  return "<p class='summary'>"+parts.join(" ")+"</p>";
+}
+
+function attentionHTML(b){
+  var items=[];
+  b.missing.forEach(function(r){
+    items.push("<li><span class='grow'><strong>"+esc(r.member.name)+"</strong> hasn't checked in"+(isToday()?" yet":"")+
+      " <span class='meta'>"+esc(r.member.role)+"</span></span>"+
+      "<button class='btn small' data-act='add-for' data-id='"+r.member.id+"'>Add check-in</button></li>");
+  });
+  b.unowned.forEach(function(bl){
+    items.push("<li><span class='grow'><strong>No owner:</strong> "+esc(bl.text)+
+      " <span class='meta'>raised by "+esc(bl.raisedByName)+", "+blockerAge(bl,state.date)+"d old</span></span>"+
+      "<button class='btn small' data-act='goto-blockers'>Assign owner</button></li>");
+  });
+  b.untracked.forEach(function(u){
+    items.push("<li><span class='grow'><strong>Not tracked:</strong> "+esc(u.text)+
+      " <span class='meta'>from "+esc(u.member.name)+"'s check-in</span></span>"+
+      "<button class='btn small' data-act='track' data-entry='"+u.entry.id+"' data-text='"+esc(u.text)+"'>Track blocker</button></li>");
+  });
+  if(!items.length)return "";
+  return "<section class='attention' aria-label='Needs attention'><h2>Needs attention</h2><ul>"+items.join("")+"</ul></section>";
+}
+
+function memberRowHTML(row){
+  var m=row.member,e=row.entry;
+  var status;
+  if(m.onLeave)status="<div class='status leave'>On leave</div>";
+  else if(e)status="<div class='status in'>Checked in<span class='time num'>"+esc(e.submittedAt||"")+"</span></div>";
+  else status="<div class='status missing'>Not yet</div>";
+  var html="<div class='member'><div class='member-head'>"+
+    "<div class='avatar' aria-hidden='true'>"+esc(initials(m.name).toUpperCase())+"</div>"+
+    "<div><div class='member-name'>"+esc(m.name)+"</div><div class='member-role'>"+esc(m.role)+"</div></div>"+
+    status+"</div>";
+  if(e){
+    html+="<div class='entry'>";
+    if(e.yesterday.trim())html+="<div><div class='field-label'>Yesterday</div><p>"+esc(e.yesterday)+"</p></div>";
+    if(e.today.trim())html+="<div><div class='field-label'>Today</div><p>"+esc(e.today)+"</p></div>";
+    var lines=blockerLines(e.blockers);
+    if(lines.length){
+      html+="<div><div class='field-label'>Blockers</div>";
+      lines.forEach(function(line){
+        var tracked=isTrackedLine(state,e,line);
+        html+="<div class='blocker-line'><span class='grow'>"+esc(line)+"</span>"+
+          (tracked?"<span class='tracked-note'>Tracked</span>"
+                  :"<button class='btn small' data-act='track' data-entry='"+e.id+"' data-text='"+esc(line)+"'>Track blocker</button>")+
+          "</div>";
+      });
+      html+="</div>";
+    }
+    html+="</div>";
+    html+="<div class='row-actions'>"+
+      "<button class='btn quiet small' data-act='edit-entry' data-id='"+e.id+"'>Edit</button>"+
+      "<button class='btn quiet small danger' data-act='delete-entry' data-id='"+e.id+"'>Delete entry</button></div>";
+    if(confirmAction&&confirmAction.kind==="delete-entry"&&confirmAction.id===e.id){
+      html+="<div class='confirm-box'>Delete "+esc(m.name)+"'s check-in for "+esc(prettyDate(e.date))+"? Tracked blockers stay."+
+        "<div class='actions'><button class='btn small danger' data-act='confirm-delete-entry' data-id='"+e.id+"'>Yes, delete</button>"+
+        "<button class='btn small' data-act='cancel-confirm'>Keep it</button></div></div>";
+    }
+  }else if(!m.onLeave){
+    html+="<div class='row-actions'><button class='btn small' data-act='add-for' data-id='"+m.id+"'>Add check-in</button></div>";
+  }
+  return html+"</div>";
+}
+
+function timerHTML(){
+  var mm=Math.floor(timer.seconds/60),ss=String(timer.seconds%60).padStart(2,"0");
+  var pct=Math.min(100,timer.seconds/60*100);
+  return "<div class='timer-row'>"+
+    "<div class='timer-clock num' id='timerClock'>"+mm+":"+ss+" <span class='of'>/ 1:00 guide</span></div>"+
+    "<div class='timer-bar"+(timer.seconds>60?" over":"")+"' id='timerBar' aria-hidden='true'><i style='width:"+pct+"%'></i></div>"+
+    "<button type='button' class='btn small' id='timerToggle' data-act='timer-toggle'>"+(timer.running?"Pause":(timer.seconds?"Resume":"Start timer"))+"</button>"+
+    "<button type='button' class='btn quiet small' id='timerReset' data-act='timer-reset'"+(timer.seconds?"":" style='display:none'")+">Reset</button>"+
+    "</div>";
+}
+
+function voiceSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+
+function formHTML(){
+  var memberOptions=state.members.map(function(m){
+    return "<option value='"+m.id+"'"+(form.memberId===m.id?" selected":"")+">"+esc(m.name)+(m.onLeave?" (on leave)":"")+"</option>";
+  }).join("");
+  var voice;
+  if(voiceSupported()){
+    voice="<button type='button' class='btn small' data-act='dictate'>"+(listening?"Stop dictation":"Dictate")+"</button>"+
+      "<span class='voice-note' id='voiceNote'>"+(listening?"Listening — speak now. Text goes into the field you last tapped."
+        :"Dictation uses your browser's speech recognition and fills the field you last tapped. Nothing is recorded or stored.")+"</span>";
+  }else{
+    voice="<span class='voice-note'>Voice dictation isn't available in this browser, so typing it is. Where supported, dictation fills the field you last tapped; nothing is recorded or stored.</span>";
+  }
+  return "<section class='panel'><form class='checkin' id='checkinForm'>"+
+    "<h2>"+(form.editing?"Edit check-in":"Add a check-in")+"</h2>"+
+    "<p class='hint'>For "+esc(dayWord())+". Aim for 60 seconds — the timer guides, it doesn't enforce.</p>"+
+    (form.error?"<div class='form-error show' role='alert'>"+esc(form.error)+"</div>":"")+
+    "<label class='f'><span>Who</span><select id='fMember'>"+memberOptions+"</select></label>"+
+    "<label class='f'><span>Yesterday</span><textarea id='fYesterday' data-field='yesterday' placeholder='What got done?'>"+esc(form.yesterday)+"</textarea></label>"+
+    "<label class='f'><span>Today</span><textarea id='fToday' data-field='today' placeholder='What is the focus today?'>"+esc(form.today)+"</textarea></label>"+
+    "<label class='f'><span>Blockers <span class='opt'>(one per line, leave blank if none)</span></span>"+
+    "<textarea id='fBlockers' data-field='blockers' placeholder='Anything in the way?'>"+esc(form.blockers)+"</textarea></label>"+
+    timerHTML()+
+    "<div class='voice-row'>"+voice+"</div>"+
+    "<button type='submit' class='btn primary' style='width:100%'>"+(form.editing?"Save changes":"Save check-in")+"</button>"+
+    (form.editing?"<button type='button' class='btn quiet' data-act='cancel-edit' style='width:100%;margin-top:6px'>Cancel editing</button>":"")+
+    "<div class='feedback' aria-live='polite'>"+esc(form.feedback)+"</div>"+
+    "</form></section>";
+}
+
+function renderBoard(){
+  var b=boardData(state,state.date);
+  var rows=b.checked.concat(b.missing,b.onLeave);
+  /* Keep team order on the board */
+  rows=state.members.map(function(m){
+    return {member:m,entry:entryFor(state,m.id,state.date)};
+  });
+  var board="<section class='panel' aria-label='Check-ins'><h2>"+(isToday()?"Today":prettyDate(state.date))+"</h2>"+
+    (state.members.length?rows.map(memberRowHTML).join("")
+      :"<div class='empty-note'>No team members yet. Add people in Team, then check-ins appear here.</div>")+
+    "</section>";
+  root.innerHTML=summaryHTML(b)+attentionHTML(b)+
+    "<div class='board-grid'><div>"+board+"</div><div id='formSlot'>"+formHTML()+"</div></div>";
+  wireForm();
+}
+
+function wireForm(){
+  var f=document.getElementById("checkinForm");
+  if(!f)return;
+  ["fYesterday","fToday","fBlockers"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener("focus",function(){lastField=el.dataset.field;});
+    el.addEventListener("input",function(){form[el.dataset.field]=el.value;});
+  });
+  document.getElementById("fMember").addEventListener("change",function(ev){
+    form.memberId=ev.target.value;form.error="";form.feedback="";
+    var existing=entryFor(state,form.memberId,state.date);
+    if(existing){
+      form.yesterday=existing.yesterday;form.today=existing.today;form.blockers=existing.blockers;form.editing=true;
+      form.feedback="Already checked in for this day — saving edits that entry, no duplicate.";
+    }else{
+      form.yesterday="";form.today="";form.blockers="";form.editing=false;
+    }
+    render();
+  });
+  f.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    saveCheckin();
+  });
+}
+
+function saveCheckin(){
+  var member=state.members.find(function(m){return m.id===form.memberId;});
+  if(!member){form.error="Pick who this check-in is for.";render();return;}
+  if(member.onLeave){
+    form.error=member.name+" is marked on leave. Mark them back in Team first, then add the check-in.";
+    render();return;
+  }
+  if(!form.yesterday.trim()&&!form.today.trim()){
+    form.error="Write at least Yesterday or Today — an empty check-in helps nobody.";
+    render();return;
+  }
+  var now=new Date();
+  var time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  var result=upsertEntry(state,{
+    id:nextId("e"),memberId:member.id,date:state.date,
+    yesterday:form.yesterday.trim(),today:form.today.trim(),blockers:form.blockers.trim(),
+    submittedAt:time
+  });
+  form.error="";
+  form.feedback=result.created
+    ?"Saved "+member.name+"'s check-in for "+dayWord()+"."
+    :"Updated "+member.name+"'s check-in for "+dayWord()+" — no duplicate created.";
+  form.yesterday="";form.today="";form.blockers="";form.editing=false;
+  stopTimer();timer.seconds=0;
+  /* Point the form at the next missing person, if any */
+  var b=boardData(state,state.date);
+  if(b.missing.length)form.memberId=b.missing[0].member.id;
+  render();
+}
+
+/* ---------- Blockers view ---------- */
+function ownerOptions(selected){
+  var html="<option value=''"+(!selected?" selected":"")+">No owner</option>";
+  state.members.forEach(function(m){
+    html+="<option value='"+m.id+"'"+(selected===m.id?" selected":"")+">"+esc(m.name)+"</option>";
+  });
+  return html;
+}
+function renderBlockers(){
+  var all=state.blockers.slice().sort(function(a,b){return a.raisedDate<b.raisedDate?-1:1;});
+  var shown=state.blockerFilter==="open"?all.filter(function(b){return b.status!=="Resolved";}):all;
+  var b=boardData(state,state.date);
+  var rows=shown.map(function(bl){
+    var age=blockerAge(bl,state.date);
+    var resolved=bl.status==="Resolved";
+    return "<tr>"+
+      "<td class='no-label'><div class='blocker-text"+(resolved?" resolved-text":"")+"'>"+esc(bl.text)+"</div>"+
+        "<div class='cell-meta'>Raised by "+esc(bl.raisedByName)+" · "+esc(bl.raisedDate)+
+        (resolved&&bl.resolvedDate?" · resolved "+esc(bl.resolvedDate):"")+"</div></td>"+
+      "<td data-label='Owner'><select data-owner='"+bl.id+"' aria-label='Owner for blocker'>"+ownerOptions(bl.ownerId)+"</select>"+
+        (!bl.ownerId&&!resolved?"<div class='cell-meta unowned'>Needs an owner</div>":"")+"</td>"+
+      "<td data-label='Status'><select data-status='"+bl.id+"' aria-label='Status for blocker'>"+
+        ["Open","Waiting","Resolved"].map(function(s){
+          return "<option"+(bl.status===s?" selected":"")+">"+s+"</option>";}).join("")+"</select></td>"+
+      "<td data-label='Age' class='num'>"+age+(age===1?" day":" days")+"</td>"+
+      "<td data-label=''><button class='btn quiet small danger' data-act='delete-blocker' data-id='"+bl.id+"'>Delete</button>"+
+        (confirmAction&&confirmAction.kind==="delete-blocker"&&confirmAction.id===bl.id
+          ?"<div class='confirm-box' style='margin:8px 0 0'>Delete this tracked blocker? The check-in text stays."+
+           "<div class='actions'><button class='btn small danger' data-act='confirm-delete-blocker' data-id='"+bl.id+"'>Yes, delete</button>"+
+           "<button class='btn small' data-act='cancel-confirm'>Keep it</button></div></div>":"")+
+      "</td></tr>";
+  }).join("");
+  var untracked=b.untracked.map(function(u){
+    return "<tr><td class='no-label'><div class='blocker-text'>"+esc(u.text)+"</div>"+
+      "<div class='cell-meta'>From "+esc(u.member.name)+"'s check-in, "+esc(state.date)+"</div></td>"+
+      "<td data-label=''><button class='btn small' data-act='track' data-entry='"+u.entry.id+"' data-text='"+esc(u.text)+"'>Track blocker</button></td></tr>";
+  }).join("");
+  root.innerHTML=
+    "<div class='list-head'><h2>Blockers</h2><span class='cell-meta'>Oldest first · age as of "+esc(state.date)+"</span>"+
+    "<span class='spacer'></span><div class='seg' role='group' aria-label='Blocker filter'>"+
+    "<button data-act='filter-open' aria-pressed='"+(state.blockerFilter==="open")+"'>Open</button>"+
+    "<button data-act='filter-all' aria-pressed='"+(state.blockerFilter==="all")+"'>All</button></div></div>"+
+    (shown.length
+      ?"<table class='plain'><thead><tr><th>Blocker</th><th>Owner</th><th>Status</th><th class='num'>Age</th><th></th></tr></thead><tbody>"+rows+"</tbody></table>"
+      :"<div class='panel'><div class='empty-note'>"+(state.blockerFilter==="open"
+          ?"No open blockers. When a check-in mentions one, track it and give it an owner here."
+          :"No blockers tracked yet.")+"</div></div>")+
+    (b.untracked.length
+      ?"<div class='section-gap'><h3 class='section-title'>In check-ins, not tracked yet</h3>"+
+       "<p class='section-sub'>These came from "+esc(dayWord())+"'s check-ins. They stay visible on the board until tracked or edited out — nothing is silently dropped.</p>"+
+       "<table class='plain'><tbody>"+untracked+"</tbody></table></div>"
+      :"");
+  root.querySelectorAll("[data-owner]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var bl=state.blockers.find(function(x){return x.id===sel.dataset.owner;});
+      bl.ownerId=sel.value||null;render();
+    });
+  });
+  root.querySelectorAll("[data-status]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var bl=state.blockers.find(function(x){return x.id===sel.dataset.status;});
+      bl.status=sel.value;
+      bl.resolvedDate=sel.value==="Resolved"?state.date:null;
+      render();
+    });
+  });
+}
+
+/* ---------- Digest view ---------- */
+var digestFormat="md";
+var digestFeedback="";
+function renderDigest(){
+  var text=buildDigest(state,state.date,digestFormat);
+  root.innerHTML=
+    "<div class='list-head'><h2>Digest</h2><span class='cell-meta'>"+esc(prettyDate(state.date))+" · built from the board entries, counts included</span></div>"+
+    "<div class='digest-actions'>"+
+    "<div class='seg' role='group' aria-label='Digest format'>"+
+    "<button data-act='digest-md' aria-pressed='"+(digestFormat==="md")+"'>Markdown</button>"+
+    "<button data-act='digest-plain' aria-pressed='"+(digestFormat==="plain")+"'>Plain text</button></div>"+
+    "<button class='btn primary' data-act='copy-digest'>Copy for Slack / Teams</button>"+
+    "<button class='btn' data-act='download-digest'>Download .md</button>"+
+    "<span class='feedback' style='margin:0' aria-live='polite'>"+esc(digestFeedback)+"</span></div>"+
+    "<pre class='digest'>"+esc(text)+"</pre>";
+}
+
+/* ---------- History view ---------- */
+function renderHistory(){
+  var rows=participation(state,state.date,state.historyDays).map(function(r){
+    return "<tr><td class='no-label'><div class='blocker-text'>"+esc(r.member.name)+"</div>"+
+      "<div class='cell-meta'>"+esc(r.member.role)+(r.member.onLeave?" · on leave":"")+"</div></td>"+
+      "<td data-label='Check-ins' class='num'>"+r.count+"</td>"+
+      "<td data-label='Last check-in' class='num'>"+(r.last?esc(r.last):"Never")+"</td>"+
+      "<td data-label='Blockers raised' class='num'>"+r.raised+"</td>"+
+      "<td data-label='Open blockers owned' class='num'>"+r.owning+"</td></tr>";
+  }).join("");
+  root.innerHTML=
+    "<div class='list-head'><h2>History</h2><span class='cell-meta'>Participation ending "+esc(state.date)+"</span>"+
+    "<span class='spacer'></span><div class='seg' role='group' aria-label='History range'>"+
+    [7,14,30].map(function(n){
+      return "<button data-act='history-days' data-days='"+n+"' aria-pressed='"+(state.historyDays===n)+"'>"+n+" days</button>";
+    }).join("")+"</div></div>"+
+    "<table class='plain'><thead><tr><th>Member</th><th class='num'>Check-ins</th><th class='num'>Last check-in</th>"+
+    "<th class='num'>Blockers raised</th><th class='num'>Open blockers owned</th></tr></thead><tbody>"+rows+"</tbody></table>"+
+    "<p class='section-sub' style='margin-top:12px'>Counts come straight from the check-in entries. Example history spans the last five days.</p>";
+}
+
+/* ---------- Team view ---------- */
+var teamFeedback="";
+function renderTeam(){
+  var rows=state.members.map(function(m){
+    var entryCount=state.entries.filter(function(e){return e.memberId===m.id;}).length;
+    var openOwned=state.blockers.filter(function(b){return b.ownerId===m.id&&b.status!=="Resolved";}).length;
+    var confirm="";
+    if(confirmAction&&confirmAction.kind==="remove-member"&&confirmAction.id===m.id){
+      confirm="<div class='confirm-box' style='grid-column:1/-1;margin:4px 0 0'>Remove "+esc(m.name)+"? "+
+        (entryCount?"Their "+entryCount+" check-in"+(entryCount===1?"":"s")+" will be deleted. ":"")+
+        (openOwned?"They own "+openOwned+" open blocker"+(openOwned===1?"":"s")+" — those become unowned. ":"")+
+        "Blockers they raised stay, with their name on them."+
+        "<div class='actions'><button class='btn small danger' data-act='confirm-remove-member' data-id='"+m.id+"'>Yes, remove</button>"+
+        "<button class='btn small' data-act='cancel-confirm'>Keep them</button></div></div>";
+    }
+    return "<div class='team-row'>"+
+      "<div class='avatar' aria-hidden='true'>"+esc(initials(m.name).toUpperCase())+"</div>"+
+      "<div class='team-edit'>"+
+        "<input type='text' data-name='"+m.id+"' value='"+esc(m.name)+"' aria-label='Name'>"+
+        "<input type='text' data-role='"+m.id+"' value='"+esc(m.role)+"' aria-label='Role'>"+
+      "</div>"+
+      "<div class='row-end' style='display:flex;gap:6px;align-items:center'>"+
+        "<label class='leave-label'><input type='checkbox' aria-label='On leave' data-leave='"+m.id+"'"+(m.onLeave?" checked":"")+"> On leave</label>"+
+        "<button class='btn quiet small danger' data-act='remove-member' data-id='"+m.id+"'>Remove</button>"+
+      "</div>"+confirm+"</div>";
+  }).join("");
+  root.innerHTML=
+    "<div class='list-head'><h2>Team</h2><span class='cell-meta'>Example team — rename, remove, or clear it and add yours</span></div>"+
+    "<section class='panel'>"+(rows||"<div class='empty-note'>Nobody on the team yet. Add the first person below.</div>")+
+    "<form class='add-member' id='addMemberForm'>"+
+      "<label class='f'><span>Name</span><input type='text' id='newName' placeholder='e.g. Ananya Rao' autocomplete='off'></label>"+
+      "<label class='f'><span>Role</span><input type='text' id='newRole' placeholder='e.g. Backend engineer' autocomplete='off'></label>"+
+      "<button class='btn primary' type='submit'>Add member</button>"+
+    "</form></section>"+
+    "<div class='feedback' aria-live='polite'>"+esc(teamFeedback)+"</div>"+
+    "<div class='team-actions'>"+
+      "<button class='btn' data-act='clear-example'>Clear example team &amp; data</button>"+
+      "<button class='btn' data-act='reset-example'>Restore example</button>"+
+      "<span class='note'>Clearing removes members, check-ins and blockers so you can start with your own team.</span>"+
+    "</div>"+
+    (confirmAction&&confirmAction.kind==="clear-example"
+      ?"<div class='confirm-box' style='margin:14px 0 0'>Clear the whole example — team, check-ins and blockers?"+
+       "<div class='actions'><button class='btn small danger' data-act='confirm-clear-example'>Yes, clear it</button>"+
+       "<button class='btn small' data-act='cancel-confirm'>Keep the example</button></div></div>":"");
+  root.querySelectorAll("[data-name]").forEach(function(inp){
+    inp.addEventListener("change",function(){
+      var m=state.members.find(function(x){return x.id===inp.dataset.name;});
+      if(inp.value.trim()){m.name=inp.value.trim();teamFeedback="Renamed to "+m.name+".";}
+      render();
+    });
+  });
+  root.querySelectorAll("[data-role]").forEach(function(inp){
+    inp.addEventListener("change",function(){
+      var m=state.members.find(function(x){return x.id===inp.dataset.role;});
+      m.role=inp.value.trim();teamFeedback="Role updated for "+m.name+".";render();
+    });
+  });
+  root.querySelectorAll("[data-leave]").forEach(function(cb){
+    cb.addEventListener("change",function(){
+      var m=state.members.find(function(x){return x.id===cb.dataset.leave;});
+      m.onLeave=cb.checked;
+      teamFeedback=m.name+(m.onLeave?" is marked on leave — excluded from the expected count.":" is back — expected to check in again.");
+      render();
+    });
+  });
+  document.getElementById("addMemberForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var name=document.getElementById("newName").value.trim();
+    var role=document.getElementById("newRole").value.trim();
+    if(!name){teamFeedback="Give the new member a name first.";render();return;}
+    state.members.push({id:nextId("m"),name:name,role:role||"Team member",onLeave:false});
+    teamFeedback="Added "+name+" to the team.";
+    render();
+  });
+}
+
+/* ---------- Actions ---------- */
+function trackBlocker(entryId,text){
+  var entry=state.entries.find(function(e){return e.id===entryId;});
+  if(!entry)return;
+  var key=entryId+"|"+text;
+  if(state.blockers.some(function(b){return b.sourceKey===key;}))return;
+  var member=state.members.find(function(m){return m.id===entry.memberId;});
+  state.blockers.push({
+    id:nextId("b"),text:text,raisedById:entry.memberId,
+    raisedByName:member?member.name:"Former member",
+    ownerId:null,raisedDate:entry.date,status:"Open",resolvedDate:null,sourceKey:key
+  });
+  form.feedback="Blocker tracked — give it an owner in Blockers.";
+}
+
+function stopTimer(){
+  timer.running=false;
+  if(timer.handle){clearInterval(timer.handle);timer.handle=null;}
+}
+function refreshTimerOnly(){
+  /* Update timer/voice bits in place so typing focus and caret survive. */
+  var clock=document.getElementById("timerClock");
+  if(clock){
+    var mm=Math.floor(timer.seconds/60),ss=String(timer.seconds%60).padStart(2,"0");
+    clock.innerHTML=mm+":"+ss+" <span class='of'>/ 1:00 guide</span>";
+    var bar=document.getElementById("timerBar");
+    if(bar){bar.className="timer-bar"+(timer.seconds>60?" over":"");
+      bar.firstChild.style.width=Math.min(100,timer.seconds/60*100)+"%";}
+    var tg=document.getElementById("timerToggle");
+    if(tg)tg.textContent=timer.running?"Pause":(timer.seconds?"Resume":"Start timer");
+    var rs=document.getElementById("timerReset");
+    if(rs)rs.style.display=timer.seconds?"":"none";
+  }
+  var map={yesterday:"fYesterday",today:"fToday",blockers:"fBlockers"};
+  var field=document.getElementById(map[lastField]);
+  if(field&&document.activeElement!==field)field.value=form[lastField]||"";
+  var dictateBtn=document.querySelector("[data-act='dictate']");
+  if(dictateBtn)dictateBtn.textContent=listening?"Stop dictation":"Dictate";
+  var note=document.getElementById("voiceNote");
+  if(note)note.textContent=listening
+    ?"Listening — speak now. Text goes into the field you last tapped."
+    :"Dictation uses your browser's speech recognition and fills the field you last tapped. Nothing is recorded or stored.";
+  var fb=document.querySelector("#checkinForm .feedback");
+  if(fb&&form.feedback)fb.textContent=form.feedback;
+}
+
+document.addEventListener("click",function(ev){
+  var btn=ev.target.closest("[data-act]");
+  if(!btn)return;
+  var act=btn.dataset.act;
+  if(act==="add-for"){
+    form.memberId=btn.dataset.id;form.error="";form.feedback="";
+    var existing=entryFor(state,form.memberId,state.date);
+    if(existing){form.yesterday=existing.yesterday;form.today=existing.today;form.blockers=existing.blockers;form.editing=true;}
+    else{form.yesterday="";form.today="";form.blockers="";form.editing=false;}
+    state.view="board";render();
+    var el=document.getElementById("fYesterday");
+    if(el){el.focus();el.scrollIntoView({block:"center",behavior:"smooth"});}
+  }
+  else if(act==="edit-entry"){
+    var e=state.entries.find(function(x){return x.id===btn.dataset.id;});
+    if(e){form.memberId=e.memberId;form.yesterday=e.yesterday;form.today=e.today;form.blockers=e.blockers;
+      form.editing=true;form.error="";form.feedback="Editing — saving updates this entry.";render();
+      var el2=document.getElementById("fYesterday");
+      if(el2){el2.focus();el2.scrollIntoView({block:"center",behavior:"smooth"});}}
+  }
+  else if(act==="cancel-edit"){
+    form.yesterday="";form.today="";form.blockers="";form.editing=false;form.feedback="";render();
+  }
+  else if(act==="delete-entry"){confirmAction={kind:"delete-entry",id:btn.dataset.id};render();}
+  else if(act==="confirm-delete-entry"){
+    state.entries=state.entries.filter(function(x){return x.id!==btn.dataset.id;});
+    confirmAction=null;form.feedback="Check-in deleted.";render();
+  }
+  else if(act==="track"){trackBlocker(btn.dataset.entry,btn.dataset.text);render();}
+  else if(act==="goto-blockers"){state.view="blockers";render();}
+  else if(act==="filter-open"){state.blockerFilter="open";render();}
+  else if(act==="filter-all"){state.blockerFilter="all";render();}
+  else if(act==="delete-blocker"){confirmAction={kind:"delete-blocker",id:btn.dataset.id};render();}
+  else if(act==="confirm-delete-blocker"){
+    state.blockers=state.blockers.filter(function(x){return x.id!==btn.dataset.id;});
+    confirmAction=null;render();
+  }
+  else if(act==="digest-md"){digestFormat="md";digestFeedback="";render();}
+  else if(act==="digest-plain"){digestFormat="plain";digestFeedback="";render();}
+  else if(act==="copy-digest"){
+    var text=buildDigest(state,state.date,digestFormat);
+    copyText(text,function(ok){
+      digestFeedback=ok?"Digest copied — paste it into Slack or Teams.":"Copy didn't work here — select the text below and copy it manually.";
+      render();
+    });
+  }
+  else if(act==="download-digest"){
+    var blob=new Blob([buildDigest(state,state.date,"md")],{type:"text/markdown"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="standup-digest-"+state.date+".md";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    digestFeedback="Digest downloaded as Markdown.";render();
+  }
+  else if(act==="history-days"){state.historyDays=+btn.dataset.days;render();}
+  else if(act==="remove-member"){confirmAction={kind:"remove-member",id:btn.dataset.id};render();}
+  else if(act==="confirm-remove-member"){
+    var id=btn.dataset.id;
+    var m=state.members.find(function(x){return x.id===id;});
+    state.entries=state.entries.filter(function(x){return x.memberId!==id;});
+    state.blockers.forEach(function(b){if(b.ownerId===id)b.ownerId=null;});
+    state.members=state.members.filter(function(x){return x.id!==id;});
+    if(form.memberId===id&&state.members.length)form.memberId=state.members[0].id;
+    teamFeedback="Removed "+(m?m.name:"member")+". Open blockers they owned now need a new owner.";
+    confirmAction=null;render();
+  }
+  else if(act==="clear-example"){confirmAction={kind:"clear-example"};render();}
+  else if(act==="confirm-clear-example"){
+    state.members=[];state.entries=[];state.blockers=[];isExample=false;
+    form.memberId="";form.yesterday="";form.today="";form.blockers="";form.editing=false;
+    document.getElementById("exampleNote").textContent="Your team";
+    teamFeedback="Example cleared. Add your team above.";
+    confirmAction=null;render();
+  }
+  else if(act==="reset-example"){
+    try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+    location.reload();
+  }
+  else if(act==="cancel-confirm"){confirmAction=null;render();}
+  else if(act==="timer-toggle"){
+    if(timer.running){stopTimer();}
+    else{
+      timer.running=true;
+      timer.handle=setInterval(function(){timer.seconds++;refreshTimerOnly();},1000);
+    }
+    refreshTimerOnly();
+  }
+  else if(act==="timer-reset"){stopTimer();timer.seconds=0;refreshTimerOnly();}
+  else if(act==="dictate"){toggleDictation();}
+});
+
+function copyText(text,done){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallbackCopy(text,done);});
+  }else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  var ok=false;
+  try{ok=document.execCommand("copy");}catch(e){ok=false;}
+  ta.remove();done(ok);
+}
+
+/* ---------- Dictation ---------- */
+function toggleDictation(){
+  if(listening&&recognition){recognition.stop();return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return;
+  recognition=new SR();
+  recognition.lang="en-IN";
+  recognition.interimResults=false;
+  recognition.continuous=false;
+  recognition.onresult=function(ev){
+    var transcript="";
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal)transcript+=ev.results[i][0].transcript;
+    }
+    transcript=transcript.trim();
+    if(transcript){
+      var current=form[lastField]||"";
+      form[lastField]=(current?current.replace(/\s+$/,"")+" ":"")+transcript;
+    }
+  };
+  recognition.onerror=function(ev){
+    listening=false;
+    form.feedback=ev.error==="not-allowed"
+      ?"Microphone permission was blocked — allow it in the browser, or just type."
+      :"Dictation stopped ("+ev.error+"). Typing still works.";
+    refreshTimerOnly();
+  };
+  recognition.onend=function(){
+    listening=false;refreshTimerOnly();
+    var map={yesterday:"fYesterday",today:"fToday",blockers:"fBlockers"};
+    var el=document.getElementById(map[lastField]);
+    if(el)el.focus();
+  };
+  try{recognition.start();listening=true;refreshTimerOnly();}
+  catch(e){listening=false;form.feedback="Dictation couldn't start in this browser. Typing still works.";refreshTimerOnly();}
+}
+
+/* ---------- Header wiring ---------- */
+document.querySelectorAll("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click",function(){state.view=btn.dataset.view;confirmAction=null;render();});
+});
+dateInput.addEventListener("change",function(){
+  if(dateInput.value){state.date=dateInput.value;form.editing=false;form.feedback="";render();}
+});
+document.getElementById("prevDay").addEventListener("click",function(){state.date=addDaysISO(state.date,-1);render();});
+document.getElementById("nextDay").addEventListener("click",function(){state.date=addDaysISO(state.date,1);render();});
+document.getElementById("todayBtn").addEventListener("click",function(){state.date=TODAY;render();});
+
+loadState();
+if(!state.members.some(function(m){return m.id===form.memberId;}))
+  form.memberId=state.members.length?state.members[0].id:"";
+render();
+persistenceReady=true;
+</script>
+</body>
+</html>
