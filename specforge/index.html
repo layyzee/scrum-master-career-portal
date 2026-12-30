@@ -265,6 +265,10 @@ label.flabel,.flabel{display:block;font-size:11px;font-weight:700;letter-spacing
 .issue.ok .ic{background:var(--green-soft);color:var(--green)}
 .issue p{margin:0;font-size:13px;line-height:1.55}
 .issue .fix{margin-top:8px}
+.ai-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ai-toolbar .ai-byok{flex:1 1 320px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.ai-toolbar .ai-byok b{color:var(--ink)}
 .ai-note{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:12.5px;color:var(--muted);line-height:1.55}
 .ai-note p{margin:0 0 6px}
 
@@ -1429,6 +1433,14 @@ function renderEditor(){var s=selected();var box=$("editorCard");
    '<button class="menu-item" id="mdDlBtn">⇩&nbsp; Download .md</button>'+
    '<button class="menu-item" id="shareBtn">⧉&nbsp; Copy share code</button>'+
    "</div></div></div>"+
+   '<div class="ai-toolbar" aria-label="AI Refine toolbar">'+
+   '<button class="btn soft" id="aiRefineTopBtn" title="Refine this story with AI using your own Groq key">✦ AI Refine</button>'+
+   '<button class="text-btn" id="aiSettingsTopBtn">AI settings</button>'+
+   '<span class="ai-byok"><b>BYOK — bring your own Groq key.</b> '+
+   ((typeof store!=="undefined"&&store.get("specforge.groqKey",""))
+     ?"Your key is saved in this browser only. "
+     :"No key saved yet — the free rule engine still scores and fixes stories. ")+
+   'Story text is sent to Groq only when you click AI Refine; the suggestion lands in comments, your original stays untouched.</span></div>'+
    '<textarea class="editor-title" id="edTitle" rows="1" aria-label="Story title">'+esc(s.t)+'</textarea>'+
    (s.blocker?'<div class="issue err"><span class="ic">!</span><p><strong>Blocker.</strong> '+esc(s.blocker)+
      '<br><button class="btn small fix" id="clearBlockerBtn">Mark blocker cleared</button></p></div>':"")+
@@ -1497,6 +1509,8 @@ function renderEditor(){var s=selected();var box=$("editorCard");
     logRevision(s.id+" “"+s.t+"” saved — INVEST "+invest(s)._score+".");
     toast("Revision saved for "+s.id+" · INVEST "+invest(s)._score);});
   $("approveBtn").addEventListener("click",function(){toggleApprove(s);});
+  $("aiRefineTopBtn").addEventListener("click",function(){doAIRefine(s);});
+  $("aiSettingsTopBtn").addEventListener("click",openGateSettings);
   $("commentJumpBtn").addEventListener("click",function(){switchView("review");});
   $("pushJumpBtn").addEventListener("click",function(){switchView("push");});
 }
@@ -1537,7 +1551,7 @@ function renderInspector(){var s=selected();var inv=invest(s);var score=inv._sco
    "<h3>Findings · "+issues.length+"</h3>"+issueHtml+
    "<h3>INVEST breakdown</h3>"+bars+
    '<div class="ai-note"><p><strong style="color:var(--ink)">AI Refine</strong> <span class="mock-badge">Bring your own key</span><br>'+
-   "Rule engine by default, free, in your browser. AI only if you add your own Groq key in Settings — nothing leaves this page until you click AI Refine.</p>"+
+   "Rule engine by default, free, in your browser. AI only with your own Groq key (BYOK) — use the AI Refine toolbar above the story title, or here. Nothing leaves this page until you click AI Refine.</p>"+
    '<button class="text-btn" id="aiRefineBtn">AI Refine this story</button> '+
    '<button class="text-btn" id="aiSettingsBtn">AI settings</button></div>';
   $("inspectorCard").querySelectorAll("[data-fix]").forEach(function(b){
@@ -2424,12 +2438,13 @@ $("aiCloseBtn").addEventListener("click",closeOverlays);
 $("aiSaveBtn").addEventListener("click",function(){var key=$("groqKey").value.trim();
  if(key)store.set("specforge.groqKey",key);
  store.set("specforge.groqModel",$("groqModel").value.trim()||"llama-3.3-70b-versatile");
- toast(key?"Groq key saved in this browser only":"Model saved — still rule engine until a key is added");openGateSettings();});
+ toast(key?"Groq key saved in this browser only":"Model saved — still rule engine until a key is added");renderEditor();openGateSettings();});
 $("aiRemoveBtn").addEventListener("click",function(){store.del("specforge.groqKey");$("groqKey").value="";
- toast("Groq key removed — rule engine only");openGateSettings();});
+ toast("Groq key removed — rule engine only");renderEditor();openGateSettings();});
 function doAIRefine(s){var key=store.get("specforge.groqKey",""),model=store.get("specforge.groqModel","llama-3.3-70b-versatile");
  if(!key){toast("No Groq key saved — rule engine only. Add your own key to enable AI Refine.");openGateSettings();return;}
- var btn=$("aiRefineBtn");if(btn){btn.disabled=true;btn.textContent="Refining…";}
+ var btns=[$("aiRefineBtn"),$("aiRefineTopBtn")].filter(Boolean);
+ btns.forEach(function(b){b.dataset.label=b.textContent;b.disabled=true;b.textContent="Refining…";});
  fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
   body:JSON.stringify({model:model,temperature:0.3,messages:[
@@ -2443,7 +2458,7 @@ function doAIRefine(s){var key=store.get("specforge.groqKey",""),model=store.get
   persistStudio();toast("AI suggestion saved to "+s.id+" comments — original untouched");
   logRevision(s.id+" AI suggestion added via your Groq key ("+model+").");})
  .catch(function(err){toast("AI Refine failed ("+err.message+"). The rule engine still works.");})
- .finally(function(){if(btn){btn.disabled=false;btn.textContent="AI Refine this story";}});}
+ .finally(function(){btns.forEach(function(b){b.disabled=false;b.textContent=b.dataset.label||"AI Refine";});});}
 $("exportCsvBtn").addEventListener("click",function(){closeMenus();
  var cell=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';};
  var rows=[["id","title","persona","goal","benefit","points","status","epic","owner","invest","approved"].join(",")]
