@@ -602,65 +602,11 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
 .narrative .sentence b{color:var(--ink)}
 .tl-item:before{border-color:var(--ink)}
 
-/* ===== brand & launch ===== */
+/* ===== launch ===== */
 .brand-mark svg{width:21px;height:21px;display:block}
-.launch-head{max-width:760px}
-.launch-head h1{font-size:32px}
 .sec{margin-top:44px}
 .sec>h2{font-size:19px;letter-spacing:-.02em;margin:0 0 4px}
 .sec>.sub{color:var(--muted);font-size:13.5px;margin:0 0 18px;max-width:64ch}
-.logo-locked{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:stretch}
-.logo-card{overflow:hidden;display:flex;flex-direction:column}
-.logo-rules{padding:24px;display:flex;flex-direction:column;gap:0}
-.logo-rules h3{margin:0 0 4px;font-size:15px}
-.logo-rules .locked{color:var(--muted);font-weight:600;font-size:12.5px}
-.logo-rules p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
-.logo-rules dl{margin:0;display:flex;flex-direction:column}
-.logo-rules dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
-.logo-rules dt{font-weight:700;color:var(--faint);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
-.logo-rules dd{margin:0;color:var(--muted)}
-.logo-split{display:grid;grid-template-columns:1fr 1fr}
-.logo-half{min-height:148px;display:grid;place-items:center;padding:22px}
-.logo-half.on-white{background:#fff;color:#000;--logo-cut:#fff}
-.logo-half.on-black{background:#000;color:#fff;--logo-cut:#000}
-.logo-half svg{width:76px;height:76px}
-.logo-lockup{display:flex;align-items:center;gap:12px;padding:16px 18px 4px}
-.logo-lockup svg{width:34px;height:34px;flex:none}
-.logo-lockup .wm{font-weight:700;font-size:19px;letter-spacing:-.025em;line-height:1.1}
-.logo-lockup .tg{color:var(--muted);font-size:12.5px}
-.logo-meta{padding:8px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
-.logo-meta h3{margin:0;font-size:15px}
-.logo-meta h3 .rec{color:var(--muted);font-weight:600;font-size:12.5px}
-.logo-meta p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
-.fav-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
-.fav-item{text-align:center}
-.fav-item .box{width:84px;height:84px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
-  display:grid;place-items:center;margin:0 auto 7px}
-.fav-item .box.dark{background:#000;color:#fff;border-color:#000;--logo-cut:#000}
-.fav-item .box.light{background:#fff;color:#000;--logo-cut:#fff}
-.fav-item span{font-size:12px;color:var(--muted);font-weight:600}
-.browser-tab{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);
-  border-bottom:0;border-radius:12px 12px 0 0;padding:9px 14px;font-size:13px;font-weight:600;max-width:340px}
-.browser-tab svg{width:16px;height:16px;flex:none}
-.browser-bar{border:1px solid var(--line);border-radius:0 12px 12px 12px;background:var(--panel);
-  padding:10px 14px;font-size:13px;color:var(--muted);max-width:520px}
-.og-card{aspect-ratio:1200/630;border-radius:18px;padding:6% 7%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.og-card.dark{background:#000;color:#fff;--logo-cut:#000}
-.og-card.light{background:#fff;color:#000;border:1px solid var(--line);--logo-cut:#fff}
-.og-top{display:flex;align-items:center;gap:14px}
-.og-top svg{width:52px;height:52px}
-.og-top .wm{font-weight:700;font-size:clamp(22px,4vw,38px);letter-spacing:-.03em}
-.og-head{font-weight:700;font-size:clamp(30px,6vw,64px);letter-spacing:-.035em;line-height:1.04;max-width:12ch}
-.og-sub{opacity:.62;font-size:clamp(13px,2vw,18px);margin-top:12px}
-.badge-preview{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:22px;border-radius:14px}
-.badge-preview.on-white{background:#fff;color:#000;border:1px solid var(--line);--logo-cut:#fff}
-.badge-preview.on-black{background:#000;color:#fff;--logo-cut:#000}
-.qbadge{display:inline-flex;align-items:center;gap:9px;border:1.5px solid currentColor;border-radius:999px;padding:7px 15px 7px 10px;font-weight:700;font-size:13.5px}
-.qbadge svg{width:20px;height:20px}
-.qbadge .score{font-variant-numeric:tabular-nums}
-.qbadge small{font-weight:600;opacity:.6}
-code.snippet{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
-  padding:11px 13px;font-family:"IBM Plex Mono",monospace;font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
 .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 
 /* landing */
@@ -703,11 +649,9 @@ code.snippet{display:block;background:var(--panel2);border:1px solid var(--line)
 @media (max-width:900px){.lib-grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}
   .nav-item{padding:0 6px}}
 @media (max-width:700px){
-  .logo-locked,.price-grid,.lib-grid{grid-template-columns:minmax(0,1fr)}
+  .price-grid,.lib-grid{grid-template-columns:minmax(0,1fr)}
   .hero{padding:34px 22px 30px}
   .ba-layer{padding:20px;min-height:492px}
-  .logo-half{min-height:122px}.logo-half svg{width:62px;height:62px}
-  .launch-head h1{font-size:27px}
 }
 </style>
 </head>
@@ -752,6 +696,8 @@ code.snippet{display:block;background:var(--panel2);border:1px solid var(--line)
           <button class="menu-item" id="gateBtn">⇩&nbsp; Paste a ticket (Gate)</button>
           <button class="menu-item" id="aiKeyBtn">✦&nbsp; AI settings — your Groq key</button>
           <button class="menu-item" id="exportCsvBtn">⇩&nbsp; Export queue CSV</button>
+          <button class="menu-item" id="badgeCopyBtn">◆&nbsp; Copy quality badge markdown</button>
+          <button class="menu-item" id="badgeDownloadBtn">◆&nbsp; Download quality badge SVG</button>
           <button class="menu-item" id="resetDemoBtn">↺&nbsp; Reset demo data</button>
           <button class="menu-item" id="keysBtn">⌨&nbsp; Keyboard shortcuts</button>
         </div>
@@ -776,7 +722,6 @@ code.snippet{display:block;background:var(--panel2);border:1px solid var(--line)
       <div class="nav-group">Connect</div>
       <button class="nav-item" data-view="push" title="Push to Jira, Azure DevOps or Apex"><span class="ic">⇪</span><span class="lbl">Push targets</span></button>
       <div class="nav-group">Launch</div>
-      <button class="nav-item" data-view="brand" title="Brand — Spec Brackets mark"><span class="ic">◆</span><span class="lbl">Brand</span></button>
       <button class="nav-item" data-view="landing" title="Landing, pricing and templates library"><span class="ic">⌂</span><span class="lbl">Landing</span></button>
     </nav>
     <div class="side-foot">
@@ -960,76 +905,6 @@ code.snippet{display:block;background:var(--panel2);border:1px solid var(--line)
       <div class="grid3" id="targetGrid" role="group" aria-label="Choose push target"></div>
       <div style="height:16px"></div>
       <div class="card panel" id="pushPanel"></div>
-    </section>
-
-    <!-- ============ BRAND ============ -->
-    <section class="view" id="view-brand" aria-label="Brand">
-      <div class="launch-head">
-        <h1>SpecForge, <span class="accent">in black and white.</span></h1>
-        <p class="lede">One mark, everywhere: <b>Spec Brackets</b> — brackets around three offset story lines, a spec held ready to build. No colour, no glow — black on white, white on black, General Sans wordmark. It is the header, favicon, social card, quality badge and landing mark on this page.</p>
-      </div>
-      <div class="logo-locked">
-        <div class="card logo-card">
-          <div class="logo-split">
-            <div class="logo-half on-white"><span data-logo-slot style="display:grid;place-items:center"></span></div>
-            <div class="logo-half on-black"><span data-logo-slot style="display:grid;place-items:center"></span></div>
-          </div>
-          <div class="logo-lockup"><span data-logo-slot style="display:grid;place-items:center"></span><div><div class="wm">SpecForge</div><div class="tg">Stories ready to build.</div></div></div>
-          <div class="logo-meta">
-            <h3>Spec Brackets <span class="rec">· the SpecForge mark</span></h3>
-            <p>Brackets around three offset lines — a spec, a snippet, a story. Speaks to engineers first; the S is implied by the line offsets.</p>
-          </div>
-        </div>
-        <div class="card logo-rules">
-          <h3>Usage <span class="locked">· locked</span></h3>
-          <p>The same mark in every surface — no alternates, no recolouring.</p>
-          <dl>
-            <div><dt>Colour</dt><dd>Black on white, or white on black. Nothing else.</dd></div>
-            <div><dt>Clear space</dt><dd>One bracket-width on every side.</dd></div>
-            <div><dt>Minimum size</dt><dd>16px — it holds up in a browser tab.</dd></div>
-            <div><dt>Wordmark</dt><dd>General Sans, “Stories ready to build.”</dd></div>
-            <div><dt>Never</dt><dd>Rotate, outline, add glow, shadow or a container the surface doesn’t need.</dd></div>
-          </dl>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h2>Favicon &amp; app icon</h2>
-        <p class="sub">Spec Brackets at the sizes people actually see it. If it survives 16px in a browser tab, it survives everywhere.</p>
-        <div class="browser-tab"><span data-logo-slot style="display:grid;place-items:center"></span>SpecForge — Stories ready to build</div>
-        <div class="browser-bar">layyzee.github.io/scrum-master-career-portal/specforge/</div>
-        <div style="height:20px"></div>
-        <div class="fav-row" id="favRow"></div>
-      </div>
-
-      <div class="sec">
-        <h2>Social / OG card</h2>
-        <p class="sub">1200 × 630, the image that shows when a SpecForge link is shared. Black by default; light for porcelain surfaces.</p>
-        <div class="seg" role="group" aria-label="OG card theme" id="ogSeg" style="margin-bottom:16px">
-          <button data-og="dark" aria-pressed="true">Black</button>
-          <button data-og="light" aria-pressed="false">White</button>
-        </div>
-        <div class="og-card dark" id="ogCard">
-          <div class="og-top"><span data-logo-slot style="display:grid;place-items:center"></span><span class="wm">SpecForge</span></div>
-          <div><div class="og-head">Stories ready to build.</div>
-          <div class="og-sub">Refine vague tickets into INVEST-ready stories — criteria, quality score, one push to your board.</div></div>
-        </div>
-      </div>
-
-      <div class="sec">
-        <h2>Story quality badge</h2>
-        <p class="sub">A shareable badge for the story open in the Studio — paste it into a PR, a Confluence page or a sprint deck. The score is the live INVEST score, so it moves as the story improves.</p>
-        <div class="badge-preview on-white" id="badgeLight"></div>
-        <div style="height:12px"></div>
-        <div class="badge-preview on-black" id="badgeDark"></div>
-        <div style="height:16px"></div>
-        <code class="snippet" id="badgeSnippet"></code>
-        <div class="btn-row">
-          <button class="btn soft" id="badgeCopyBtn">Copy badge markdown</button>
-          <button class="btn" id="badgeDownloadBtn">Download badge SVG</button>
-          <button class="btn" id="badgeRefreshBtn">Refresh from Studio story</button>
-        </div>
-      </div>
     </section>
 
     <!-- ============ LANDING ============ -->
@@ -2009,7 +1884,7 @@ $("paletteInput").addEventListener("keydown",function(e){
 document.querySelectorAll(".overlay").forEach(function(ov){
   ov.addEventListener("click",function(e){if(e.target===ov)closeOverlays();});});
 $("keysClose").addEventListener("click",closeOverlays);
-var VIEW_KEYS=["studio","queue","validator","templates","splitter","memory","review","brand","landing"];
+var VIEW_KEYS=["studio","queue","validator","templates","splitter","memory","review","push","landing"];
 document.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();return;}
   var tag=(e.target.tagName||"").toLowerCase();
@@ -2079,48 +1954,20 @@ renderCounts();renderRevisions();runSplit();
 </script>
 <script>
 "use strict";
-/* ================= brand: Spec Brackets (locked mark) ================= */
+/* ================= Spec Brackets mark (Logo C) ================= */
 function logoSVG(){
   return '<svg viewBox="0 0 64 64" role="img" aria-label="SpecForge Spec Brackets mark" xmlns="http://www.w3.org/2000/svg">'+
     '<path d="M24 13H15a2 2 0 0 0-2 2v34a2 2 0 0 0 2 2h9M40 13h9a2 2 0 0 1 2 2v34a2 2 0 0 1-2 2h-9" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>'+
     '<path d="M27 23h14M23 32h14M27 41h14" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></svg>';
 }
-function renderFavRow(){
-  var sizes=[16,32,48,64];
-  $("favRow").innerHTML=sizes.map(function(n){
-    return '<div class="fav-item"><div class="box light"><span style="width:'+n+'px;height:'+n+'px;display:grid;place-items:center">'+
-    logoSVG().replace("<svg",'<svg width="'+n+'" height="'+n+'"')+"</span></div><span>"+n+"px · light</span></div>"+
-    '<div class="fav-item"><div class="box dark"><span style="width:'+n+'px;height:'+n+'px;display:grid;place-items:center">'+
-    logoSVG().replace("<svg",'<svg width="'+n+'" height="'+n+'"')+"</span></div><span>"+n+"px · dark</span></div>";
-  }).join("");
-}
-/* one mark in every slot: header, brand, favicon tab, OG card, badge, landing */
+/* one mark in every slot: header, landing, quality badge; favicon + OG are static assets */
 function applyBrand(){
   document.querySelectorAll("[data-logo-slot]").forEach(function(el){el.innerHTML=logoSVG();});
-  renderFavRow();renderBadge();
 }
-document.querySelectorAll("#ogSeg button").forEach(function(b){
-  b.addEventListener("click",function(){
-    document.querySelectorAll("#ogSeg button").forEach(function(x){
-      x.setAttribute("aria-pressed",String(x===b));});
-    $("ogCard").className="og-card "+b.getAttribute("data-og");
-  });});
 
-/* ================= brand: quality badge ================= */
-function badgeHTML(){
-  var s=selected(),score=invest(s)._score;
-  var label=score>=82?"Ready":score>=62?"Close":"Needs work";
-  return '<span class="qbadge">'+logoSVG()+
-    '<span>SpecForge Quality</span><span class="score">'+score+'</span><small>'+label+" · "+s.id+"</small></span>"+
-    '<span style="font-size:13px;opacity:.65">'+esc(s.t)+"</span>";
-}
-function renderBadge(){
-  if(!$("badgeLight"))return;
-  $("badgeLight").innerHTML=badgeHTML();
-  $("badgeDark").innerHTML=badgeHTML();
-  var s=selected();
-  $("badgeSnippet").textContent="![SpecForge Quality "+invest(s)._score+" · "+s.id+"](specforge-badge.svg)";
-}
+/* ================= quality badge (header menu) ================= */
+function badgeSnippet(){var s=selected();
+  return "![SpecForge Quality "+invest(s)._score+" \u00b7 "+s.id+"](specforge-badge.svg)";}
 function copyText(text,msg){
   function done(){toast(msg);}
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -2128,9 +1975,7 @@ function copyText(text,msg){
   }else toast("Copy blocked by the browser — select the text manually");
 }
 $("badgeCopyBtn").addEventListener("click",function(){
-  copyText($("badgeSnippet").textContent,"Badge markdown copied — paste it into a PR or doc");});
-$("badgeRefreshBtn").addEventListener("click",function(){
-  renderBadge();toast("Badge refreshed from "+selected().id+" in the Studio");});
+  copyText(badgeSnippet(),"Badge markdown copied — paste it into a PR or doc");});
 $("badgeDownloadBtn").addEventListener("click",function(){
   var s=selected(),score=invest(s)._score;
   var label=score>=82?"Ready":score>=62?"Close":"Needs work";
@@ -2318,7 +2163,6 @@ $("libSearch").addEventListener("input",function(){libQuery=this.value;renderLib
 document.querySelectorAll(".nav-item").forEach(function(el){
   el.addEventListener("click",function(){
     var v=el.getAttribute("data-view");
-    if(v==="brand")renderBadge();
     if(v==="landing"){renderImport();renderApexExport();}
   });});
 applyBrand();
