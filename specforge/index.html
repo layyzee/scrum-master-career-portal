@@ -657,6 +657,78 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
   .hero{padding:34px 22px 30px}
   .ba-layer{padding:20px;min-height:492px}
 }
+
+/* ===== motion pass 2026-12-31: one scale, transform/opacity, in-place ===== */
+:root{--m-fast:120ms;--m-base:180ms;--m-slow:240ms;--m-bar:320ms;--m-ease:cubic-bezier(.2,.8,.2,1);--motion:180ms cubic-bezier(.2,.8,.2,1)}
+.ic svg,.menu-item svg,.btn svg,.btn-primary svg,.toggle-btn svg,.search-btn svg,.empty .big svg{width:18px;height:18px;flex:none;vertical-align:-3px}
+.nav-item .ic{display:grid;place-items:center}
+.collapse-btn .ic{display:inline-grid;place-items:center;transition:transform var(--m-base) var(--m-ease)}
+.shell.collapsed .collapse-btn .ic{transform:rotate(180deg)}
+.invest-row .fill,.progress .fill{width:100%!important;transform-origin:left center;transition:transform var(--m-bar) var(--m-ease)}
+.progress .fill{transform:scaleX(0)}
+#inspRing{transition:stroke-dashoffset var(--m-slow) var(--m-ease),stroke var(--m-base) var(--m-ease)}
+.ring{position:relative}
+.ring-check{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.ring-check svg{width:34px;height:34px}
+.ring-check path{stroke:var(--green);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:checkDraw 200ms var(--m-ease) forwards}
+@keyframes checkDraw{to{stroke-dashoffset:0}}
+@keyframes issueIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.issue.stagger{animation:issueIn var(--m-slow) var(--m-ease) both}
+.issue .ic svg{width:14px;height:14px;display:block}
+.issue .ic{display:grid;place-items:center}
+@keyframes morphPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.issue.morph .ic{animation:morphPop var(--m-base) var(--m-ease) both}
+@keyframes stampIn{0%{transform:scale(1.06)}100%{transform:scale(1)}}
+#approveBtn.stamp{animation:stampIn var(--m-slow) var(--m-ease) both}
+.btn .swap-ic,.btn-primary .swap-ic{display:inline-grid;place-items:center;transition:opacity var(--m-fast) var(--m-ease),transform var(--m-fast) var(--m-ease),filter var(--m-fast) var(--m-ease)}
+.btn.swapping .swap-ic,.btn-primary.swapping .swap-ic{opacity:0;transform:scale(.7);filter:blur(2px)}
+.overlay{transition:opacity var(--m-base) var(--m-ease)}
+.overlay.on .modal,.overlay.on .palette{animation:overlayIn var(--m-base) var(--m-ease) both}
+.overlay.closing{opacity:0;pointer-events:none}
+.overlay.closing .modal,.overlay.closing .palette{transform:translateY(4px);transition:transform var(--m-fast) ease-in}
+@keyframes overlayIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.menu.closing{display:block;opacity:0;transform:translateY(-2px);transition:opacity var(--m-fast) ease-in,transform var(--m-fast) ease-in;pointer-events:none}
+.palette-item{animation:issueIn var(--m-base) var(--m-ease) both}
+.palette-item:nth-child(2){animation-delay:24ms}.palette-item:nth-child(3){animation-delay:48ms}
+.palette-item:nth-child(4){animation-delay:72ms}.palette-item:nth-child(5){animation-delay:96ms}
+.palette-item:nth-child(n+6){animation-delay:120ms}
+.palette{max-height:min(82vh,640px);overflow-y:auto}
+.modal{max-height:92vh;overflow-y:auto}
+.ai-status-ic{display:inline-grid;place-items:center;width:18px;height:18px}
+.ai-status-ic .spin{width:14px;height:14px}
+@keyframes commentLand{from{background:var(--green-soft)}to{background:transparent}}
+.list-item.ai-landed{animation:commentLand 1.6s var(--m-ease) both;border-radius:10px}
+.nav-item .lbl,.nav-item .count,.collapse-btn .lbl{transition:opacity var(--m-base) var(--m-ease)}
+.nav-group,.side-foot p{transition:opacity var(--m-base) var(--m-ease)}
+/* responsive sizing */
+.icon-btn{width:40px;height:40px}
+.btn.small{min-height:40px}
+.text-btn{min-height:40px}
+.ac-remove{width:40px;height:40px}
+.menu-item{min-height:40px}
+.seg button{min-height:40px}
+.collapse-btn{min-height:40px}
+.editor-title,.qcard .t,.list-item h4,.palette-item .t{overflow-wrap:anywhere}
+@media (max-width:700px){
+  input[type="text"],input[type="search"],textarea,select.field,.menu .selector select{font-size:16px}
+  .brand-sub{display:none}
+}
+@media (max-width:480px){
+  .header-in{padding:0 10px;gap:8px}
+  .search-btn{min-width:0;padding:0 10px;height:40px}
+  .search-btn .lbl,.search-btn kbd{display:none}
+  #newStoryBtn{padding:8px 11px}
+  main{padding-left:16px;padding-right:16px}
+}
+@media (max-width:360px){
+  .brand-name{font-size:14px}
+  #newStoryBtn{font-size:12.5px;padding:8px 9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .spin,.skeleton{animation:none!important}
+  html{scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -668,7 +740,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
       <div class="brand-sub">Story Studio</div>
     </div>
     <div class="header-actions">
-      <button class="search-btn" id="searchBtn" title="Search stories ( / or Ctrl+K )" aria-label="Search stories">⌕<span class="lbl">Search stories</span><span class="sp"></span><kbd>Ctrl K</kbd></button>
+      <button class="search-btn" id="searchBtn" title="Search stories ( / or Ctrl+K )" aria-label="Search stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span class="lbl">Search stories</span><span class="sp"></span><kbd>Ctrl K</kbd></button>
       <button class="btn-primary" id="newStoryBtn">+ New story</button>
       <div class="menu-wrap">
         <button class="icon-btn" data-menu-btn aria-haspopup="true" aria-expanded="false" aria-label="Workspace, theme and more">···</button>
@@ -714,23 +786,23 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
   <aside aria-label="SpecForge navigation">
     <nav class="nav-groups" id="sideNav">
       <div class="nav-group">Overview</div>
-      <button class="nav-item active" data-view="studio" title="Story Studio"><span class="ic">✎</span><span class="lbl">Story Studio</span></button>
-      <button class="nav-item" data-view="queue" title="Refinement queue"><span class="ic">☰</span><span class="lbl">Queue</span><span class="count" id="navQueueCount">30</span></button>
-      <button class="nav-item" data-view="validator" title="Validator"><span class="ic">✓</span><span class="lbl">Validator</span><span class="count" id="navValCount">–</span></button>
+      <button class="nav-item active" data-view="studio" title="Story Studio"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="lbl">Story Studio</span></button>
+      <button class="nav-item" data-view="queue" title="Refinement queue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><span class="lbl">Queue</span><span class="count" id="navQueueCount">30</span></button>
+      <button class="nav-item" data-view="validator" title="Validator"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><span class="lbl">Validator</span><span class="count" id="navValCount">–</span></button>
       <div class="nav-group">Craft</div>
-      <button class="nav-item" data-view="templates" title="Templates"><span class="ic">▦</span><span class="lbl">Templates</span></button>
-      <button class="nav-item" data-view="splitter" title="Epic splitter"><span class="ic">⑂</span><span class="lbl">Epic splitter</span></button>
-      <button class="nav-item" data-view="memory" title="Personas and glossary"><span class="ic">◎</span><span class="lbl">Personas &amp; glossary</span></button>
+      <button class="nav-item" data-view="templates" title="Templates"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">Templates</span></button>
+      <button class="nav-item" data-view="splitter" title="Epic splitter"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 3.5-9.5 6"/></svg></span><span class="lbl">Epic splitter</span></button>
+      <button class="nav-item" data-view="memory" title="Personas and glossary"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="lbl">Personas &amp; glossary</span></button>
       <div class="nav-group">Review</div>
-      <button class="nav-item" data-view="review" title="Comments, revisions and approval"><span class="ic">✉</span><span class="lbl">Approvals</span><span class="count" id="navReviewCount">–</span></button>
+      <button class="nav-item" data-view="review" title="Comments, revisions and approval"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span class="lbl">Approvals</span><span class="count" id="navReviewCount">–</span></button>
       <div class="nav-group">Connect</div>
-      <button class="nav-item" data-view="push" title="Push to Jira, Azure DevOps or Apex"><span class="ic">⇪</span><span class="lbl">Push targets</span></button>
+      <button class="nav-item" data-view="push" title="Push to Jira, Azure DevOps or Apex"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span><span class="lbl">Push targets</span></button>
       <div class="nav-group">Launch</div>
-      <button class="nav-item" data-view="landing" title="Landing, pricing and templates library"><span class="ic">⌂</span><span class="lbl">Landing</span></button>
+      <button class="nav-item" data-view="landing" title="Landing, pricing and templates library"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="lbl">Landing</span></button>
     </nav>
     <div class="side-foot">
       <p id="sideSummary">30 stories in queue</p>
-      <button class="collapse-btn" id="collapseBtn" title="Collapse sidebar ( [ )" aria-label="Collapse or expand sidebar"><span class="ic">⇤</span><span class="lbl">Collapse</span></button>
+      <button class="collapse-btn" id="collapseBtn" title="Collapse sidebar ( [ )" aria-label="Collapse or expand sidebar"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><span class="lbl">Collapse</span></button>
     </div>
   </aside>
 
@@ -743,8 +815,8 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
           <p class="studio-sub" id="studioSummary">Refining for Sprint 16</p>
         </div>
         <div class="studio-toggles">
-          <button class="toggle-btn" id="queueToggle" aria-pressed="false" title="Show or hide the refinement queue ( Q )">☰ Queue <span class="n" id="queueToggleCount"></span></button>
-          <button class="toggle-btn" id="inspectorToggle" aria-pressed="false" title="Show or hide the quality inspector ( I )">◎ Quality <span class="n" id="qualityScore"></span></button>
+          <button class="toggle-btn" id="queueToggle" aria-pressed="false" title="Show or hide the refinement queue ( Q )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg> Queue <span class="n" id="queueToggleCount"></span></button>
+          <button class="toggle-btn" id="inspectorToggle" aria-pressed="false" title="Show or hide the quality inspector ( I )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg> Quality <span class="n" id="qualityScore"></span></button>
         </div>
       </div>
       <div class="studio" id="studioGrid">
@@ -1108,6 +1180,49 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+window.sfIcon=function(name){
+ var paths={
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  check:'<path d="M4 12.5 9.5 18 20 6.5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  fork:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 3.5-9.5 6"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  push:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  chev:'<path d="m14 6-6 6 6 6"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5 18 6M6 18l-1.5 1.5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  download:'<path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/>',
+  alert:'<path d="M12 5v9"/><path d="M12 18.5h.01"/><circle cx="12" cy="12" r="9"/>',
+  warn:'<path d="M4 15c2.5-2 5.5-2 8 0s5.5 2 8 0"/>',
+  x:'<path d="M5 5l14 14M19 5 5 19"/>'
+ };
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.check)+'</svg>';
+};
+window.sfReduced=function(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;};
+window.sfTweenNum=function(el,from,to,dur){
+ if(!el)return; if(sfReduced()||from===to){el.textContent=to;return;}
+ var t0=performance.now(); dur=dur||240;
+ function step(t){var k=Math.min(1,(t-t0)/dur);var e=1-Math.pow(1-k,3);
+  el.textContent=Math.round(from+(to-from)*e);
+  if(k<1)requestAnimationFrame(step); else el.textContent=to;}
+ requestAnimationFrame(step);};
+window.sfSwapCheck=function(btn,label){
+ if(!btn)return; var orig=btn.innerHTML;
+ btn.classList.add("swapping");
+ setTimeout(function(){btn.innerHTML='<span class="swap-ic">'+sfIcon("check")+'</span>'+(label||"Done");
+  btn.classList.remove("swapping");
+  setTimeout(function(){btn.classList.add("swapping");
+   setTimeout(function(){btn.innerHTML=orig;btn.classList.remove("swapping");},120);},1600);},120);};
+</script>
 <script>
 "use strict";
 /* ================= data: 30 stories, 10 ready / 12 fixable / 8 blocked ================= */
@@ -1359,10 +1474,10 @@ document.querySelectorAll(".nav-item").forEach(function(el){
 $("collapseBtn").addEventListener("click",toggleCollapse);
 function toggleCollapse(){var sh=$("shell");sh.classList.toggle("collapsed");
   var collapsed=sh.classList.contains("collapsed");
-  $("collapseBtn").innerHTML='<span class="ic">'+(collapsed?"⇥":"⇤")+'</span><span class="lbl">'+(collapsed?"Expand":"Collapse")+"</span>";
+  $("collapseBtn").innerHTML='<span class="ic">'+sfIcon("chev")+'</span><span class="lbl">'+(collapsed?"Expand":"Collapse")+"</span>";
   $("collapseBtn").title=collapsed?"Expand sidebar ( [ )":"Collapse sidebar ( [ )";}
 function applyTheme(t){state.theme=t;document.documentElement.setAttribute("data-theme",t);
-  $("themeBtn").innerHTML=t==="dark"?"☀&nbsp; Porcelain light":"◐&nbsp; Neutral dark";
+  $("themeBtn").innerHTML=(t==="dark"?sfIcon("sun")+" Porcelain light":sfIcon("moon")+" Neutral dark");
   $("themeBtn").title=t==="dark"?"Switch to Porcelain light theme":"Switch to neutral dark theme";}
 applyTheme("light");
 $("themeBtn").addEventListener("click",function(){
@@ -1407,7 +1522,7 @@ function selectStory(id,announce){state.selectedId=id;renderRail();renderEditor(
 function personaOptions(current){var names=personas.map(function(p){return p.name;});
   if(names.indexOf(current)===-1)names.unshift(current);
   return names.map(function(n){return '<option'+(n===current?" selected":"")+'>'+esc(n)+"</option>";}).join("");}
-function renderEditor(){var s=selected();var box=$("editorCard");
+function renderEditorInner(){var s=selected();var box=$("editorCard");
   var acHtml=s.ac.length?s.ac.map(function(ac,i){
     return '<div class="ac-card"><div class="ac-top"><strong>Criterion '+(i+1)+'</strong>'+
     '<button class="ac-remove" data-ac-del="'+i+'" title="Remove criterion '+(i+1)+'" aria-label="Remove criterion '+(i+1)+'">×</button></div>'+
@@ -1426,15 +1541,15 @@ function renderEditor(){var s=selected();var box=$("editorCard");
    '<span style="flex:1"></span>'+
    '<div class="menu-wrap"><button class="icon-btn" data-menu-btn aria-haspopup="true" aria-expanded="false" aria-label="More story actions" title="More actions">···</button>'+
    '<div class="menu" role="menu" aria-label="Story actions">'+
-   '<button class="menu-item" id="commentJumpBtn">✉&nbsp; Comments ('+((comments[s.id]||[]).length)+')</button>'+
-   '<button class="menu-item" id="pushJumpBtn">⇪&nbsp; Push to Jira / Azure / Apex…</button>'+
-   '<button class="menu-item" id="dupBtn">⧉&nbsp; Duplicate story</button>'+
-   '<button class="menu-item" id="mdBtn">⇩&nbsp; Copy Markdown</button>'+
-   '<button class="menu-item" id="mdDlBtn">⇩&nbsp; Download .md</button>'+
-   '<button class="menu-item" id="shareBtn">⧉&nbsp; Copy share code</button>'+
+   '<button class="menu-item" id="commentJumpBtn">'+sfIcon('mail')+' Comments ('+((comments[s.id]||[]).length)+')</button>'+
+   '<button class="menu-item" id="pushJumpBtn">'+sfIcon('push')+' Push to Jira / Azure / Apex…</button>'+
+   '<button class="menu-item" id="dupBtn">'+sfIcon('copy')+' Duplicate story</button>'+
+   '<button class="menu-item" id="mdBtn">'+sfIcon('copy')+' Copy Markdown</button>'+
+   '<button class="menu-item" id="mdDlBtn">'+sfIcon('download')+' Download .md</button>'+
+   '<button class="menu-item" id="shareBtn">'+sfIcon('copy')+' Copy share code</button>'+
    "</div></div></div>"+
    '<div class="ai-toolbar" aria-label="AI Refine toolbar">'+
-   '<button class="btn soft" id="aiRefineTopBtn" title="Refine this story with AI using your own Groq key">✦ AI Refine</button>'+
+   '<button class="btn soft" id="aiRefineTopBtn" title="Refine this story with AI using your own Groq key">'+sfIcon('spark')+' AI Refine</button>'+
    '<button class="text-btn" id="aiSettingsTopBtn">AI settings</button>'+
    '<span class="ai-byok"><b>BYOK — bring your own Groq key.</b> '+
    ((typeof store!=="undefined"&&store.get("specforge.groqKey",""))
@@ -1470,9 +1585,9 @@ function renderEditor(){var s=selected();var box=$("editorCard");
    '<div class="ac-head"><h3>Acceptance criteria</h3><span class="meta-text">'+s.ac.length+'</span><span class="sp"></span>'+
    '<button class="text-btn" id="acAddBtn">+ Add criterion</button></div>'+acHtml+
    '<div class="editor-actions">'+
-   (s.approved?'<button class="btn green-soft" id="approveBtn">✓ Approved — undo</button>'
+   (s.approved?'<button class="btn green-soft" id="approveBtn"><span class="swap-ic">'+sfIcon("check")+'</span>Approved — undo</button>'
               :'<button class="btn-primary" id="approveBtn">Approve for sprint</button>')+
-   '<button class="btn" id="saveBtn">Save revision</button>'+
+   '<button class="btn" id="saveBtn"><span class="swap-ic">'+sfIcon("check")+'</span>Save revision</button>'+
    '<span class="hint"><kbd>J</kbd> / <kbd>K</kbd> next story · <kbd>Q</kbd> queue · <kbd>I</kbd> quality</span></div>';
   $("edTitle").addEventListener("input",function(){s.t=this.value;renderRail();renderInspector();});
   $("edPersona").addEventListener("change",function(){s.p=this.value;renderEditor();renderInspector();toast("Persona set to “"+s.p+"”");});
@@ -1489,7 +1604,7 @@ function renderEditor(){var s=selected();var box=$("editorCard");
     renderEditor();renderInspector();renderRail();renderCounts();
     toast(s.id+" marked "+s.st);logRevision(s.id+" marked "+s.st+" by Balaji Palani.");});});
   box.querySelectorAll("[data-ac]").forEach(function(ta){ta.addEventListener("input",function(){
-    var parts=this.getAttribute("data-ac").split(":");s.ac[+parts[0]][+parts[1]]=this.value;});});
+    var parts=this.getAttribute("data-ac").split(":");s.ac[+parts[0]][+parts[1]]=this.value;renderInspector();});});
   box.querySelectorAll("[data-ac-del]").forEach(function(b){b.addEventListener("click",function(){
     s.ac.splice(+b.getAttribute("data-ac-del"),1);renderEditor();renderInspector();renderRail();
     toast("Criterion removed from "+s.id);});});
@@ -1502,17 +1617,27 @@ function renderEditor(){var s=selected();var box=$("editorCard");
     s.blocker="";s.st="fixable";renderEditor();renderInspector();renderRail();renderCounts();
     toast(s.id+" unblocked — now fixable");logRevision(s.id+" blocker cleared; moved to fixable.");});
   $("dupBtn").addEventListener("click",function(){duplicateStory(s);});
-  $("mdBtn").addEventListener("click",function(){copyText(storyMarkdown(s),"Markdown copied for "+s.id);});
-  $("mdDlBtn").addEventListener("click",function(){downloadText(s.id+".md",storyMarkdown(s),"text/markdown");toast(s.id+".md downloaded");});
-  $("shareBtn").addEventListener("click",function(){copyText(encodeShare(storyText(s)),"Share code copied — paste it in the Gate to reopen");});
+  $("mdBtn").addEventListener("click",function(){copyText(storyMarkdown(s),"Markdown copied for "+s.id);sfSwapCheck(this,"Copied");});
+  $("mdDlBtn").addEventListener("click",function(){downloadText(s.id+".md",storyMarkdown(s),"text/markdown");toast(s.id+".md downloaded");sfSwapCheck(this,"Downloaded");});
+  $("shareBtn").addEventListener("click",function(){copyText(encodeShare(storyText(s)),"Share code copied — paste it in the Gate to reopen");sfSwapCheck(this,"Copied");});
   $("saveBtn").addEventListener("click",function(){
     logRevision(s.id+" “"+s.t+"” saved — INVEST "+invest(s)._score+".");
-    toast("Revision saved for "+s.id+" · INVEST "+invest(s)._score);});
+    toast("Revision saved for "+s.id+" · INVEST "+invest(s)._score);sfSwapCheck(this,"Saved");});
   $("approveBtn").addEventListener("click",function(){toggleApprove(s);});
   $("aiRefineTopBtn").addEventListener("click",function(){doAIRefine(s);});
-  $("aiSettingsTopBtn").addEventListener("click",openGateSettings);
+  $("aiSettingsTopBtn").addEventListener("click",function(){openGateSettings();});
   $("commentJumpBtn").addEventListener("click",function(){switchView("review");});
   $("pushJumpBtn").addEventListener("click",function(){switchView("push");});
+}
+function renderEditor(){
+  var ae=document.activeElement, fid=null, sel=null, sy=window.scrollY;
+  if(ae&&ae!==document.body){fid=ae.id||ae.getAttribute("data-ac")||null;
+    if(ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd];}
+  renderEditorInner();
+  if(fid){var el=document.getElementById(fid)||document.querySelector('[data-ac="'+fid+'"]');
+    if(el&&document.activeElement!==el){el.focus({preventScroll:true});
+      if(sel&&el.setSelectionRange){try{el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}}
+  if(window.scrollY!==sy)window.scrollTo(0,sy);
 }
 function duplicateStory(s){var copy=JSON.parse(JSON.stringify(s));
   copy.id="SF-"+(state.nextId++);copy.t=s.t+" (copy)";copy.approved=false;
@@ -1522,42 +1647,76 @@ function duplicateStory(s){var copy=JSON.parse(JSON.stringify(s));
   logRevision(s.id+" duplicated as "+copy.id+".");}
 function toggleApprove(s){s.approved=!s.approved;
   renderEditor();renderInspector();renderRail();renderCounts();
+  if(s.approved){var ab=$("approveBtn");if(ab)ab.classList.add("stamp");}
   if(state.view==="review")renderReview();
   toast(s.approved?s.id+" approved for Sprint 16":s.id+" approval withdrawn");
   logRevision(s.id+(s.approved?" approved":" approval withdrawn")+" by Balaji Palani.");}
 
 /* ================= studio: inspector ================= */
+var _inspStory=null,_inspScore=null,_inspIssueSig=null;
 function renderInspector(){var s=selected();var inv=invest(s);var score=inv._score;
   var v=verdict(s,score);var issues=issuesFor(s);
   var C=2*Math.PI*33,off=C*(1-score/100);
   var ringColor=score>=82?"var(--green)":score>=62?"var(--violet)":"var(--amber)";
-  var bars=["Independent","Negotiable","Valuable","Estimable","Small","Testable"].map(function(k){
-    var val=inv[k];var cls=val>=75?"":val>=50?" low":" bad";
-    return '<div class="invest-row"><span>'+k+'</span><span class="bar"><span class="fill'+cls+'" style="display:block;width:'+val+'%"></span></span><span class="v">'+val+"</span></div>";}).join("");
-  var issueHtml=issues.length?issues.map(function(it,i){
-    return '<div class="issue '+it.level+'"><span class="ic">'+(it.level==="err"?"!":"~")+'</span><div><p>'+esc(it.msg)+"</p>"+
-    (it.fix?'<button class="btn small fix" data-fix="'+i+'">'+esc(it.fix.label)+"</button>":"")+"</div></div>";}).join("")
-   :'<div class="issue ok"><span class="ic">✓</span><p>No validator findings. Criteria are testable, size fits a sprint, wording is measurable.</p></div>';
-  $("qualityScore").textContent=score;
-  $("inspectorCard").innerHTML=
-   '<div class="panel-head"><h2>Quality</h2><span class="sp"></span>'+
-   '<button class="icon-btn" data-close-inspector aria-label="Hide quality panel" title="Hide quality panel">×</button></div>'+
-   '<div class="ring-wrap"><div class="ring" role="img" aria-label="INVEST score '+score+' of 100">'+
-   '<svg width="78" height="78"><circle cx="39" cy="39" r="33" fill="none" stroke="var(--line)" stroke-width="7"/>'+
-   '<circle cx="39" cy="39" r="33" fill="none" stroke="'+ringColor+'" stroke-width="7" stroke-linecap="round" '+
-   'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" style="transition:stroke-dashoffset .18s ease"/></svg>'+
-   '<div class="ring-num"><b>'+score+'</b><span>INVEST</span></div></div>'+
-   '<div><div class="verdict">'+v[0]+'</div><div class="verdict-sub">'+v[1]+"</div></div></div>"+
-   "<h3>Findings · "+issues.length+"</h3>"+issueHtml+
-   "<h3>INVEST breakdown</h3>"+bars+
-   '<div class="ai-note"><p><strong style="color:var(--ink)">AI Refine</strong> <span class="mock-badge">Bring your own key</span><br>'+
-   "Rule engine by default, free, in your browser. AI only with your own Groq key (BYOK) — use the AI Refine toolbar above the story title, or here. Nothing leaves this page until you click AI Refine.</p>"+
-   '<button class="text-btn" id="aiRefineBtn">AI Refine this story</button> '+
-   '<button class="text-btn" id="aiSettingsBtn">AI settings</button></div>';
-  $("inspectorCard").querySelectorAll("[data-fix]").forEach(function(b){
-    b.addEventListener("click",function(){applyFix(s,issues[+b.getAttribute("data-fix")]);});});
-  $("aiRefineBtn").addEventListener("click",function(){doAIRefine(s);});
-  $("aiSettingsBtn").addEventListener("click",openGateSettings);
+  var keys=["Independent","Negotiable","Valuable","Estimable","Small","Testable"];
+  var issueSig=s.id+"|"+issues.map(function(it){return it.level+":"+it.msg;}).join(";");
+  var card=$("inspectorCard");
+  var built=card.querySelector("#inspRing")&&_inspStory===s.id;
+  if(!built){
+    var bars=keys.map(function(k){var val=inv[k];var cls=val>=75?"":val>=50?" low":" bad";
+      return '<div class="invest-row" data-k="'+k+'"><span>'+k+'</span><span class="bar"><span class="fill'+cls+'" style="display:block;transform:scaleX('+(val/100)+')"></span></span><span class="v">'+val+"</span></div>";}).join("");
+    card.innerHTML=
+     '<div class="panel-head"><h2>Quality</h2><span class="sp"></span>'+
+     '<button class="icon-btn" data-close-inspector aria-label="Hide quality panel" title="Hide quality panel">×</button></div>'+
+     '<div class="ring-wrap"><div class="ring" role="img" aria-label="INVEST score '+score+' of 100">'+
+     '<svg width="78" height="78"><circle cx="39" cy="39" r="33" fill="none" stroke="var(--line)" stroke-width="7"/>'+
+     '<circle id="inspRing" cx="39" cy="39" r="33" fill="none" stroke="'+ringColor+'" stroke-width="7" stroke-linecap="round" '+
+     'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
+     '<div class="ring-num"><b id="inspScore">'+score+'</b><span>INVEST</span></div><div class="ring-check" id="inspCheck"></div></div>'+
+     '<div><div class="verdict" id="inspVerdict">'+v[0]+'</div><div class="verdict-sub" id="inspVerdictSub">'+v[1]+"</div></div></div>"+
+     '<h3 id="inspFindHead">Findings · '+issues.length+'</h3><div id="inspFindings"></div>'+
+     "<h3>INVEST breakdown</h3>"+bars+
+     '<div class="ai-note"><p><strong style="color:var(--ink)">AI Refine</strong> <span class="mock-badge">Bring your own key</span><br>'+
+     "Rule engine by default, free, in your browser. AI only with your own Groq key (BYOK) — use the AI Refine toolbar above the story title, or here. Nothing leaves this page until you click AI Refine.</p>"+
+     '<button class="text-btn" id="aiRefineBtn">AI Refine this story</button> '+
+     '<button class="text-btn" id="aiSettingsBtn">AI settings</button></div>';
+    $("aiRefineBtn").addEventListener("click",function(){doAIRefine(selected());});
+    $("aiSettingsBtn").addEventListener("click",function(){openGateSettings();});
+    _inspIssueSig=null;
+  }
+  /* in-place updates: ring, score odometer, verdict, bars */
+  var ring=$("inspRing");ring.setAttribute("stroke-dashoffset",off.toFixed(1));ring.setAttribute("stroke",ringColor);
+  ring.parentElement.parentElement.setAttribute("aria-label","INVEST score "+score+" of 100");
+  var prev=_inspScore;
+  sfTweenNum($("inspScore"),prev==null?score:prev,score,240);
+  sfTweenNum($("qualityScore"),prev==null?score:prev,score,240);
+  if($("inspVerdict").textContent!==v[0]){$("inspVerdict").textContent=v[0];$("inspVerdictSub").textContent=v[1];}
+  keys.forEach(function(k){var row=card.querySelector('.invest-row[data-k="'+k+'"]');if(!row)return;
+    var val=inv[k],fill=row.querySelector(".fill");
+    fill.style.transform="scaleX("+(val/100)+")";
+    fill.className="fill"+(val>=75?"":val>=50?" low":" bad");
+    sfTweenNum(row.querySelector(".v"),parseInt(row.querySelector(".v").textContent,10)||val,val,240);});
+  /* findings: rebuild only on signature change, stagger + morph on fix */
+  if(issueSig!==_inspIssueSig){
+    var prevCount=_inspIssueSig?_inspIssueSig.split(";").filter(Boolean).length-0:null;
+    var fixed=_inspIssueSig&&_inspStory===s.id&&issues.length<prevCount;
+    $("inspFindHead").textContent="Findings · "+issues.length;
+    var issueHtml=issues.length?issues.map(function(it,i){
+      return '<div class="issue '+it.level+' stagger'+(fixed&&i===0?" morph":"")+'" style="animation-delay:'+(Math.min(i,8)*24)+'ms"><span class="ic">'+sfIcon(it.level==="err"?"alert":"warn")+'</span><div><p>'+esc(it.msg)+"</p>"+
+      (it.fix?'<button class="btn small fix" data-fix="'+i+'">'+esc(it.fix.label)+"</button>":"")+"</div></div>";}).join("")
+     :'<div class="issue ok stagger morph"><span class="ic">'+sfIcon("check")+'</span><p>No validator findings. Criteria are testable, size fits a sprint, wording is measurable.</p></div>';
+    $("inspFindings").innerHTML=issueHtml;
+    $("inspFindings").querySelectorAll("[data-fix]").forEach(function(b){
+      b.addEventListener("click",function(){applyFix(selected(),issuesFor(selected())[+b.getAttribute("data-fix")]);});});
+    _inspIssueSig=issueSig;
+  }
+  /* ready-threshold ring-to-check, once per crossing */
+  if(prev!=null&&prev<82&&score>=82&&_inspStory===s.id&&!sfReduced()){
+    var chk=$("inspCheck");
+    chk.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+    setTimeout(function(){chk.innerHTML="";},1400);
+  }
+  _inspStory=s.id;_inspScore=score;
 }
 function applyFix(s,issue){if(!issue||!issue.fix)return;var a=issue.fix.action;
   if(a==="merge"){var target=story(issue.fix.arg);
@@ -1646,11 +1805,11 @@ function renderValidator(){var groups={duplicate:[],vague:[],"missing-ac":[],ove
       '<button class="btn small" data-open="'+row.s.id+'">Fix in Studio</button></div>';}).join("")+"</div>";}).join("");
   $("validatorBody").querySelectorAll("[data-open]").forEach(function(el){el.addEventListener("click",function(){
     selectStory(el.getAttribute("data-open"),false);switchView("studio");});});}
-$("rerunValBtn").addEventListener("click",function(){var btn=this;
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Validating '+stories.length+" stories…";
-  $("validatorBody").innerHTML='<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-  setTimeout(function(){btn.disabled=false;btn.textContent="↻ Re-run validation";
-    renderValidator();renderCounts();toast("Validation complete — findings refreshed");},650);});
+$("rerunValBtn").addEventListener("click",function(){
+  renderValidator();renderCounts();
+  document.querySelectorAll("#validatorBody .list-item").forEach(function(el,i){
+    el.classList.add("issue","stagger");el.style.animationDelay=(Math.min(i,8)*24)+"ms";});
+  toast("Validation complete — findings refreshed");});
 
 /* ================= templates ================= */
 function renderTemplates(){$("templateGrid").innerHTML=templates.map(function(t){
@@ -1686,7 +1845,7 @@ function runSplit(){var title=$("epicTitle").value.trim()||"Untitled epic";
   var box=$("splitResult");
   if(pts<=8){state.splitDraft=[];
     box.innerHTML="<h2>Fits in one story</h2><p class='sub'>"+pts+" points is at or under the 8-point threshold — splitting now would add coordination cost for nothing.</p>"+
-    '<div class="issue ok"><span class="ic">✓</span><p>Write it as a single story with three criteria: happy path, unhappy path, edge case.</p></div>'+
+    '<div class="issue ok"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><p>Write it as a single story with three criteria: happy path, unhappy path, edge case.</p></div>'+
     '<button class="btn soft" id="splitSingleBtn">Create it as one story</button>';
     $("splitNote").textContent="No split needed.";
     $("splitSingleBtn").addEventListener("click",function(){
@@ -1761,7 +1920,7 @@ function renderReview(){var s=selected();var c=counts();
   $("reviewStorySub").textContent=s.t;
   var list=comments[s.id]||[];
   $("commentList").innerHTML=list.length?list.map(function(cm,i){
-    return '<div class="list-item"><div class="avatar" style="width:34px;height:34px;font-size:12px">'+
+    return '<div class="list-item'+(window._aiLanded===s.id&&i===0?" ai-landed":"")+'"><div class="avatar" style="width:34px;height:34px;font-size:12px">'+
     esc(cm.who.split(" ").map(function(w){return w[0];}).join(""))+"</div>"+
     '<div class="grow"><h4>'+esc(cm.who)+' <small style="color:var(--faint);font-weight:500">· '+esc(cm.when)+"</small></h4>"+
     "<p"+(cm.resolved?' style="text-decoration:line-through;opacity:.65"':"")+">"+esc(cm.text)+"</p></div>"+
@@ -1843,7 +2002,7 @@ function runPush(target,eligible){var btn=$("pushBtn");btn.disabled=true;
   $("pushStatus").innerHTML='<span class="spin"></span> Connecting to '+target.name+" (mock)…";
   var step=function(){
     if(failFirst&&i===0){failFirst=false;state.pushFailArmed=false;
-      $("pushFill").style.width="18%";
+      $("pushFill").style.transform="scaleX(.18)";
       $("pushStatus").innerHTML='<span style="color:var(--red);font-weight:650">Connection to '+target.name+
         ' failed (simulated).</span> Nothing was created. Check the integration token, then retry.';
       state.pushLog.unshift({ok:false,text:"Push to "+target.name+" failed (simulated) — 0 of "+eligible.length+" created."});
@@ -1856,7 +2015,7 @@ function runPush(target,eligible){var btn=$("pushBtn");btn.disabled=true;
       btn.disabled=false;btn.textContent="⇪ Push again (mock)";
       renderCounts();return;}
     var s=eligible[i];i++;
-    $("pushFill").style.width=Math.round(i/eligible.length*100)+"%";
+    $("pushFill").style.transform="scaleX("+(i/eligible.length)+")";
     var key=target.keyPrefix+(480+i);
     $("pushStatus").innerHTML='<span class="spin"></span> Creating '+key+" — "+esc(s.t)+"…";
     state.pushLog.unshift({ok:true,text:s.id+" → "+target.name+" "+key+" · "+s.t});
@@ -1875,7 +2034,11 @@ function newStory(){var s=S("SF-"+(state.nextId++),"Untitled story — name the 
 $("newStoryBtn").addEventListener("click",newStory);
 function openPalette(){$("paletteOverlay").classList.add("on");$("paletteInput").value="";
   state.paletteIdx=0;renderPalette("");setTimeout(function(){$("paletteInput").focus();},30);}
-function closeOverlays(){$("paletteOverlay").classList.remove("on");$("keysOverlay").classList.remove("on");$("gateOverlay").classList.remove("on");$("aiOverlay").classList.remove("on");}
+function closeOverlays(){["paletteOverlay","keysOverlay","gateOverlay","aiOverlay"].forEach(function(id){
+  var ov=$(id);if(!ov.classList.contains("on"))return;
+  if(sfReduced()){ov.classList.remove("on");return;}
+  ov.classList.add("closing");
+  setTimeout(function(){ov.classList.remove("on","closing");},120);});}
 function paletteMatches(q){q=q.toLowerCase();
   return stories.filter(function(s){return !q||(s.t+" "+s.id+" "+s.epic).toLowerCase().indexOf(q)>-1;}).slice(0,9);}
 function renderPalette(q){var list=paletteMatches(q);var box=$("paletteList");
@@ -1938,7 +2101,10 @@ $("queueToggle").addEventListener("click",function(){setQueue(!state.showQueue);
 $("inspectorToggle").addEventListener("click",function(){setInspector(!state.showInspector);});
 $("queueClose").addEventListener("click",function(){setQueue(false);});
 $("keysBtn").addEventListener("click",function(){$("keysOverlay").classList.add("on");});
-function closeMenus(){document.querySelectorAll(".menu.open").forEach(function(m){m.classList.remove("open");});
+function closeMenus(){document.querySelectorAll(".menu.open").forEach(function(m){
+    if(sfReduced()){m.classList.remove("open");return;}
+    m.classList.add("closing");
+    setTimeout(function(){m.classList.remove("open","closing");},120);});
   document.querySelectorAll("[data-menu-btn]").forEach(function(b){b.setAttribute("aria-expanded","false");});}
 document.addEventListener("click",function(e){
   var closeInsp=e.target.closest("[data-close-inspector]");
@@ -1955,7 +2121,7 @@ document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-menu-btn]");
   if(btn){var menu=btn.parentElement.querySelector(".menu");
     var wasOpen=menu.classList.contains("open");closeMenus();
-    if(!wasOpen){menu.classList.add("open");btn.setAttribute("aria-expanded","true");}
+    if(!wasOpen){menu.classList.remove("closing");menu.classList.add("open");btn.setAttribute("aria-expanded","true");}
     return;}
   if(e.target.closest(".menu select")||e.target.closest(".menu label"))return;
   closeMenus();});
@@ -2444,7 +2610,8 @@ $("aiRemoveBtn").addEventListener("click",function(){store.del("specforge.groqKe
 function doAIRefine(s){var key=store.get("specforge.groqKey",""),model=store.get("specforge.groqModel","llama-3.3-70b-versatile");
  if(!key){toast("No Groq key saved — rule engine only. Add your own key to enable AI Refine.");openGateSettings();return;}
  var btns=[$("aiRefineBtn"),$("aiRefineTopBtn")].filter(Boolean);
- btns.forEach(function(b){b.dataset.label=b.textContent;b.disabled=true;b.textContent="Refining…";});
+ btns.forEach(function(b){b.dataset.label=b.innerHTML;b.disabled=true;
+  b.innerHTML='<span class="ai-status-ic"><span class="spin"></span></span>Refining…';});
  fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
   body:JSON.stringify({model:model,temperature:0.3,messages:[
@@ -2455,10 +2622,12 @@ function doAIRefine(s){var key=store.get("specforge.groqKey",""),model=store.get
   if(!out)throw new Error("Empty reply from Groq");
   comments[s.id]=comments[s.id]||[];
   comments[s.id].unshift({who:"AI suggestion ("+model+") — edit before use",when:"just now",text:out.trim(),resolved:false});
-  persistStudio();toast("AI suggestion saved to "+s.id+" comments — original untouched");
+  persistStudio();window._aiLanded=s.id;toast("AI suggestion saved to "+s.id+" comments — original untouched");
   logRevision(s.id+" AI suggestion added via your Groq key ("+model+").");})
- .catch(function(err){toast("AI Refine failed ("+err.message+"). The rule engine still works.");})
- .finally(function(){btns.forEach(function(b){b.disabled=false;b.textContent=b.dataset.label||"AI Refine";});});}
+ .then(function(){btns.forEach(function(b){b.innerHTML='<span class="ai-status-ic">'+sfIcon("check")+'</span>Done';});})
+ .catch(function(err){btns.forEach(function(b){b.innerHTML='<span class="ai-status-ic">'+sfIcon("x")+'</span>Failed';});
+   toast("AI Refine failed ("+err.message+"). The rule engine still works.");})
+ .finally(function(){setTimeout(function(){btns.forEach(function(b){b.disabled=false;b.innerHTML=b.dataset.label||"AI Refine";});},900);});}
 $("exportCsvBtn").addEventListener("click",function(){closeMenus();
  var cell=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';};
  var rows=[["id","title","persona","goal","benefit","points","status","epic","owner","invest","approved"].join(",")]
