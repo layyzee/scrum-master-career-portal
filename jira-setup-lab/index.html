@@ -446,13 +446,14 @@ footer.disclaimer a{color:var(--muted);font-weight:600}
     position:fixed;left:10px;right:10px;z-index:45;top:auto;
     bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
-  .val-head{padding:10px 14px}
-  .score-num{font-size:26px}
+  .val-head{padding:7px 14px;min-height:54px}
+  .score-num{font-size:24px}
+  .val-head .meta{line-height:1.3}
   .val-head .chev{display:block}
   .val-body{display:none;max-height:56dvh}
   .validator.open .val-body{display:block}
-  body{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 @media (max-width:640px){
   .wrap{padding:12px 12px 30px}
@@ -524,6 +525,29 @@ footer.disclaimer a{color:var(--muted);font-weight:600}
   .textview .hide-m{display:none}
   .panel-b{padding:13px}
   .canvas-col{padding:12px}
+  /* Safari-height: pinned chrome was 167px sticky toolbar + 76px health bar
+     (~37% of a 664px viewport). Toolbar (template/share/export) now scrolls
+     away; only the compact health bar stays pinned (~62px incl. gap). */
+  .toolbar{position:static}
+  /* two toolbar rows, not three: template + Share + Export share row 2 */
+  .toolbar .seg{order:3;width:auto;flex:1 1 180px;min-width:0}
+  .toolbar .seg button{padding:5px 2px;font-size:12px;white-space:normal;line-height:1.15;min-width:0}
+  #shareBtn{order:4;font-size:0}
+  #shareBtn::after{content:"Share";font-size:13px}
+  #exportBtn{order:5;font-size:0;padding:6px 13px}
+  #exportBtn::after{content:"Export";font-size:13px}
+  html{scroll-padding-bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .validator{left:8px;right:8px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .demo-card{bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* all 7 tabs visible: 4 + 3 grid instead of a scroll strip hiding 4 */
+  .tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));overflow:visible;
+    -webkit-mask-image:none;mask-image:none}
+  .tabs button{grid-column:span 3;padding:7px 3px;font-size:12.5px;line-height:1.2;
+    white-space:normal;text-align:center}
+  .tabs button:nth-child(n+5){grid-column:span 4}
+  .tabs .dot{margin-left:4px}
+  /* diagram fits above the health bar instead of sliding under it */
+  .canvas{height:400px}
 }
 h1.brand{font-size:15px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -552,8 +576,8 @@ h1.brand{font-size:15px}
     <button class="btn" id="resetBtn" type="button">Reset</button>
     <button class="btn icon" id="helpBtn" type="button" aria-label="Help and terminology">?</button>
     <button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark</button>
-    <button class="btn" id="shareBtn" type="button">Share setup</button>
-    <button class="btn primary" id="exportBtn" type="button">Export blueprint</button>
+    <button class="btn" id="shareBtn" type="button" aria-label="Share setup">Share setup</button>
+    <button class="btn primary" id="exportBtn" type="button" aria-label="Export blueprint">Export blueprint</button>
   </div>
 </header>
 
@@ -1399,7 +1423,7 @@ function workflowHTML(){
     body = '<div class="empty"><b>No statuses yet</b>Add the first status to start the workflow.</div>';
   } else if (viewMode === "diagram"){
     body = '<div class="canvas" id="canvas"><div class="canvas-inner" id="canvasInner" style="width:' +
-      Math.round(zoom*100) + '%;height:' + Math.round(520*zoom) + 'px">' +
+      Math.round(zoom*100) + '%;height:' + Math.round((window.innerWidth<=640?400:520)*zoom) + 'px">' +
       arrowsSVG() + nodesHTML() + "</div></div>" +
       '<p class="canvas-hint">Drag statuses to rearrange · scroll to pan. Click a status or transition to edit it.</p>';
   } else {
