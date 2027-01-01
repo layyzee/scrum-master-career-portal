@@ -729,6 +729,20 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
   .spin,.skeleton{animation:none!important}
   html{scroll-behavior:auto!important}
 }
+/* interface-fix preview: undo toast, search labels, mobile input size, gate note */
+#toast .toast-undo{margin-left:12px;border:1px solid currentColor;background:transparent;color:inherit;
+  border-radius:8px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer;pointer-events:auto}
+#toast.on{pointer-events:none}
+#toast.on .toast-undo{pointer-events:auto}
+.search-field{display:flex;flex-direction:column;gap:4px}
+.search-field .flabel{margin:0}
+.toolbar{align-items:flex-end}
+.gate-note{font-size:12.5px;color:var(--amber);font-weight:650;max-width:52ch}
+h1[tabindex="-1"]:focus{outline:none}
+@media (max-width:700px){
+  input,textarea,select,.gwt textarea,.menu .selector select{font-size:16px}
+  .editor-title{font-size:23px}
+}
 </style>
 </head>
 <body>
@@ -802,7 +816,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
     </nav>
     <div class="side-foot">
       <p id="sideSummary">30 stories in queue</p>
-      <button class="collapse-btn" id="collapseBtn" title="Collapse sidebar ( [ )" aria-label="Collapse or expand sidebar"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><span class="lbl">Collapse</span></button>
+      <button class="collapse-btn" id="collapseBtn" title="Collapse sidebar ( [ )" aria-label="Collapse or expand sidebar" aria-expanded="true" aria-controls="sideNav"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><span class="lbl">Collapse</span></button>
     </div>
   </aside>
 
@@ -815,12 +829,12 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
           <p class="studio-sub" id="studioSummary">Refining for Sprint 16</p>
         </div>
         <div class="studio-toggles">
-          <button class="toggle-btn" id="queueToggle" aria-pressed="false" title="Show or hide the refinement queue ( Q )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg> Queue <span class="n" id="queueToggleCount"></span></button>
-          <button class="toggle-btn" id="inspectorToggle" aria-pressed="false" title="Show or hide the quality inspector ( I )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg> Quality <span class="n" id="qualityScore"></span></button>
+          <button class="toggle-btn" id="queueToggle" aria-pressed="false" aria-expanded="false" aria-controls="queueRail" title="Show or hide the refinement queue ( Q )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg> Queue <span class="n" id="queueToggleCount"></span></button>
+          <button class="toggle-btn" id="inspectorToggle" aria-pressed="false" aria-expanded="false" aria-controls="inspectorCard" title="Show or hide the quality inspector ( I )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg> Quality <span class="n" id="qualityScore"></span></button>
         </div>
       </div>
       <div class="studio" id="studioGrid">
-        <div class="card rail" aria-label="Story queue">
+        <div class="card rail" id="queueRail" aria-label="Story queue">
           <div class="panel-head"><h2>Queue</h2><span class="sp"></span>
             <button class="icon-btn" id="queueClose" aria-label="Hide queue" title="Hide queue">×</button></div>
           <p class="sub" id="railSub">30 stories · Sprint 16</p>
@@ -830,7 +844,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
             <button data-filter="fixable" aria-pressed="false">Fixable <span class="n" data-cnt="fixable"></span></button>
             <button data-filter="blocked" aria-pressed="false">Blocked <span class="n" data-cnt="blocked"></span></button>
           </div>
-          <input type="search" class="rail-search" id="railSearch" placeholder="Filter this queue…" aria-label="Filter queue by text" />
+          <div class="search-field"><label class="flabel" for="railSearch">Filter queue</label><input type="search" class="rail-search" id="railSearch" placeholder="Filter this queue…" /></div>
           <div class="queue-list" id="queueList" role="listbox" aria-label="Stories"></div>
         </div>
 
@@ -852,7 +866,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
           <button data-filter="fixable" aria-pressed="false">Fixable <span class="n" data-cnt="fixable"></span></button>
           <button data-filter="blocked" aria-pressed="false">Blocked <span class="n" data-cnt="blocked"></span></button>
         </div>
-        <input type="search" id="queueSearch" placeholder="Search title, epic or owner…" aria-label="Search queue" />
+        <div class="search-field"><label class="flabel" for="queueSearch">Search queue</label><input type="search" id="queueSearch" placeholder="Search title, epic or owner…" /></div>
         <span class="sp"></span>
         <label class="flabel" for="queueSort" style="margin:0">Sort</label>
         <select class="field" id="queueSort" style="width:auto" aria-label="Sort queue">
@@ -1064,8 +1078,8 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
       </div>
 
       <div class="sec" id="pricingSec">
-        <h2>Pricing</h2>
-        <p class="sub">Free while you refine solo. One flat team price when the whole squad joins — no per-story metering, ever.</p>
+        <h2>Pricing <span class="mock-badge">Mock pricing</span></h2>
+        <p class="sub">Free while you refine solo. One flat team price when the whole squad joins — no per-story metering, ever. <b>Mock pricing for this demo — there is no checkout and nothing to pay.</b></p>
         <div class="seg" role="group" aria-label="Billing period" id="priceSeg" style="margin-bottom:16px">
           <button data-period="monthly" aria-pressed="true">Monthly</button>
           <button data-period="yearly" aria-pressed="false">Yearly · 2 months free</button>
@@ -1084,7 +1098,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
             <button class="btn" data-plan="Free">Start free</button>
           </div>
           <div class="card price-card sel" id="planTeam">
-            <h3>Team</h3>
+            <h3>Team <span class="mock-badge">Mock</span></h3>
             <div class="price-amt" id="teamAmt">₹299 <small>/ member / month</small></div>
             <p class="per" id="teamPer">billed monthly · cancel anytime</p>
             <ul>
@@ -1094,7 +1108,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
               <li>Approvals, comments, quality badges</li>
               <li>Unlimited workspaces</li>
             </ul>
-            <button class="btn-primary" data-plan="Team">Start Team trial</button>
+            <button class="btn-primary" data-plan="Team">Start Team trial (mock)</button>
           </div>
         </div>
       </div>
@@ -1104,7 +1118,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
         <p class="sub">Story shapes teams already agreed on, free to use. Using one drops a real draft into your queue — edit it like any other story.</p>
         <div class="toolbar">
           <div class="seg" role="group" aria-label="Filter templates by category" id="libSeg"></div>
-          <input type="search" id="libSearch" placeholder="Search templates…" aria-label="Search templates" />
+          <div class="search-field"><label class="flabel" for="libSearch">Search templates</label><input type="search" id="libSearch" placeholder="Search templates…" /></div>
         </div>
         <div class="lib-grid" id="libGrid"></div>
       </div>
@@ -1116,7 +1130,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
   <div class="modal">
     <h2>Jump to a story</h2>
     <p class="sub">Type to filter · <kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
-    <input type="search" id="paletteInput" placeholder="Search 30 stories by title, key or epic…" aria-label="Search stories" />
+    <label class="flabel" for="paletteInput">Search stories</label><input type="search" id="paletteInput" placeholder="Search stories by title, key or epic…" />
     <div style="height:10px"></div>
     <div id="paletteList"></div>
   </div>
@@ -1176,6 +1190,16 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
       <button class="btn soft" id="aiSaveBtn">Save</button>
       <button class="btn" id="aiRemoveBtn">Remove key</button>
       <button class="btn" id="aiCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <div class="modal" style="max-width:480px;width:min(480px,92vw)">
+    <h2 id="confirmTitle" style="margin:0 0 4px">Reset demo data?</h2>
+    <p class="sub" id="confirmBody" style="margin:0 0 14px">This replaces the stories, personas, glossary, comments and revision history saved in this browser with the seeded demo queue. Your AI key setting stays as it is. This cannot be undone.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn" id="confirmCancelBtn">Keep my data</button>
+      <button class="btn-primary" id="confirmResetBtn">Reset demo data</button>
     </div>
   </div>
 </div>
@@ -1313,6 +1337,7 @@ S("SF-130","Warehouse barcode scanning for dispatch","warehouse picker","scan pa
  ["a picker scans a parcel barcode","the parcel belongs to the current dispatch batch","it is marked dispatched with a success beep"],
  ["a parcel from another batch is scanned","the scan registers","a warning names the correct batch"]],"Handheld scanners are stuck in procurement — purchase order not yet approved.")
 ];
+stories[3].approved=true; /* SF-104 — matches revision history "SF-104 approved" */
 
 var personas=[
  {name:"returning shopper",goal:"Reorder in under two minutes on a phone"},
@@ -1396,8 +1421,13 @@ function selected(){return story(state.selectedId)||stories[0];}
 function counts(){var c={all:stories.length,ready:0,fixable:0,blocked:0,approved:0};
   stories.forEach(function(s){c[s.st]++;if(s.approved)c.approved++;});return c;}
 var toastTimer=null;
-function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on");},3200);}
+function toast(msg,undoFn){var t=$("toast");t.innerHTML="";
+  var span=document.createElement("span");span.textContent=msg;t.appendChild(span);
+  if(undoFn){var b=document.createElement("button");b.type="button";b.className="toast-undo";b.textContent="Undo";
+    b.addEventListener("click",function(){clearTimeout(toastTimer);t.classList.remove("on");undoFn();});
+    t.appendChild(b);}
+  t.classList.add("on");clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("on");},undoFn?7000:3200);}
 function logRevision(text){var now=new Date();
   var hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0");
   revisions.unshift({when:"Today "+hh+":"+mm,text:text});renderRevisions();}
@@ -1411,12 +1441,16 @@ function vagueHits(s){var hay=(s.t+" "+s.g+" "+s.b).toLowerCase();
   return VAGUE.filter(function(w){return hay.indexOf(w)>-1;});}
 function duplicateOf(s){var norm=function(x){return x.toLowerCase().replace(/[^a-z ]/g,"").split(" ").filter(function(w){return w.length>3;});};
   var mine=norm(s.t);var best=null,bestScore=0;
-  stories.forEach(function(o){if(o.id===s.id||o.id>s.id)return;var theirs=norm(o.t);
+  stories.forEach(function(o){if(o.id===s.id||o.id>s.id)return;if(s.splitGroup&&o.splitGroup===s.splitGroup)return;var theirs=norm(o.t);
     var shared=mine.filter(function(w){return theirs.indexOf(w)>-1;}).length;
     var score=shared/Math.max(mine.length,theirs.length);
     if(score>bestScore){bestScore=score;best=o;}});
   return bestScore>=0.6?best:null;}
+function placeholderHits(s){var hay=[s.t,s.g,s.b].concat(s.ac.reduce(function(a,c){return a.concat(c);},[])).join(" ");
+  return hay.match(/\[[^\]\n]{1,60}\]/g)||[];}
 function issuesFor(s){var out=[];
+  var ph=placeholderHits(s);
+  if(ph.length)out.push({level:"err",kind:"placeholder",msg:"Unfilled placeholder "+ph.slice(0,2).join(", ")+" — replace the [brackets] with the real detail before this can be ready.",fix:{label:"Jump to the placeholder",action:"brackets"}});
   if(s.st==="blocked"&&s.blocker)out.push({level:"err",kind:"blocker",msg:"Blocked: "+s.blocker,fix:null});
   var dup=duplicateOf(s);
   if(dup)out.push({level:"warn",kind:"duplicate",msg:"Possible duplicate of "+dup.id+" “"+dup.t+"”. Merge or differentiate before sprint planning.",fix:{label:"Mark merged into "+dup.id,action:"merge",arg:dup.id}});
@@ -1429,7 +1463,7 @@ function issuesFor(s){var out=[];
   if(s.p==="user"||s.p==="the user")out.push({level:"warn",kind:"generic-persona",msg:"Persona “"+s.p+"” is generic. Pick a remembered persona so trade-offs get concrete.",fix:{label:"Use “returning shopper”",action:"persona"}});
   if(s.t.trim().split(" ").length<=2)out.push({level:"warn",kind:"thin-title",msg:"Title is too thin to triage from a backlog list.",fix:{label:"Expand title from goal",action:"title"}});
   return out;}
-function invest(s){var vh=vagueHits(s).length;
+function invest(s){var vh=vagueHits(s).length;var ph=placeholderHits(s).length;
   var clamp=function(n){return Math.max(8,Math.min(100,Math.round(n)));};
   var seed=0;for(var i=0;i<s.id.length;i++)seed+=s.id.charCodeAt(i)*(i+3);
   var jit=function(k){return ((seed*(k+2))%9)-4;};
@@ -1437,18 +1471,64 @@ function invest(s){var vh=vagueHits(s).length;
   var acAvg=s.ac.length?acChars/s.ac.length:0;
   var inv={
    Independent:clamp((s.st==="blocked"?36:90-(duplicateOf(s)?32:0))+jit(1)),
-   Negotiable:clamp(88-vh*10-Math.max(0,s.t.length-70)/6+jit(2)),
+   Negotiable:clamp(88-vh*10-ph*8-Math.max(0,s.t.length-70)/6+jit(2)),
    Valuable:clamp((s.b&&s.b.trim().length>=8?72+Math.min(22,s.b.length/3)-vh*6:36)+jit(3)),
-   Estimable:clamp((s.ac.length===0?34:70+s.ac.length*6-vh*7)+jit(4)),
+   Estimable:clamp((s.ac.length===0?34:70+s.ac.length*6-vh*7-ph*12)+jit(4)),
    Small:clamp(102-s.pts*5.2+jit(5)),
    Testable:clamp((s.ac.length>=3?88:s.ac.length===2?80:s.ac.length===1?50:14)+Math.min(8,acAvg/28)+jit(6))};
   var vals=Object.keys(inv).map(function(k){return inv[k];});
   inv._score=Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length);
   return inv;}
 function verdict(s,score){if(s.st==="blocked")return["Blocked, but well-shaped","Clear the blocker and this is sprint-ready."];
-  if(score>=82)return["Ready for sprint planning","INVEST holds up. Approve it and push when ready."];
+  var warns=issuesFor(s).filter(function(it){return it.level==="warn";}).length;
+  var errs=issuesFor(s).filter(function(it){return it.level==="err";}).length;
+  if(s.st==="ready"&&s.ac.length>0&&errs===0&&warns>0)return["Ready with warnings",warns+" warning"+(warns===1?"":"s")+" — warnings do not block approval. Approve it and push when ready, or fix them first."];
+  if(score>=82&&s.ac.length>0&&placeholderHits(s).length===0)return["Ready for sprint planning","INVEST holds up. Approve it and push when ready."];
   if(score>=62)return["Close — a few fixes left","Work the validator findings below; each has a one-tap fix."];
   return["Needs refinement","This would stall in sprint planning. Start with the findings below."];}
+
+/* ================= approval gate =================
+   Softened 2027-01-01 at Balaji's choice: warning-severity findings never
+   block approval; error-severity findings (incl. unfilled [brackets],
+   blockers, no acceptance criteria) and readiness != Ready do. */
+function approvalWarnings(s){return issuesFor(s).filter(function(it){return it.level==="warn";});}
+function warningSuffix(s){var n=approvalWarnings(s).length;
+  return n?" with "+n+" warning"+(n===1?"":"s"):"";}
+function approvalBlockers(s){var out=[];
+  issuesFor(s).forEach(function(it){if(it.level==="err")out.push(it.msg);});
+  if(s.ac.length===0&&!out.some(function(m){return /acceptance criteria/i.test(m);}))
+    out.push("no acceptance criteria");
+  if(s.blocker&&s.st!=="blocked")out.push("Blocked: "+s.blocker);
+  if(s.st!=="ready")out.push("readiness is "+s.st+", not Ready");
+  return out;}
+function canApprove(s){return approvalBlockers(s).length===0;}
+function gateNoteText(s){var b=s.approved?[]:approvalBlockers(s);var w=approvalWarnings(s).length;
+  if(b.length)return "Gate: "+b[0];
+  if(w)return "Gate passes with "+w+" warning"+(w===1?"":"s")+" — warnings do not block approval";
+  return "";}
+function updateGateNote(){var el=$("gateNote");if(!el)return;
+  var txt=gateNoteText(selected());el.textContent=txt;el.style.display=txt?"":"none";}
+function approveStory(s){
+  if(s.approved)return true;
+  var blockers=approvalBlockers(s);
+  if(blockers.length){
+    toast("Cannot approve "+s.id+" yet — "+blockers[0].replace(/\.$/,"")+". Fix it in Quality, then approve.");
+    if(state.view!=="studio"||state.selectedId!==s.id){selectStory(s.id,false);switchView("studio",{focusHeading:false});}
+    setInspector(true);
+    var h=$("inspFindHead");if(h){h.setAttribute("tabindex","-1");h.focus();}
+    return false;}
+  s.approved=true;return true;}
+function bulkApprove(){
+  var pending=stories.filter(function(s){return s.st==="ready"&&!s.approved;});
+  var ok=pending.filter(canApprove);
+  var warnings=ok.reduce(function(n,s){return n+approvalWarnings(s).length;},0);
+  var withWarnings=ok.filter(function(s){return approvalWarnings(s).length>0;}).length;
+  ok.forEach(function(s){s.approved=true;});
+  return {approved:ok.length,skipped:pending.length-ok.length,warnings:warnings,withWarnings:withWarnings};}
+function bulkApproveToast(r){
+  toast(r.approved+" ready stor"+(r.approved===1?"y":"ies")+" approved"+
+    (r.warnings?" ("+r.withWarnings+" with "+r.warnings+" warning"+(r.warnings===1?"":"s")+" — warnings do not block)":"")+
+    (r.skipped?"; "+r.skipped+" skipped — still failing the gate (errors or no criteria)":" — gate passed for all"));}
 
 /* ================= chrome: counts, nav, theme ================= */
 function renderCounts(){var c=counts();
@@ -1460,22 +1540,36 @@ function renderCounts(){var c=counts();
   $("sideSummary").textContent=c.all+" stories · "+c.ready+" ready";
   $("railSub").textContent=c.all+" stories · "+c.ready+" ready · Sprint 16";
   $("studioSummary").textContent=c.ready+" ready · "+c.fixable+" fixable · "+c.blocked+" blocked — Sprint 16";
-  $("queueToggleCount").textContent=c.all;}
-function switchView(v){state.view=v;
+  $("queueToggleCount").textContent=c.all;
+  var pi=$("paletteInput");if(pi)pi.placeholder="Search "+c.all+" stories by title, key or epic…";
+  var seedRev=revisions.filter(function(r){return /^Validator re-run — 20 findings/.test(r.text);})[0];
+  if(seedRev){var fb=stories.filter(function(s){return s.st!=="ready";})
+      .reduce(function(n,s){return n+issuesFor(s).length;},0);
+    seedRev.text="Validator re-run — "+fb+" findings across "+c.fixable+" fixable and "+c.blocked+" blocked stories.";}}
+var VIEW_TITLES={studio:"Story Studio",queue:"Queue",validator:"Validator",templates:"Templates",
+  splitter:"Epic splitter",memory:"Personas & glossary",review:"Approvals",push:"Push targets",landing:"Landing"};
+function switchView(v,opts){state.view=v;
+  document.title=(VIEW_TITLES[v]||v)+" · SpecForge";
   document.querySelectorAll(".view").forEach(function(el){el.classList.toggle("on",el.id==="view-"+v);});
-  document.querySelectorAll(".nav-item").forEach(function(el){el.classList.toggle("active",el.getAttribute("data-view")===v);});
+  document.querySelectorAll(".nav-item").forEach(function(el){
+    var on=el.getAttribute("data-view")===v;el.classList.toggle("active",on);
+    if(on)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");});
   if(v==="queue")renderQueueView();
   if(v==="validator")renderValidator();
   if(v==="review")renderReview();
   if(v==="push")renderPush();
-  window.scrollTo({top:0,behavior:"smooth"});}
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(!opts||opts.focusHeading!==false){
+    var h=document.querySelector("#view-"+v+" h1");
+    if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}}
 document.querySelectorAll(".nav-item").forEach(function(el){
   el.addEventListener("click",function(){switchView(el.getAttribute("data-view"));});});
 $("collapseBtn").addEventListener("click",toggleCollapse);
 function toggleCollapse(){var sh=$("shell");sh.classList.toggle("collapsed");
   var collapsed=sh.classList.contains("collapsed");
   $("collapseBtn").innerHTML='<span class="ic">'+sfIcon("chev")+'</span><span class="lbl">'+(collapsed?"Expand":"Collapse")+"</span>";
-  $("collapseBtn").title=collapsed?"Expand sidebar ( [ )":"Collapse sidebar ( [ )";}
+  $("collapseBtn").title=collapsed?"Expand sidebar ( [ )":"Collapse sidebar ( [ )";
+  $("collapseBtn").setAttribute("aria-expanded",String(!collapsed));}
 function applyTheme(t){state.theme=t;document.documentElement.setAttribute("data-theme",t);
   $("themeBtn").innerHTML=(t==="dark"?sfIcon("sun")+" Porcelain light":sfIcon("moon")+" Neutral dark");
   $("themeBtn").title=t==="dark"?"Switch to Porcelain light theme":"Switch to neutral dark theme";}
@@ -1579,8 +1673,8 @@ function renderEditorInner(){var s=selected();var box=$("editorCard");
        st.charAt(0).toUpperCase()+st.slice(1)+"</button>";}).join("")+"</div></div>"+
    "</div></div>"+
    '<div class="disclosure-row">'+
-   '<button class="text-btn" data-disclosure="narrativeFields" data-state="narrativeOpen" aria-expanded="'+state.narrativeOpen+'">'+(state.narrativeOpen?"Done editing narrative":"Edit narrative")+'</button>'+
-   '<button class="text-btn" data-disclosure="detailsFields" data-state="detailsOpen" aria-expanded="'+state.detailsOpen+'">'+(state.detailsOpen?"Hide details":"Details · owner, points, readiness")+'</button>'+
+   '<button class="text-btn" data-disclosure="narrativeFields" data-state="narrativeOpen" aria-expanded="'+state.narrativeOpen+'" aria-controls="narrativeFields">'+(state.narrativeOpen?"Done editing narrative":"Edit narrative")+'</button>'+
+   '<button class="text-btn" data-disclosure="detailsFields" data-state="detailsOpen" aria-expanded="'+state.detailsOpen+'" aria-controls="detailsFields">'+(state.detailsOpen?"Hide details":"Details · owner, points, readiness")+'</button>'+
    "</div>"+
    '<div class="ac-head"><h3>Acceptance criteria</h3><span class="meta-text">'+s.ac.length+'</span><span class="sp"></span>'+
    '<button class="text-btn" id="acAddBtn">+ Add criterion</button></div>'+acHtml+
@@ -1588,6 +1682,7 @@ function renderEditorInner(){var s=selected();var box=$("editorCard");
    (s.approved?'<button class="btn green-soft" id="approveBtn"><span class="swap-ic">'+sfIcon("check")+'</span>Approved — undo</button>'
               :'<button class="btn-primary" id="approveBtn">Approve for sprint</button>')+
    '<button class="btn" id="saveBtn"><span class="swap-ic">'+sfIcon("check")+'</span>Save revision</button>'+
+   '<span class="gate-note" id="gateNote"'+(gateNoteText(s)?"":' style="display:none"')+'>'+esc(gateNoteText(s))+'</span>'+
    '<span class="hint"><kbd>J</kbd> / <kbd>K</kbd> next story · <kbd>Q</kbd> queue · <kbd>I</kbd> quality</span></div>';
   $("edTitle").addEventListener("input",function(){s.t=this.value;renderRail();renderInspector();});
   $("edPersona").addEventListener("change",function(){s.p=this.value;renderEditor();renderInspector();toast("Persona set to “"+s.p+"”");});
@@ -1606,8 +1701,11 @@ function renderEditorInner(){var s=selected();var box=$("editorCard");
   box.querySelectorAll("[data-ac]").forEach(function(ta){ta.addEventListener("input",function(){
     var parts=this.getAttribute("data-ac").split(":");s.ac[+parts[0]][+parts[1]]=this.value;renderInspector();});});
   box.querySelectorAll("[data-ac-del]").forEach(function(b){b.addEventListener("click",function(){
-    s.ac.splice(+b.getAttribute("data-ac-del"),1);renderEditor();renderInspector();renderRail();
-    toast("Criterion removed from "+s.id);});});
+    var idx=+b.getAttribute("data-ac-del");var removed=s.ac.splice(idx,1)[0];
+    renderEditor();renderInspector();renderRail();
+    toast("Criterion "+(idx+1)+" removed from "+s.id,function(){
+      s.ac.splice(Math.min(idx,s.ac.length),0,removed);
+      renderEditor();renderInspector();renderRail();toast("Criterion restored on "+s.id);});});});
   var addAc=function(){s.ac.push(["the precondition holds","the persona acts","the observable outcome happens"]);
     renderEditor();renderInspector();renderRail();
     var tas=box.querySelectorAll("[data-ac]");if(tas.length)tas[tas.length-3].focus();};
@@ -1640,17 +1738,23 @@ function renderEditor(){
   if(window.scrollY!==sy)window.scrollTo(0,sy);
 }
 function duplicateStory(s){var copy=JSON.parse(JSON.stringify(s));
-  copy.id="SF-"+(state.nextId++);copy.t=s.t+" (copy)";copy.approved=false;
+  copy.id="SF-"+(state.nextId++);copy.t=s.t+" (copy)";copy.approved=false;delete copy.splitGroup;
   stories.unshift(copy);state.selectedId=copy.id;
   renderRail();renderEditor();renderInspector();renderCounts();
   toast("Duplicated as "+copy.id+" — validator will flag the pair until you differentiate");
   logRevision(s.id+" duplicated as "+copy.id+".");}
-function toggleApprove(s){s.approved=!s.approved;
+function toggleApprove(s){
+  if(s.approved){s.approved=false;
+    renderEditor();renderInspector();renderRail();renderCounts();
+    if(state.view==="review")renderReview();
+    toast(s.id+" approval withdrawn");
+    logRevision(s.id+" approval withdrawn by Balaji Palani.");return;}
+  if(!approveStory(s))return;
   renderEditor();renderInspector();renderRail();renderCounts();
-  if(s.approved){var ab=$("approveBtn");if(ab)ab.classList.add("stamp");}
+  var ab=$("approveBtn");if(ab)ab.classList.add("stamp");
   if(state.view==="review")renderReview();
-  toast(s.approved?s.id+" approved for Sprint 16":s.id+" approval withdrawn");
-  logRevision(s.id+(s.approved?" approved":" approval withdrawn")+" by Balaji Palani.");}
+  toast(s.id+" approved for Sprint 16"+warningSuffix(s));
+  logRevision(s.id+" approved by Balaji Palani"+warningSuffix(s)+".");}
 
 /* ================= studio: inspector ================= */
 var _inspStory=null,_inspScore=null,_inspIssueSig=null;
@@ -1717,12 +1821,28 @@ function renderInspector(){var s=selected();var inv=invest(s);var score=inv._sco
     setTimeout(function(){chk.innerHTML="";},1400);
   }
   _inspStory=s.id;_inspScore=score;
+  updateGateNote();
 }
 function applyFix(s,issue){if(!issue||!issue.fix)return;var a=issue.fix.action;
   if(a==="merge"){var target=story(issue.fix.arg);
+    var mergeIdx=stories.indexOf(s);
     stories=stories.filter(function(x){return x.id!==s.id;});
-    state.selectedId=target.id;toast(s.id+" merged into "+target.id+" — queue now "+stories.length);
+    state.selectedId=target.id;
+    toast(s.id+" merged into "+target.id+" — queue now "+stories.length,function(){
+      stories.splice(Math.min(mergeIdx,stories.length),0,s);state.selectedId=s.id;
+      renderRail();renderEditor();renderInspector();renderCounts();
+      toast(s.id+" restored from the merge");});
     logRevision(s.id+" merged into "+target.id+" as a duplicate.");}
+  else if(a==="brackets"){
+    if(state.view!=="studio"||state.selectedId!==s.id){selectStory(s.id,false);switchView("studio",{focusHeading:false});}
+    var fields=[$("edTitle"),$("edGoal"),$("edBenefit")].concat(
+      Array.prototype.slice.call(document.querySelectorAll("[data-ac]")));
+    for(var fi=0;fi<fields.length;fi++){var f=fields[fi];if(!f)continue;
+      var m=f.value.match(/\[[^\]\n]{1,60}\]/);
+      if(m){if(f.id==="edGoal"||f.id==="edBenefit"){state.narrativeOpen=true;renderEditor();f=$(f.id);}
+        f.focus();try{f.setSelectionRange(m.index,m.index+m[0].length);}catch(e){}
+        toast("Replace "+m[0]+" with the real detail");break;}}
+    return;}
   else if(a==="devague"){var reps=[["faster","in under 60 seconds"],["easier","without assistance"],["easy","in one tap"],
       ["quickly","within 2 seconds"],["quick","one-tap"],["better","measurably higher"],["improve","raise"],
       ["gracefully","with a retry that preserves input"],["seamless","in one step"],["intuitive","without a tutorial"],
@@ -1865,11 +1985,13 @@ function runSplit(){var title=$("epicTitle").value.trim()||"Untitled epic";
    '<span style="font-size:12.5px;color:var(--muted)">They land as fixable drafts with starter criteria.</span>';
   $("splitAddBtn").addEventListener("click",function(){
     var personaNow=$("epicPersona").value;
+    var splitGroup="split-"+state.nextId+"-"+title;
     var created=state.splitDraft.map(function(sl){
       var s=S("SF-"+(state.nextId++),sl.t,personaNow,sl.note,"this slice ships value on its own",
         sl.pts,"fixable","Platform","BP",
         [["the "+personaNow+" starts this slice","they complete the main action","the outcome is confirmed on screen"],
          ["something goes wrong mid-flow","they retry","input is preserved and no duplicate is created"]]);
+      s.splitGroup=splitGroup;
       stories.unshift(s);return s;});
     state.selectedId=created[created.length-1].id;
     renderRail();renderEditor();renderInspector();renderCounts();switchView("studio");
@@ -1892,12 +2014,18 @@ function renderMemory(){$("personaSub").textContent=personas.length+" remembered
     return '<div class="list-item"><div class="grow"><h4>'+esc(g.term)+"</h4><p>"+esc(g.def)+"</p></div>"+
     '<button class="btn small" data-term-del="'+i+'" title="Forget term '+esc(g.term)+'">Forget</button></div>';}).join("");
   document.querySelectorAll("[data-persona-del]").forEach(function(b){b.addEventListener("click",function(){
-    var p=personas.splice(+b.getAttribute("data-persona-del"),1)[0];
+    var idx=+b.getAttribute("data-persona-del");var p=personas.splice(idx,1)[0];
     renderMemory();fillPersonaSelect($("epicPersona"));renderEditor();
-    toast("Forgot persona “"+p.name+"” — existing stories keep their text");});});
+    toast("Forgot persona “"+p.name+"” — existing stories keep their text",function(){
+      personas.splice(Math.min(idx,personas.length),0,p);
+      renderMemory();fillPersonaSelect($("epicPersona"));renderEditor();
+      toast("Persona “"+p.name+"” remembered again");});});});
   document.querySelectorAll("[data-term-del]").forEach(function(b){b.addEventListener("click",function(){
-    var g=glossary.splice(+b.getAttribute("data-term-del"),1)[0];
-    renderMemory();toast("Forgot glossary term “"+g.term+"”");});});}
+    var idx=+b.getAttribute("data-term-del");var g=glossary.splice(idx,1)[0];
+    renderMemory();
+    toast("Forgot glossary term “"+g.term+"”",function(){
+      glossary.splice(Math.min(idx,glossary.length),0,g);renderMemory();
+      toast("Glossary term “"+g.term+"” remembered again");});});});}
 $("addPersonaBtn").addEventListener("click",function(){
   var name=$("newPersonaName").value.trim().toLowerCase(),goal=$("newPersonaGoal").value.trim();
   if(!name){toast("Name the persona first — e.g. “warehouse picker”");$("newPersonaName").focus();return;}
@@ -1935,16 +2063,18 @@ function renderReview(){var s=selected();var c=counts();
   $("approvalList").innerHTML=ready.length?ready.map(function(x){
     return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
     '<div class="grow"><h4>'+esc(x.t)+' <span class="story-key">'+x.id+'</span></h4>'+
-    "<p>"+x.pts+" pts · INVEST "+invest(x)._score+" · "+esc(OWNERS[x.owner])+"</p></div>"+
-    (x.approved?'<span class="status-text ready">✓ Approved</span>'
+    "<p>"+x.pts+" pts · INVEST "+invest(x)._score+" · "+esc(OWNERS[x.owner])+"</p>"+
+    (!x.approved&&approvalBlockers(x).length?'<p class="gate-note">Gate: '+esc(approvalBlockers(x)[0])+"</p>"
+     :approvalWarnings(x).length?'<p class="gate-note">Gate passes with '+approvalWarnings(x).length+' warning'+(approvalWarnings(x).length===1?"":"s")+' — warnings do not block approval</p>':"")+"</div>"+
+    (x.approved?'<span class="status-text ready">✓ Approved'+esc(warningSuffix(x))+'</span>'
                :'<button class="btn small green-soft" data-approve="'+x.id+'">Approve</button>')+
     '<button class="btn small" data-changes="'+x.id+'">Request changes</button></div>';}).join("")
    :'<div class="empty"><div class="big">✓</div><h3>No ready stories</h3><p>Fix the fixable queue and approvals will appear here.</p><button class="btn soft small" id="approvalEmptyBtn">Open the queue</button></div>';
   if($("approvalEmptyBtn"))$("approvalEmptyBtn").addEventListener("click",function(){switchView("queue");});
   $("approvalList").querySelectorAll("[data-approve]").forEach(function(b){b.addEventListener("click",function(){
-    var x=story(b.getAttribute("data-approve"));x.approved=true;
+    var x=story(b.getAttribute("data-approve"));if(!approveStory(x))return;
     renderReview();renderCounts();renderRail();if(x.id===state.selectedId){renderEditor();renderInspector();}
-    toast(x.id+" approved for Sprint 16");logRevision(x.id+" approved by Balaji Palani.");});});
+    toast(x.id+" approved for Sprint 16"+warningSuffix(x));logRevision(x.id+" approved by Balaji Palani"+warningSuffix(x)+".");});});
   $("approvalList").querySelectorAll("[data-changes]").forEach(function(b){b.addEventListener("click",function(){
     var x=story(b.getAttribute("data-changes"));x.approved=false;x.st="fixable";
     renderReview();renderCounts();renderRail();if(x.id===state.selectedId){renderEditor();renderInspector();}
@@ -1969,13 +2099,13 @@ function renderPush(){$("targetGrid").innerHTML=pushTargets.map(function(t){
     state.pushTarget=b.getAttribute("data-target");renderPush();
     toast("Push target: "+pushTargets.filter(function(t){return t.id===state.pushTarget;})[0].name+" (mock)");});});
   var c=counts();var target=pushTargets.filter(function(t){return t.id===state.pushTarget;})[0];
-  var eligible=stories.filter(function(s){return s.st==="ready"&&s.approved;});
-  var readyUnapproved=stories.filter(function(s){return s.st==="ready"&&!s.approved;});
+  var eligible=stories.filter(function(s){return s.approved&&canApprove(s);});
+  var readyUnapproved=stories.filter(function(s){return s.st==="ready"&&!(s.approved&&canApprove(s));});
   var logHtml=state.pushLog.length?'<h3 style="margin:18px 0 8px;font-size:15px">Push log (this session)</h3>'+
     state.pushLog.map(function(l){return '<div class="list-item"><span>'+(l.ok?"✓":"✕")+'</span><div class="grow"><p style="color:var(--ink)">'+esc(l.text)+"</p></div></div>";}).join(""):"";
   $("pushPanel").innerHTML="<h2>Push to "+target.name+' <span class="mock-badge">Mock push</span></h2>'+
    '<p class="sub">'+eligible.length+" approved ready stor"+(eligible.length===1?"y":"ies")+" will be created in "+target.name+
-   ". "+readyUnapproved.length+" ready but unapproved, "+c.fixable+" fixable and "+c.blocked+" blocked stay behind the gate.</p>"+
+   ". "+readyUnapproved.length+" ready but not approved through the gate, "+c.fixable+" fixable and "+c.blocked+" blocked stay behind the gate.</p>"+
    (eligible.length?eligible.map(function(s){return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
      '<div class="grow"><h4>'+esc(s.t)+' <span class="story-key">'+s.id+'</span></h4><p>'+s.pts+" pts · "+s.ac.length+" criteria · "+esc(s.epic)+"</p></div>"+
      '<span class="story-key">→ '+target.keyPrefix+"···</span></div>";}).join("")
@@ -1992,9 +2122,10 @@ function renderPush(){$("targetGrid").innerHTML=pushTargets.map(function(t){
   if($("pushFailToggle"))$("pushFailToggle").addEventListener("change",function(){state.pushFailArmed=this.checked;
     toast(this.checked?"Next push will fail once — retry path armed":"Failure simulation off");});
   if($("approveAllBtn"))$("approveAllBtn").addEventListener("click",function(){
-    stories.forEach(function(s){if(s.st==="ready")s.approved=true;});
+    var r=bulkApprove();
     renderPush();renderCounts();renderRail();renderEditor();renderInspector();
-    toast("All ready stories approved");logRevision("All ready stories approved in bulk.");});
+    bulkApproveToast(r);
+    logRevision("Bulk approval: "+r.approved+" approved"+(r.warnings?" ("+r.warnings+" warnings across "+r.withWarnings+" stories)":"")+", "+r.skipped+" skipped at the gate.");});
   if($("pushBtn"))$("pushBtn").addEventListener("click",function(){runPush(target,eligible);});}
 function runPush(target,eligible){var btn=$("pushBtn");btn.disabled=true;
   $("pushProgress").style.display="block";
@@ -2032,46 +2163,72 @@ function newStory(){var s=S("SF-"+(state.nextId++),"Untitled story — name the 
   logRevision(s.id+" created blank in Story Studio.");
   var t=$("edTitle");if(t){t.focus();t.select();}}
 $("newStoryBtn").addEventListener("click",newStory);
-function openPalette(){$("paletteOverlay").classList.add("on");$("paletteInput").value="";
-  state.paletteIdx=0;renderPalette("");setTimeout(function(){$("paletteInput").focus();},30);}
-function closeOverlays(){["paletteOverlay","keysOverlay","gateOverlay","aiOverlay"].forEach(function(id){
-  var ov=$(id);if(!ov.classList.contains("on"))return;
-  if(sfReduced()){ov.classList.remove("on");return;}
-  ov.classList.add("closing");
-  setTimeout(function(){ov.classList.remove("on","closing");},120);});}
+var _overlayTrigger=null,_overlayOpenId=null;
+function openOverlay(id,trigger,focusSel){var ov=$(id);if(!ov)return;
+  if(_overlayOpenId!==id)_overlayTrigger=trigger||document.activeElement;
+  _overlayOpenId=id;ov.classList.remove("closing");ov.classList.add("on");
+  setTimeout(function(){
+    var f=focusSel?ov.querySelector(focusSel)
+      :ov.querySelector("input,textarea,select,button:not([disabled])");
+    if(f)f.focus();},30);}
+function closeOverlays(restore){var was=_overlayOpenId;_overlayOpenId=null;
+  ["paletteOverlay","keysOverlay","gateOverlay","aiOverlay","confirmOverlay"].forEach(function(id){
+    var ov=$(id);if(!ov||!ov.classList.contains("on"))return;
+    if(sfReduced()){ov.classList.remove("on");return;}
+    ov.classList.add("closing");
+    setTimeout(function(){ov.classList.remove("on","closing");},120);});
+  if(restore!==false&&was&&_overlayTrigger){
+    var trig=_overlayTrigger;
+    if(!document.contains(trig)&&trig.id)trig=document.getElementById(trig.id);
+    if(trig&&document.contains(trig))trig.focus({preventScroll:true});}
+  _overlayTrigger=null;}
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Tab"||!_overlayOpenId)return;
+  var ov=$(_overlayOpenId);if(!ov||!ov.classList.contains("on"))return;
+  var f=Array.prototype.filter.call(
+    ov.querySelectorAll("button,input,textarea,select,a[href]"),
+    function(el){return !el.disabled&&el.offsetParent!==null;});
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  else if(!ov.contains(document.activeElement)){e.preventDefault();first.focus();}
+},true);
+function openPalette(){openOverlay("paletteOverlay",document.activeElement,"#paletteInput");
+  $("paletteInput").value="";state.paletteIdx=0;renderPalette("");}
 function paletteMatches(q){q=q.toLowerCase();
   return stories.filter(function(s){return !q||(s.t+" "+s.id+" "+s.epic).toLowerCase().indexOf(q)>-1;}).slice(0,9);}
 function renderPalette(q){var list=paletteMatches(q);var box=$("paletteList");
   if(!list.length){box.innerHTML='<div class="empty"><div class="big">⌕</div><h3>No story matches “'+esc(q)+'”</h3><p>It may not exist yet.</p><button class="btn soft small" id="paletteCreate">+ Create it as a story</button></div>';
-    $("paletteCreate").addEventListener("click",function(){closeOverlays();newStory();});return;}
+    $("paletteCreate").addEventListener("click",function(){closeOverlays(false);newStory();});return;}
   if(state.paletteIdx>=list.length)state.paletteIdx=list.length-1;
   box.innerHTML=list.map(function(s,i){return '<button class="palette-item'+(i===state.paletteIdx?" sel":"")+
     '" data-open="'+s.id+'"><span class="dotst '+s.st+'"></span><span class="t">'+esc(s.t)+'</span>'+
     '<span class="story-key">'+s.id+"</span>"+statusText(s)+"</button>";}).join("");
   box.querySelectorAll("[data-open]").forEach(function(el){el.addEventListener("click",function(){
-    closeOverlays();selectStory(el.getAttribute("data-open"),false);switchView("studio");});});}
+    closeOverlays(false);selectStory(el.getAttribute("data-open"),false);switchView("studio");});});}
 $("searchBtn").addEventListener("click",openPalette);
 $("paletteInput").addEventListener("input",function(){state.paletteIdx=0;renderPalette(this.value);});
 $("paletteInput").addEventListener("keydown",function(e){
   var list=paletteMatches(this.value);
   if(e.key==="ArrowDown"){e.preventDefault();state.paletteIdx=Math.min(list.length-1,state.paletteIdx+1);renderPalette(this.value);}
   else if(e.key==="ArrowUp"){e.preventDefault();state.paletteIdx=Math.max(0,state.paletteIdx-1);renderPalette(this.value);}
-  else if(e.key==="Enter"&&list[state.paletteIdx]){closeOverlays();
+  else if(e.key==="Enter"&&list[state.paletteIdx]){closeOverlays(false);
     selectStory(list[state.paletteIdx].id,false);switchView("studio");}});
 document.querySelectorAll(".overlay").forEach(function(ov){
   ov.addEventListener("click",function(e){if(e.target===ov)closeOverlays();});});
-$("keysClose").addEventListener("click",closeOverlays);
+$("keysClose").addEventListener("click",function(){closeOverlays();});
 var VIEW_KEYS=["studio","queue","validator","templates","splitter","memory","review","push","landing"];
 document.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();return;}
   var tag=(e.target.tagName||"").toLowerCase();
   var typing=tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable;
-  if(e.key==="Escape"){closeOverlays();if(typing)e.target.blur();return;}
+  if(e.key==="Escape"){if(typing)e.target.blur();closeOverlays();return;}
   if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
   if(document.querySelector(".overlay.on"))return;
   var k=e.key.toLowerCase();
   if(k==="/"){e.preventDefault();openPalette();}
-  else if(k==="?"){$("keysOverlay").classList.add("on");}
+  else if(k==="?"){openOverlay("keysOverlay",document.activeElement,"#keysClose");}
   else if(k==="["){toggleCollapse();}
   else if(k==="q"){if(state.view!=="studio")switchView("studio");setQueue(!state.showQueue);}
   else if(k==="i"){if(state.view!=="studio")switchView("studio");setInspector(!state.showInspector);}
@@ -2093,14 +2250,16 @@ document.addEventListener("keydown",function(e){
 /* ================= declutter: panels, menus, disclosures ================= */
 function setQueue(show){state.showQueue=show;
   $("studioGrid").classList.toggle("show-queue",show);
-  $("queueToggle").setAttribute("aria-pressed",String(show));}
+  $("queueToggle").setAttribute("aria-pressed",String(show));
+  $("queueToggle").setAttribute("aria-expanded",String(show));}
 function setInspector(show){state.showInspector=show;
   $("studioGrid").classList.toggle("show-inspector",show);
-  $("inspectorToggle").setAttribute("aria-pressed",String(show));}
+  $("inspectorToggle").setAttribute("aria-pressed",String(show));
+  $("inspectorToggle").setAttribute("aria-expanded",String(show));}
 $("queueToggle").addEventListener("click",function(){setQueue(!state.showQueue);});
 $("inspectorToggle").addEventListener("click",function(){setInspector(!state.showInspector);});
 $("queueClose").addEventListener("click",function(){setQueue(false);});
-$("keysBtn").addEventListener("click",function(){$("keysOverlay").classList.add("on");});
+$("keysBtn").addEventListener("click",function(){openOverlay("keysOverlay",document.querySelector("header [data-menu-btn]"),"#keysClose");});
 function closeMenus(){document.querySelectorAll(".menu.open").forEach(function(m){
     if(sfReduced()){m.classList.remove("open");return;}
     m.classList.add("closing");
@@ -2124,13 +2283,37 @@ document.addEventListener("click",function(e){
     if(!wasOpen){menu.classList.remove("closing");menu.classList.add("open");btn.setAttribute("aria-expanded","true");}
     return;}
   if(e.target.closest(".menu select")||e.target.closest(".menu label"))return;
-  closeMenus();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenus();});
+  var menuItem=e.target.closest(".menu-item");
+  var menuBtn=menuItem?menuItem.closest(".menu-wrap").querySelector("[data-menu-btn]"):null;
+  closeMenus();
+  if(menuBtn&&menuItem.contains(document.activeElement))menuBtn.focus({preventScroll:true});});
+document.addEventListener("keydown",function(e){
+  var btn=e.target.closest?e.target.closest("[data-menu-btn]"):null;
+  var menu=e.target.closest?e.target.closest(".menu"):null;
+  if(btn&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();
+    var m=btn.parentElement.querySelector(".menu");closeMenus();
+    m.classList.remove("closing");m.classList.add("open");btn.setAttribute("aria-expanded","true");
+    var its=m.querySelectorAll(".menu-item");
+    var t=e.key==="ArrowDown"?its[0]:its[its.length-1];if(t)t.focus();return;}
+  if(menu&&menu.classList.contains("open")){
+    var items=Array.prototype.slice.call(menu.querySelectorAll(".menu-item"));
+    var idx=items.indexOf(document.activeElement);
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
+      var n=idx===-1?(e.key==="ArrowDown"?0:items.length-1)
+        :(e.key==="ArrowDown"?(idx+1)%items.length:(idx-1+items.length)%items.length);
+      items[n].focus();}
+    else if(e.key==="Home"){e.preventDefault();items[0].focus();}
+    else if(e.key==="End"){e.preventDefault();items[items.length-1].focus();}
+    else if(e.key==="Escape"){e.preventDefault();closeMenus();
+      var b=menu.parentElement.querySelector("[data-menu-btn]");if(b)b.focus();}
+    else if(e.key==="Tab"){closeMenus();}
+  }});
 
 /* ================= init ================= */
 fillPersonaSelect($("epicPersona"));
 renderTemplates();renderMemory();renderRail();renderEditor();renderInspector();
 renderCounts();renderRevisions();runSplit();
+document.title="Story Studio · SpecForge";
 </script>
 <script>
 "use strict";
@@ -2158,7 +2341,7 @@ $("badgeCopyBtn").addEventListener("click",function(){
   copyText(badgeSnippet(),"Badge markdown copied — paste it into a PR or doc");});
 $("badgeDownloadBtn").addEventListener("click",function(){
   var s=selected(),score=invest(s)._score;
-  var label=score>=82?"Ready":score>=62?"Close":"Needs work";
+  var label=(score>=82&&s.ac.length>0&&placeholderHits(s).length===0)?"Ready":score>=62?"Close":"Needs work";
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="340" height="44" viewBox="0 0 340 44">'+
     '<rect x="1" y="1" width="338" height="42" rx="21" fill="#000"/>'+
     '<g transform="translate(12 10) scale(0.375)" color="#fff" style="--logo-cut:#000">'+
@@ -2220,11 +2403,11 @@ $("jiraImportBtn").addEventListener("click",function(){
   logRevision("Imported 4 issues from Jira backlog (NW-512, NW-518, NW-521, NW-527).");
 });
 function apexPayload(){
-  var eligible=stories.filter(function(s){return s.st==="ready"&&s.approved;});
+  var eligible=stories.filter(function(s){return s.approved&&canApprove(s);});
   return {source:"SpecForge",target:"Apex Agile",sprint:"Sprint 16",
     exportedAt:new Date().toISOString(),
     stories:eligible.map(function(s){return{id:s.id,title:s.t,persona:s.p,goal:s.g,benefit:s.b,
-      points:s.pts,epic:s.epic,invest:invest(s)._score,
+      points:s.pts,epic:s.epic,invest:invest(s)._score,warnings:approvalWarnings(s).length,
       acceptanceCriteria:s.ac.map(function(ac){return{given:ac[0],when:ac[1],then:ac[2]};})};})};
 }
 function renderApexExport(){
@@ -2239,10 +2422,10 @@ function renderApexExport(){
     :'<div class="empty"><div class="big">⇪</div><h3>Export gate is closed</h3><p>Only approved, ready stories export — that is the point of the gate.</p>'+
      '<button class="btn soft small" id="apexApproveBtn">Approve all ready stories</button></div>';
   if($("apexApproveBtn"))$("apexApproveBtn").addEventListener("click",function(){
-    stories.forEach(function(s){if(s.st==="ready")s.approved=true;});
+    var r=bulkApprove();
     renderApexExport();renderCounts();renderRail();renderEditor();renderInspector();
-    toast("All ready stories approved — export gate open");
-    logRevision("All ready stories approved for Apex export.");});
+    bulkApproveToast(r);
+    logRevision("Bulk approval for Apex export: "+r.approved+" approved"+(r.warnings?" ("+r.warnings+" warnings across "+r.withWarnings+" stories)":"")+", "+r.skipped+" skipped at the gate.");});
 }
 $("apexExportBtn").addEventListener("click",function(){
   var p=apexPayload();
@@ -2549,7 +2732,8 @@ function downloadText(name,content,type){var a=document.createElement("a");
 function encodeShare(text){return "SF1:"+btoa(unescape(encodeURIComponent(text)));}
 function decodeShare(code){try{return decodeURIComponent(escape(atob(code.slice(4).trim())));}catch(e){return null;}}
 var STUDIO_KEY="specforge.studio.v1";
-function persistStudio(){store.set(STUDIO_KEY,{stories:stories,personas:personas,glossary:glossary,
+var _resetting=false;
+function persistStudio(){if(_resetting)return;store.set(STUDIO_KEY,{stories:stories,personas:personas,glossary:glossary,
  comments:comments,revisions:revisions,nextId:state.nextId,selectedId:state.selectedId});}
 (function restoreStudio(){var saved=store.get(STUDIO_KEY,null);
  if(saved&&saved.stories&&saved.stories.length){stories=saved.stories;personas=saved.personas||personas;
@@ -2582,25 +2766,28 @@ function gateAdd(autoFix){var a=gateAnalyze();if(!a||a.empty)return;
  stories.unshift(s);state.selectedId=s.id;
  var hist=store.get("specforge.history.v1",[]);hist.unshift({id:a.id,title:a.title,score:a.score,when:new Date().toISOString()});
  store.set("specforge.history.v1",hist.slice(0,50));
- renderRail();renderEditor();renderInspector();renderCounts();switchView("studio");closeOverlays();persistStudio();
+ if(placeholderHits(s).length)s.st="fixable";
+ renderRail();renderEditor();renderInspector();renderCounts();switchView("studio");closeOverlays(false);persistStudio();
  toast(s.id+" added from the gate — "+a.score+"/100"+(autoFix?"; Auto-Fix template applied, fill the [brackets]":""));
  logRevision(s.id+" imported via Gate at "+a.score+"/100"+(autoFix?" with Auto-Fix template":"")+".");}
 $("gatePresets").innerHTML=PRESETS.map(function(pr,i){
  return '<button class="btn soft small" data-preset="'+i+'">'+esc(pr.label)+' · '+esc(pr.sub)+"</button>";}).join("");
 $("gatePresets").querySelectorAll("[data-preset]").forEach(function(b){
  b.addEventListener("click",function(){$("gateText").value=PRESETS[+b.getAttribute("data-preset")].text;gateAnalyze();});});
-$("gateBtn").addEventListener("click",function(){closeMenus();$("gateOverlay").classList.add("on");
- setTimeout(function(){$("gateText").focus();},30);});
+$("gateBtn").addEventListener("click",function(){closeMenus();
+ openOverlay("gateOverlay",document.querySelector("header [data-menu-btn]"),"#gateText");});
 $("gateAnalyzeBtn").addEventListener("click",gateAnalyze);
 $("gateFixBtn").addEventListener("click",function(){gateAdd(true);});
-$("gateCloseBtn").addEventListener("click",closeOverlays);
+$("gateCloseBtn").addEventListener("click",function(){closeOverlays();});
 $("gateText").addEventListener("input",gateAnalyze);
 function openGateSettings(){closeMenus();var key=store.get("specforge.groqKey","");
  $("aiKeyState").textContent=key?"Key saved in this browser. AI Refine uses model: "+store.get("specforge.groqModel","llama-3.3-70b-versatile"):"No key saved — rule engine only.";
  $("groqKey").value="";$("groqModel").value=store.get("specforge.groqModel","llama-3.3-70b-versatile");
- $("aiOverlay").classList.add("on");}
+ var trig=document.activeElement;
+ if(!trig||trig.id==="aiKeyBtn"||trig===document.body)trig=document.querySelector("header [data-menu-btn]");
+ openOverlay("aiOverlay",trig,"#groqKey");}
 $("aiKeyBtn").addEventListener("click",openGateSettings);
-$("aiCloseBtn").addEventListener("click",closeOverlays);
+$("aiCloseBtn").addEventListener("click",function(){closeOverlays();});
 $("aiSaveBtn").addEventListener("click",function(){var key=$("groqKey").value.trim();
  if(key)store.set("specforge.groqKey",key);
  store.set("specforge.groqModel",$("groqModel").value.trim()||"llama-3.3-70b-versatile");
@@ -2633,7 +2820,10 @@ $("exportCsvBtn").addEventListener("click",function(){closeMenus();
  var rows=[["id","title","persona","goal","benefit","points","status","epic","owner","invest","approved"].join(",")]
   .concat(stories.map(function(s){return [s.id,s.t,s.p,s.g,s.b,s.pts,s.st,s.epic,OWNERS[s.owner],invest(s)._score,s.approved?"yes":"no"].map(cell).join(",");}));
  downloadText("specforge-queue.csv",rows.join("\n"),"text/csv");toast(stories.length+" stories exported as CSV");});
-$("resetDemoBtn").addEventListener("click",function(){closeMenus();store.del(STUDIO_KEY);
+$("resetDemoBtn").addEventListener("click",function(){closeMenus();
+ openOverlay("confirmOverlay",document.querySelector("header [data-menu-btn]"),"#confirmCancelBtn");});
+$("confirmCancelBtn").addEventListener("click",function(){closeOverlays();});
+$("confirmResetBtn").addEventListener("click",function(){closeOverlays(false);_resetting=true;store.del(STUDIO_KEY);
  toast("Demo data reset — reloading the seeded queue");setTimeout(function(){location.reload();},600);});
 renderRail();renderEditor();renderInspector();renderCounts();
 
