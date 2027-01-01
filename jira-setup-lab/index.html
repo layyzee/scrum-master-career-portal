@@ -78,8 +78,8 @@ p{margin:0}
 .toolbar .spacer{flex:1}
 .seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
 .seg button{
-  border:0;background:transparent;border-radius:7px;padding:5px 12px;min-height:32px;
-  font-size:13px;font-weight:550;color:var(--muted);white-space:nowrap;min-height:40px;
+  border:0;background:transparent;border-radius:7px;padding:5px 12px;
+  font-size:13px;font-weight:550;color:var(--muted);white-space:nowrap;min-height:44px;
 }
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .btn{
@@ -243,7 +243,7 @@ p{margin:0}
 .allgood{background:var(--good-bg);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:13.5px}
 .allgood b{color:var(--good)}
 details.passed{margin-top:10px;font-size:13px}
-details.passed summary{cursor:pointer;color:var(--muted);font-weight:550;padding:6px 0;min-height:32px}
+details.passed summary{cursor:pointer;color:var(--muted);font-weight:550;padding:10px 0;min-height:44px}
 details.passed ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
 details.passed li{margin:3px 0}
 .val-foot{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}
@@ -254,7 +254,7 @@ details.passed li{margin:3px 0}
 .column.over{border-color:var(--warn-line);background:var(--warn-bg)}
 .column .col-h{display:flex;align-items:center;gap:6px}
 .column .col-h input{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;
-  font-weight:600;font-size:14px;padding:4px 6px;min-height:32px}
+  font-weight:600;font-size:14px;padding:4px 6px;min-height:44px}
 .column .col-h input:hover,.column .col-h input:focus{background:var(--surface);border-color:var(--line2)}
 .wip{display:flex;align-items:center;gap:6px;margin:10px 0;font-size:12.5px;color:var(--muted)}
 .wip .stepper{display:flex;align-items:center;gap:2px;margin-left:auto}
@@ -262,13 +262,13 @@ details.passed li{margin:3px 0}
   border-radius:7px;font-size:15px;line-height:1;padding:0}
 .wip .val{font-family:var(--mono);font-size:13px;min-width:44px;text-align:center;color:var(--ink)}
 .wip .val.none{color:var(--warn);font-weight:650}
-.wip .clear{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:4px 2px;min-height:30px;white-space:nowrap}
+.wip .clear{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:4px 6px;min-height:44px;white-space:nowrap}
 .wip .stepper{flex:none}
 [data-hl]{scroll-margin-top:84px;scroll-margin-bottom:130px}
 .mapped{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line2);
   border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;font-weight:550}
-.chip button{border:0;background:none;color:var(--faint);width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;font-size:13px;line-height:1}
+.chip button{border:0;background:none;color:var(--faint);width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:13px;line-height:1}
 .chip button:hover{color:var(--bad);background:var(--bad-bg)}
 .column select{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:13px}
 .cards{margin-top:12px;display:grid;gap:8px}
@@ -291,7 +291,7 @@ details.passed li{margin:3px 0}
 .frow{display:grid;grid-template-columns:minmax(150px,1.4fr) 130px minmax(120px,1fr) 128px 40px;
   gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
 .frow.head{font-size:11.5px;font-weight:600;color:var(--muted);padding-bottom:6px}
-.frow input,.frow select{background:var(--surface);border:1px solid transparent;border-radius:7px;padding:6px 8px;width:100%;min-height:34px}
+.frow input,.frow select{background:var(--surface);border:1px solid transparent;border-radius:7px;padding:6px 8px;width:100%;min-height:44px}
 .frow input:hover,.frow input:focus,.frow select:hover,.frow select:focus{border-color:var(--line2)}
 .frow .req{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .iconbtn{border:0;background:none;color:var(--faint);width:44px;height:44px;min-height:44px;border-radius:8px;font-size:16px;padding:0}
@@ -355,7 +355,7 @@ details.passed li{margin:3px 0}
   display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;
   max-width:calc(100vw - 28px);
 }
-.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;padding:4px 2px;min-height:32px}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;padding:4px 8px;min-height:44px}
 .acp-tag{font-size:11.5px;font-weight:550;color:var(--faint);white-space:nowrap}
 .notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);
   border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13.5px}
@@ -493,8 +493,12 @@ footer.disclaimer a{color:var(--muted);font-weight:600}
   .demo-banner>span:nth-child(3){display:none}
   .demo-banner{padding:8px 10px}
   .toolbar-in{gap:6px;padding:8px 12px}
-  .toolbar .btn{min-height:40px}
-  .seg button{min-height:38px}
+  .toolbar .btn{min-height:44px}
+  .seg button{min-height:44px}
+  input,select,textarea{font-size:16px}
+  .tabs{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent)}
+  .tabs.at-end{-webkit-mask-image:none;mask-image:none}
+  .canvas{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
   .panel-h{flex-wrap:nowrap;padding:10px 14px}
   .panel-h .seg{margin-left:auto}
   .panel-h .seg button{padding:5px 12px}
@@ -521,6 +525,15 @@ footer.disclaimer a{color:var(--muted);font-weight:600}
   .panel-b{padding:13px}
   .canvas-col{padding:12px}
 }
+h1.brand{font-size:15px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.node .fault-pin{left:-9px;right:auto}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{
+  content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);font-size:12px;font-weight:550;padding:4px 9px;border-radius:6px;
+  white-space:nowrap;z-index:60;pointer-events:none}
+.demo-card h3:focus{outline:none}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
@@ -530,10 +543,10 @@ footer.disclaimer a{color:var(--muted);font-weight:600}
 
 <header class="toolbar">
   <div class="toolbar-in">
-    <div class="brand"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 64 64"><path d="M18 22h18M18 42h18M36 22v20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="22" r="7" fill="currentColor"/><circle cx="46" cy="42" r="7" fill="#7ee2b8"/><circle cx="18" cy="42" r="7" fill="currentColor" opacity=".65"/></svg></span>Jira Setup Lab</div>
+    <h1 class="brand"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 64 64"><path d="M18 22h18M18 42h18M36 22v20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="22" r="7" fill="currentColor"/><circle cx="46" cy="42" r="7" fill="#7ee2b8"/><circle cx="18" cy="42" r="7" fill="currentColor" opacity=".65"/></svg></span>Jira Setup Lab</h1>
     <div class="seg" role="group" aria-label="Template" id="templateSeg"></div>
     <div class="spacer"></div>
-    <button class="btn icon" id="undoBtn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">
+    <button class="btn icon" id="undoBtn" type="button" data-tip="Undo (Ctrl+Z)" aria-label="Undo">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
     </button>
     <button class="btn" id="resetBtn" type="button">Reset</button>
@@ -564,7 +577,7 @@ footer.disclaimer a{color:var(--muted);font-weight:600}
   <nav class="tabs" role="tablist" aria-label="Setup areas" id="tabs"></nav>
 
   <div class="main">
-    <section id="tabPanel" aria-live="off"></section>
+    <section id="tabPanel" role="tabpanel" tabindex="0" aria-labelledby="tab-workflow"></section>
 
     <aside class="validator" id="validator" aria-label="Setup validator">
       <button class="val-head" id="valHead" type="button" aria-expanded="false">
@@ -1231,6 +1244,10 @@ function jumpTo(target){
       el.scrollIntoView({block:"center", behavior:"smooth"});
       el.classList.add("flash");
       setTimeout(function(){ el.classList.remove("flash"); }, 1700);
+      var focusEl = el.matches("button,input,select,textarea,[tabindex]") ? el
+        : el.querySelector("button,input,select,textarea,[tabindex]");
+      if (!focusEl){ el.setAttribute("tabindex", "-1"); focusEl = el; }
+      setTimeout(function(){ focusEl.focus({preventScroll:true}); }, 60);
     }
     highlightId = null;
   }
@@ -1259,16 +1276,27 @@ var TAB_CATS = {
 };
 function renderTabs(){
   $("#tabs").innerHTML = TABS.map(function(t){
-    return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' +
-      (tab === t[0]) + '">' + t[1] + '<span class="dot" data-dot="' + t[0] + '" hidden></span></button>';
+    return '<button type="button" role="tab" id="tab-' + t[0] + '" data-tab="' + t[0] +
+      '" aria-controls="tabPanel" tabindex="' + (tab === t[0] ? "0" : "-1") +
+      '" aria-selected="' + (tab === t[0]) + '">' + t[1] +
+      '<span class="dot" data-dot="' + t[0] + '" hidden></span></button>';
   }).join("");
+  $("#tabPanel").setAttribute("aria-labelledby", "tab-" + tab);
+  var tabsEl = $("#tabs");
+  tabsEl.onscroll = function(){
+    tabsEl.classList.toggle("at-end",
+      tabsEl.scrollLeft + tabsEl.clientWidth >= tabsEl.scrollWidth - 4);
+  };
+  tabsEl.onscroll();
   $all("#tabs [data-tab]").forEach(function(b){
     b.addEventListener("click", function(){ tab = b.getAttribute("data-tab"); renderAll(); });
     b.addEventListener("keydown", function(e){
       var idx = TABS.map(function(t){return t[0];}).indexOf(tab);
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft"){
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End"){
         e.preventDefault();
-        idx = (idx + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+        if (e.key === "Home") idx = 0;
+        else if (e.key === "End") idx = TABS.length - 1;
+        else idx = (idx + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
         tab = TABS[idx][0]; renderAll();
         var nb = $('#tabs [data-tab="' + tab + '"]'); if (nb) nb.focus();
       }
@@ -1335,8 +1363,8 @@ function arrowsSVG(){
         esc(t.label) + ", " + esc(a.name) + " to " + esc(b.name) + '">' +
         '<rect x="' + (p.lx - w/2) + '" y="' + (p.ly - 14) + '" width="' + w + '" height="28" rx="14"/>' +
         '<text x="' + p.lx + '" y="' + (p.ly + 5) + '" text-anchor="middle">' + esc(t.label) + "</text>" +
-        (risks[t.id] ? '<ellipse class="fault-dot" cx="' + (p.lx - w/2) + '" cy="' + (p.ly - 14) + '" rx="14" ry="11"/>' +
-          '<text class="fault-dot-t" x="' + (p.lx - w/2) + '" y="' + (p.ly - 9.5) + '">' + risks[t.id] + "</text>" : "") +
+        (risks[t.id] ? '<ellipse class="fault-dot" cx="' + (p.lx - w/2 - 4) + '" cy="' + (p.ly - 26) + '" rx="14" ry="11"/>' +
+          '<text class="fault-dot-t" x="' + (p.lx - w/2 - 4) + '" y="' + (p.ly - 21.5) + '">' + risks[t.id] + "</text>" : "") +
         "</g>";
   });
   return '<svg class="arrows" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">' +
@@ -1843,7 +1871,7 @@ function fieldsHTML(){
     '<div class="panel-b">' +
     '<h3 class="small" style="color:var(--muted);margin-bottom:9px">WORK TYPES</h3>' +
     '<div class="types">' + types + "</div>" +
-    '<div class="addrow" style="margin:0 0 20px"><input id="newType" placeholder="New work type, e.g. Spike" maxlength="32" />' +
+    '<div class="addrow" style="margin:0 0 20px"><input id="newType" placeholder="New work type, e.g. Spike" maxlength="32" aria-label="New work type name" />' +
     '<button type="button" class="btn" id="addType">+ Add work type</button></div>' +
     '<h3 class="small" style="color:var(--muted)">CREATE SCREEN</h3>' +
     '<div class="meter"><i class="' + (required > 12 ? "hot" : "") + '" style="width:' + pct + '%"></i></div>' +
@@ -1852,7 +1880,7 @@ function fieldsHTML(){
     '<div style="margin-top:14px"><div class="frow head"><span>Field</span><span>Type</span>' +
     "<span>Applies to</span><span>On create</span><span></span></div>" +
     (rows || '<div class="empty"><b>No fields yet</b>Add the first field below.</div>') + "</div>" +
-    '<div class="addrow"><input id="newField" placeholder="New field, e.g. Customer tier" maxlength="48" />' +
+    '<div class="addrow"><input id="newField" placeholder="New field, e.g. Customer tier" maxlength="48" aria-label="New field name" />' +
     '<select id="newFieldType" aria-label="New field type">' +
       FIELD_TYPES.map(function(t){ return "<option>" + t + "</option>"; }).join("") + "</select>" +
     '<button type="button" class="btn" id="addField">+ Add field</button></div>' +
@@ -1959,7 +1987,7 @@ function permissionsHTML(){
   return '<div class="panel"><div class="panel-h"><h2>Permissions</h2>' +
     '<span class="muted small">Tap a cell to grant or revoke · least privilege wins</span></div>' +
     '<div class="panel-b"><div class="perm-grid">' + head + rows + "</div>" +
-    '<div class="addrow"><input id="newRole" placeholder="Add a role, person, or Everyone" maxlength="40" />' +
+    '<div class="addrow"><input id="newRole" placeholder="Add a role, person, or Everyone" maxlength="40" aria-label="Role, person, or Everyone to grant" />' +
     '<select id="newRoleKind" aria-label="Grant type">' +
       '<option value="role">Project role (recommended)</option>' +
       '<option value="individual">Individual person</option>' +
@@ -2374,6 +2402,7 @@ function closeModal(){
 }
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && $("#overlay")) closeModal();
+  else if (e.key === "Escape" && demo.active) dismissDemo();
   if (e.key === "Tab" && $("#overlay")){
     var focusables = $all("button, input, select, textarea, [tabindex]", $("#overlay"))
       .filter(function(el){ return !el.disabled && el.offsetParent !== null; });
@@ -2388,14 +2417,14 @@ document.addEventListener("keydown", function(e){
     e.preventDefault(); undo();
   }
 });
-function confirmModal(title, body, actionLabel, onConfirm){
+function confirmModal(title, body, actionLabel, onConfirm, onCancel){
   openModal(
     '<div class="modal-h"><h2>' + esc(title) + "</h2></div>" +
     '<div class="modal-b"><p class="muted">' + esc(body) + "</p></div>" +
     '<div class="modal-f"><span style="flex:1"></span>' +
     '<button type="button" class="btn" id="mCancel" data-autofocus>Cancel</button>' +
     '<button type="button" class="btn danger" id="mConfirm">' + esc(actionLabel) + "</button></div>");
-  $("#mCancel").addEventListener("click", closeModal);
+  $("#mCancel").addEventListener("click", function(){ closeModal(); if (onCancel) onCancel(); });
   $("#mConfirm").addEventListener("click", function(){ closeModal(); onConfirm(); });
 }
 var toastTimer = null;
@@ -2429,7 +2458,7 @@ function exportModal(){
     populatePrintRoot(md);
     $(".modal-b").innerHTML = '<p class="small muted" style="margin-bottom:12px">Clean A4 layout is ready — ' +
       'use your browser\'s Print (Ctrl/Cmd+P); only the blueprint prints. ' +
-      '<button type="button" class="btn" id="bpBack" style="min-height:36px;padding:2px 10px">Back to Markdown</button></p>' +
+      '<button type="button" class="btn" id="bpBack" style="padding:2px 10px">Back to Markdown</button></p>' +
       '<pre id="bpText" style="background:#fff;color:#111;max-height:56dvh">' + esc(md) + "</pre>";
     $("#bpBack").addEventListener("click", exportModal);
     $("#copyState").textContent = "Print-ready.";
@@ -2445,23 +2474,49 @@ function exportModal(){
   });
   $("#mClose").addEventListener("click", closeModal);
   $("#bpCopy").addEventListener("click", function(){
-    function done(){ $("#copyState").textContent = "Copied — paste it anywhere."; }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(md).then(done, function(){ fallbackCopy(md, done); });
-    } else fallbackCopy(md, done);
+    copyVerified(md,
+      function(){ $("#copyState").textContent = "Copied — paste it anywhere."; },
+      function(){ manualCopyModal(md, $("#exportBtn"), "Copy the blueprint manually"); });
   });
   $("#bpDownload").addEventListener("click", function(){
     downloadBlob(md, "text/markdown", state.spaceKey.toLowerCase() + "-jira-setup-blueprint.md");
     $("#copyState").textContent = "Downloaded.";
   });
 }
-function fallbackCopy(text, done){
+function fallbackCopy(text){
   var ta = document.createElement("textarea");
   ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); done(); }
-  catch (e){ $("#copyState").textContent = "Copy blocked — select the text above manually."; }
+  var ok = false;
+  try { ok = document.execCommand("copy") === true; } catch (e) { ok = false; }
   ta.remove();
+  return ok;
+}
+function copyVerified(text, onOk, onFail){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(onOk, function(){
+      if (fallbackCopy(text)) onOk(); else onFail();
+    });
+  } else if (fallbackCopy(text)) onOk();
+  else onFail();
+}
+function manualCopyModal(text, restoreEl, title){
+  openModal(
+    '<div class="modal-h"><h2>' + esc(title) + '</h2><span style="flex:1"></span>' +
+    '<button type="button" class="iconbtn" id="mClose" aria-label="Close">×</button></div>' +
+    '<div class="modal-b prose"><p>Your browser blocked automatic copying. ' +
+    'The text below is selected — press <b>Ctrl/Cmd + C</b> to copy it.</p>' +
+    '<textarea id="manualCopyText" readonly rows="10" aria-label="Text to copy manually" ' +
+    'style="width:100%;font-family:var(--mono);font-size:12.5px;background:var(--surface2);' +
+    'border:1px solid var(--line2);border-radius:9px;padding:10px;margin-top:10px">' +
+    esc(text) + "</textarea></div>" +
+    '<div class="modal-f"><span style="flex:1"></span>' +
+    '<button type="button" class="btn primary" id="mOk">Done</button></div>');
+  lastFocus = restoreEl || lastFocus;
+  var ta = $("#manualCopyText");
+  ta.focus(); ta.select();
+  $("#mClose").addEventListener("click", closeModal);
+  $("#mOk").addEventListener("click", closeModal);
 }
 function helpModal(){
   openModal(
@@ -2586,8 +2641,9 @@ function sanitizeSetup(o){
   return out;
 }
 function validSetup(o){
-  return o && Array.isArray(o.statuses) && Array.isArray(o.transitions) &&
-    Array.isArray(o.columns) && Array.isArray(o.fields) && Array.isArray(o.roles);
+  return o && Array.isArray(o.statuses) && o.statuses.length > 0 &&
+    Array.isArray(o.transitions) && Array.isArray(o.columns) && o.columns.length > 0 &&
+    Array.isArray(o.fields) && Array.isArray(o.roles) && o.roles.length > 0;
 }
 function applySetup(setup, notice){
   pushHistory();
@@ -2609,15 +2665,15 @@ function decodeSetup(code){
   return parsed.setup || parsed;
 }
 function copyText(text, msg){
-  function done(){ toast(msg); }
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
-  else fallbackCopy(text, done);
+  copyVerified(text, function(){ toast(msg); },
+    function(){ manualCopyModal(text, document.activeElement, "Copy manually"); });
 }
+var LIVE_URL = "https://layyzee.github.io/scrum-master-career-portal/jira-setup-lab/";
 function shareSetup(){
   var code = "#s=" + encodeSetup();
-  var shareUrl = location.origin + location.pathname + code;
-  try { history.replaceState(null, "", code); } catch (e) { /* hash update is best-effort */ }
+  var onWeb = location.protocol === "http:" || location.protocol === "https:";
+  var shareUrl = (onWeb ? location.origin + location.pathname : LIVE_URL) + code;
+  if (onWeb) try { history.replaceState(null, "", code); } catch (e) { /* hash update is best-effort */ }
   openModal(
     '<div class="modal-h"><h2>Share this setup</h2><span class="muted small">' +
     esc(state.spaceName) + " · " + validate().score + "/100</span>" +
@@ -2634,27 +2690,42 @@ function shareSetup(){
     '<button type="button" class="btn primary" id="shareCopy" data-autofocus>Copy share link</button></div>');
   $("#mClose").addEventListener("click", closeModal);
   $("#shareCopy").addEventListener("click", function(){
-    function done(){ $("#shareState").textContent = "Copied — send the link to share this exact setup."; }
-    if (navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(shareUrl).then(done, function(){ fallbackCopy(shareUrl, done); });
-    else fallbackCopy(shareUrl, done);
+    copyVerified(shareUrl,
+      function(){ $("#shareState").textContent = "Copied — send the link to share this exact setup."; },
+      function(){
+        var ta = $("#shareCode"); ta.focus(); ta.select();
+        $("#shareState").textContent = "Copy blocked — the link above is selected, press Ctrl/Cmd + C.";
+      });
   });
 }
 function importSetupFile(file){
   var reader = new FileReader();
+  function fail(msg){
+    var cs = $("#copyState");
+    if (cs) cs.textContent = msg;
+    toast(msg);
+  }
+  reader.onerror = function(){ fail("That file could not be read."); };
   reader.onload = function(){
+    var parsed, setup;
     try {
-      var parsed = JSON.parse(reader.result);
-      var setup = parsed.setup || parsed;
+      parsed = JSON.parse(reader.result);
+      setup = parsed && (parsed.setup || parsed);
       if (!validSetup(setup)) throw new Error("shape");
-      closeModal();
-      applySetup(setup, "Setup imported from JSON.");
-      toast("Setup imported.", true);
     } catch (e) {
-      var cs = $("#copyState");
-      if (cs) cs.textContent = "That file is not a Jira Setup Lab JSON export.";
-      else toast("That file is not a Jira Setup Lab JSON export.");
+      fail("That file is not a Jira Setup Lab JSON export — nothing was changed.");
+      return;
     }
+    var incoming = sanitizeSetup(setup);
+    confirmModal("Replace your setup with the imported one?",
+      "\u201c" + incoming.spaceName + " (" + incoming.spaceKey + ")\u201d replaces \u201c" +
+      state.spaceName + " (" + state.spaceKey + ")\u201d. You can undo this.",
+      "Import setup",
+      function(){
+        applySetup(setup, "Setup imported from JSON.");
+        toast("Setup imported.", true);
+      },
+      function(){ exportModal(); });
   };
   reader.readAsText(file);
 }
@@ -2667,7 +2738,7 @@ function populatePrintRoot(md){
 function showNotice(msg){
   $("#noticeRoot").innerHTML = '<div class="notice" role="status"><span>' + esc(msg) + "</span>" +
     '<span style="flex:1"></span><button type="button" class="btn" id="noticeClose" ' +
-    'style="min-height:36px;padding:2px 12px">Dismiss</button></div>';
+    'style="padding:2px 12px">Dismiss</button></div>';
   $("#noticeClose").addEventListener("click", function(){ $("#noticeRoot").innerHTML = ""; });
 }
 function loadInitial(){
@@ -2707,7 +2778,7 @@ function loadInitial(){
 }
 
 /* ============================== guided demo ============================== */
-var demo = {active:false, step:0, wasDone:false, lastDone:null, entering:false};
+var demo = {active:false, step:0, wasDone:false, lastDone:null, entering:false, returnFocus:null};
 function qaColumn(){
   return state.columns.filter(function(c){ return c.statusIds.indexOf("s-qa") >= 0; })[0] ||
     state.columns.filter(function(c){ return /qa/i.test(c.name); })[0];
@@ -2741,7 +2812,10 @@ function demoSteps(){
        ? "Every check passes: workflow, board, fields, permissions, notifications, JQL and automation. The score is derived from the checks, not decoration."
        : "Fix any remaining warnings in the rail — each one jumps to its fault — and the score reaches 100."},
     {k:"Step 5 of 5 · Take it with you", t:"Export the blueprint",
-     b:"The blueprint is an ordered implementation checklist: naming conventions, workflow, board, fields, permissions, notifications, JQL, automation — plus the validator result and ACP-120 coverage. Copy it, print it, or share the setup link."}
+     b:(v.score < 100 ? "Heads up: " + v.score + "/100 with " + v.warnings.length +
+       (v.warnings.length === 1 ? " fault" : " faults") +
+       " still open — the blueprint stamps that honestly. " : "") +
+       "The blueprint is an ordered implementation checklist: naming conventions, workflow, board, fields, permissions, notifications, JQL, automation — plus the validator result and ACP-120 coverage. Copy it, print it, or share the setup link."}
   ];
 }
 function demoHighlight(sel, scroll){
@@ -2765,13 +2839,21 @@ function renderDemoBanner(){
   $("#demoDismiss").addEventListener("click", dismissDemo);
 }
 function dismissDemo(){
+  var wasActive = demo.active;
   try { localStorage.setItem(LS_DEMO, "1"); } catch (e) {}
   demo.active = false;
   $("#demoRoot").innerHTML = "";
   demoHighlight(null);
   renderDemoBanner();
+  if (wasActive){
+    var back = demo.returnFocus;
+    demo.returnFocus = null;
+    if (back && document.contains(back) && back.offsetParent !== null) back.focus();
+    else $("#exportBtn").focus();
+  }
 }
 function startDemo(){
+  demo.returnFocus = document.activeElement;
   demo.active = true; demo.step = 0; demo.lastDone = null;
   renderDemoBanner();
   enterDemoStep(0);
@@ -2790,17 +2872,20 @@ function enterDemoStep(i){
   else if (i === 4){ demoHighlight("#exportBtn", false); }
   else { renderAll(); demoHighlight("#validator", false); }
   demo.entering = false;
-  renderDemoCard();
+  renderDemoCard(true);
 }
-function renderDemoCard(){
+function renderDemoCard(focusTitle){
   if (!demo.active) return;
+  var prevFocusId = document.activeElement && $("#demoRoot").contains(document.activeElement)
+    ? document.activeElement.id : null;
   var st = demoSteps()[demo.step];
   var done = demoStepDone(demo.step);
   var dots = [0,1,2,3,4].map(function(i){
     return '<i class="' + (i <= demo.step ? "on" : "") + '"></i>';
   }).join("");
   $("#demoRoot").innerHTML = '<div class="demo-card" role="dialog" aria-label="Guided demo">' +
-    '<div class="step-k">' + esc(st.k) + '</div><h3 tabindex="-1" id="demoTitle">' + esc(st.t) + "</h3>" +
+    '<span class="sr-only" role="status" id="demoLive">' + esc(st.k + ". " + st.t) + "</span>" +
+    '<div class="step-k" aria-hidden="true">' + esc(st.k) + '</div><h3 tabindex="-1" id="demoTitle">' + esc(st.t) + "</h3>" +
     "<p>" + esc(st.b) + "</p>" +
     ((demo.step === 1 || demo.step === 2) && done ? '<p class="done-note" style="margin-top:8px">Fixed — warning cleared.</p>' : "") +
     '<div class="row"><span class="demo-dots" aria-hidden="true">' + dots + "</span>" +
@@ -2808,7 +2893,8 @@ function renderDemoCard(){
     '<button type="button" class="btn" id="demoExit">Exit</button>' +
     (demo.step < 4
       ? '<button type="button" class="btn primary" id="demoNext">' +
-        ((demo.step === 1 || demo.step === 2) && !done ? "Skip this fix" : "Next") + "</button>"
+        ((demo.step === 1 || demo.step === 2) && !done ? "Skip this fix"
+          : demo.step === 3 && validate().score < 100 ? "Skip to export" : "Next") + "</button>"
       : '<button type="button" class="btn primary" id="demoExport">Open blueprint</button>') +
     "</div></div>";
   var back = $("#demoBack"), next = $("#demoNext"), exp = $("#demoExport");
@@ -2816,6 +2902,9 @@ function renderDemoCard(){
   $("#demoExit").addEventListener("click", dismissDemo);
   if (next) next.addEventListener("click", function(){ enterDemoStep(demo.step + 1); });
   if (exp) exp.addEventListener("click", function(){ dismissDemo(); exportModal(); });
+  if (focusTitle) $("#demoTitle").focus({preventScroll:true});
+  else if (prevFocusId && document.getElementById(prevFocusId))
+    document.getElementById(prevFocusId).focus({preventScroll:true});
 }
 function demoCheck(){
   if (!demo.active || demo.entering) return;
@@ -2848,9 +2937,12 @@ function renderTab(){
     tag.className = "acp-tag"; tag.textContent = ACP[tab];
     ph.appendChild(tag);
   }
+  updateTitle();
+  renderValidator();
+}
+function updateTitle(){
   var tabLabel = (TABS.filter(function(t){ return t[0] === tab; })[0] || [])[1] || "Setup";
   document.title = tabLabel + " · " + state.spaceName + " — Jira Setup Lab";
-  renderValidator();
 }
 function renderSpacebar(){
   $("#spaceName").value = state.spaceName;
@@ -2863,6 +2955,11 @@ function renderSpacebar(){
 }
 function renderAll(){
   renderTabs(); renderSpacebar(); renderTab();
+}
+function setupIsDirty(){
+  var t = TEMPLATES.filter(function(x){ return x.id === state.templateId; })[0];
+  if (!t) return true;
+  return JSON.stringify(state) !== JSON.stringify(ensureModules(t.make()));
 }
 function loadTemplate(id, announce){
   var t = TEMPLATES.filter(function(x){ return x.id === id; })[0];
@@ -2887,7 +2984,14 @@ function init(){
   $all("#templateSeg button").forEach(function(b){
     b.addEventListener("click", function(){
       var id = b.getAttribute("data-template");
-      if (id !== state.templateId) loadTemplate(id, true);
+      if (id === state.templateId) return;
+      var target = TEMPLATES.filter(function(t){ return t.id === id; })[0];
+      if (!setupIsDirty()){ loadTemplate(id, true); return; }
+      confirmModal("Switch to the " + target.label + " template?",
+        "Your current setup \u201c" + state.spaceName + " (" + state.spaceKey +
+        ")\u201d will be replaced. Undo restores it exactly.",
+        "Switch template",
+        function(){ loadTemplate(id, true); });
     });
   });
   [["spaceName","spaceName"],["spaceKey","spaceKey"],["teamInfo","team"]].forEach(function(pair){
@@ -2896,12 +3000,13 @@ function init(){
     inp.addEventListener("input", function(){
       state[pair[1]] = pair[1] === "spaceKey" ? inp.value.toUpperCase() : inp.value;
       if (pair[1] === "spaceKey") inp.value = state.spaceKey;
+      persist(); updateTitle();
     });
     inp.addEventListener("change", function(){
       if (pair[1] === "spaceName" && !state.spaceName.trim()) state.spaceName = "Untitled space";
       if (pair[1] === "spaceKey" && !state.spaceKey.trim()) state.spaceKey = "SPACE";
       if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
-      renderSpacebar();
+      persist(); updateTitle(); renderSpacebar();
     });
   });
   $("#managedSel").addEventListener("change", function(){
