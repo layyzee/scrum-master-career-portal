@@ -564,7 +564,7 @@ body.collapsed .side-foot{display:none}
     </div>
     <nav class="nav" id="mainNav"></nav>
     <div class="side-foot">
-      <div class="mock-note">Example ART data. Your changes are saved in this browser only — nothing is uploaded.</div>
+      <div class="mock-note" id="sideDatasetNote">Example ART data. Your changes are saved in this browser only — nothing is uploaded.</div>
       <div class="side-data">
         <button id="sideExport">Export CSV</button>
         <button id="sideImport">Import CSV</button>
@@ -787,10 +787,11 @@ body.collapsed .side-foot{display:none}
         <div class="view-head">
           <div>
             <h1>Integrations</h1>
-            <div class="sub">No integration is connected in this free version. These are labelled mocks: nothing is imported, nothing syncs, and nothing leaves your browser.</div>
+            <div class="sub">Apex Agile is live when connected with a read-only token. The rest are labelled mocks: nothing is imported, nothing syncs.</div>
           </div>
         </div>
-        <div class="int-list" id="intList"></div>
+        <div id="apexCard"></div>
+        <div class="int-list" id="intList" style="margin-top:14px"></div>
       </section>
     </div>
   </div>
@@ -810,7 +811,7 @@ const ITERATIONS = [
   {n:4, dates:"16 – 27 Feb"},
   {n:5, dates:"2 – 13 Mar"}
 ];
-const TEAMS = [
+let TEAMS = [
   {id:"atlas",   name:"Atlas",   focus:"Platform",          lead:"Ananya Rao",  members:8, cap:[42,42,42,42,42], load:[38,44,48,36,33]},
   {id:"beacon",  name:"Beacon",  focus:"Checkout",          lead:"Sara Thomas", members:9, cap:[44,44,44,44,44], load:[40,47,42,38,35]},
   {id:"compass", name:"Compass", focus:"Discovery",         lead:"Meera Nair",  members:7, cap:[38,38,38,38,38], load:[34,36,41,33,30]},
@@ -819,9 +820,9 @@ const TEAMS = [
   {id:"foundry", name:"Foundry", focus:"Data",              lead:"Rohan Iyer",  members:8, cap:[40,40,40,40,40], load:[37,39,48,39,35]},
   {id:"grove",   name:"Grove",   focus:"Growth",            lead:"Kavya Reddy", members:7, cap:[36,36,36,36,36], load:[32,41,35,31,34]}
 ];
-const PEOPLE = ["Ananya Rao","Sara Thomas","Meera Nair","Arjun Patel","Vikram Mehta","Rohan Iyer","Kavya Reddy","Nikhil Shah"];
+let PEOPLE = ["Ananya Rao","Sara Thomas","Meera Nair","Arjun Patel","Vikram Mehta","Rohan Iyer","Kavya Reddy","Nikhil Shah"];
 /* [id, code, name, team, iteration, points] */
-const FEATURES = [
+let FEATURES = [
   ["identity","F-101","Identity token v2","atlas",1,13],
   ["gateway","F-102","API gateway rate limits","atlas",2,8],
   ["eventbus","F-103","Event bus schema registry","atlas",3,13],
@@ -1098,6 +1099,7 @@ function loadStore(){
   }catch(e){ storeError=true; }
 }
 function saveStore(){
+  if(state.dataset==="apex") return; /* Apex snapshot is separate; manual data untouched */
   try{
     localStorage.setItem(STORE_KEY,JSON.stringify({
       deps:DEPS,risks:RISKS,
@@ -1108,6 +1110,7 @@ function saveStore(){
   }catch(e){ /* storage full/blocked: board still works for this session */ }
 }
 function resetDemo(){
+  if(state.dataset==="apex"){toast("You are viewing the Apex dataset. Switch to Example / manual data first — Apex data refreshes from Apex, it is not reset here.");return;}
   const prevDeps=DEPS,prevRisks=RISKS;
   DEPS=JSON.parse(JSON.stringify(SEED_DEPS));
   RISKS=JSON.parse(JSON.stringify(SEED_RISKS));
@@ -1268,6 +1271,7 @@ function importCSVText(text){
   $("#confirmImportBtn").onclick=()=>{closeModal();applyImport();};
 }
 function pickImportFile(){
+  if(state.dataset==="apex"){toast("CSV import replaces manual dependencies. Switch to Example / manual data first.");return;}
   const input=document.createElement("input");
   input.type="file"; input.accept=".csv,text/csv";
   input.onchange=()=>{
@@ -1354,16 +1358,16 @@ function renderBrief(){
     '<span class="q-age mono">'+d.age+"d</span></button>").join("");
   $("#brief").innerHTML =
     '<div class="brief-meta"><span class="mono">RADAR BRIEF</span><span class="dot-sep"></span>'+
-    "<span>Iteration 2 of 5</span><span class=\"dot-sep\"></span>"+
+    "<span>"+(state.dataset==="apex"?"Apex snapshot":"Iteration 2 of 5")+"</span><span class=\"dot-sep\"></span>"+
     "<span>"+c.total+" dependencies · "+c.blocked+" blocked · "+c.atRisk+" at risk · "+c.onTrack+" on track · "+c.resolved+" resolved</span>"+
-    '<span class="dot-sep"></span><span>Example ART data</span></div>'+
+    '<span class="dot-sep"></span><span>'+esc(datasetLabel())+"</span></div>"+
     '<div class="brief-grid"><div>'+
     '<h1 class="brief-sentence">'+sentence+"</h1>"+
     '<p class="brief-next">'+nextLine+"</p>"+
     '<div class="stat-row">'+
       statBtn("attention",c.attention,"","Needs attention",c.blocked+" blocked · "+c.atRisk+" at risk")+
-      statBtn("blast",blast.features,"downstream features","Blast radius","of "+esc(feature(blast.fid).name)+" (excl. itself, incl. resolved) · "+blast.teams+(blast.teams===1?" team":" teams"))+
-      statBtn("longest",longest.length-1,"links","Longest chain",esc(feature(longest[0]).name)+" → "+esc(feature(longest[longest.length-1]).name))+
+      statBtn("blast",blast.features,"downstream features","Blast radius",blast.fid?"of "+esc(feature(blast.fid).name)+" (excl. itself, incl. resolved) · "+blast.teams+(blast.teams===1?" team":" teams"):"no dependencies yet")+
+      statBtn("longest",Math.max(0,longest.length-1),"links","Longest chain",longest.length?esc(feature(longest[0]).name)+" → "+esc(feature(longest[longest.length-1]).name):"no chain yet")+
       statBtn("cycle",cycles.length,cycles.length===1?"pair":"pairs","Circular check",
         cycles.length?cycles.map(g=>g.map(id=>esc(feature(id).name)).join(" ⇄ ")).join("; "):"No cycles in "+c.total+" dependencies")+
     "</div></div>"+
@@ -1422,7 +1426,7 @@ function renderBoard(){
     const load=t.load.reduce((a,b)=>a+b,0), cap=t.cap.reduce((a,b)=>a+b,0);
     const pct=Math.round(load/cap*100);
     html+='<div class="team-cell"><span class="t-name">'+t.name+'</span><span class="t-focus">'+t.focus+"</span>"+
-      '<span class="t-meta mono">'+t.members+" people · "+load+"/"+cap+" pts</span>"+
+      '<span class="t-meta mono">'+(state.dataset==="apex"?"":t.members+" people · ")+load+"/"+cap+" pts</span>"+
       '<span class="load-bar"><span class="load-fill '+(pct>100?"over":pct>=96?"hot":"")+'" style="display:block;width:'+Math.min(pct,100)+'%"></span></span></div>';
     ITERATIONS.forEach(it=>{
       const i=it.n-1, l=t.load[i], cp=t.cap[i], p=Math.round(l/cp*100);
@@ -1600,7 +1604,7 @@ function drawWires(){
 /* ================= Dependencies list ================= */
 function renderDeps(){
   const c=counts();
-  $("#depsSub").textContent=c.total+" declared across 7 teams — "+c.blocked+" blocked, "+c.atRisk+" at risk, "+
+  $("#depsSub").textContent=c.total+" declared across "+TEAMS.length+" teams — "+c.blocked+" blocked, "+c.atRisk+" at risk, "+
     c.onTrack+" on track, "+c.resolved+" resolved."+(filtersActive()?" Board filters are applied here too.":"");
   const tabs=[["all","All",c.total],["attention","Needs attention",c.attention],["blocked","Blocked",c.blocked],
     ["at-risk","At risk",c.atRisk],["on-track","On track",c.onTrack],["resolved","Resolved",c.resolved]];
@@ -1718,7 +1722,196 @@ function renderCapacity(){
   });
 }
 
-/* ================= Integrations (labelled mocks, not connected) ================= */
+
+/* ================= Apex Agile connection (live when connected) =================
+   Read-only: an issues:read token fetches blocked issues + blocked-by
+   links. The Apex snapshot is a SEPARATE dataset — fetching/refreshing
+   never touches manual/example data (saveStore is guarded), and the
+   token lives in its own localStorage key, never in exports. */
+const APEX_TOKEN_KEY="dependency-radar:apex-token";
+const APEX_SNAP_KEY="dependency-radar:apex-snapshot";
+const APEX_BASE="https://apex-agile.vercel.app";
+let apexToken="", apexSnapshot=null, apexBusy=false, apexError="";
+let manualData=null; /* {TEAMS,FEATURES,DEPS,RISKS,PEOPLE} while Apex shown */
+state.dataset="manual";
+function datasetLabel(){
+  if(state.dataset!=="apex"||!apexSnapshot) return "Example ART data";
+  return "Apex: "+(apexSnapshot.workspace&&apexSnapshot.workspace.name||"workspace")+
+    " · fetched "+new Date(apexSnapshot.fetched_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function loadApexState(){
+  try{ apexToken=localStorage.getItem(APEX_TOKEN_KEY)||""; }catch(e){}
+  try{ const raw=localStorage.getItem(APEX_SNAP_KEY); if(raw) apexSnapshot=JSON.parse(raw); }catch(e){}
+}
+function apexCounts(){
+  if(!apexSnapshot) return null;
+  return {projects:apexSnapshot.projects.length,issues:apexSnapshot.issues.length,
+    links:apexSnapshot.links.length,
+    blocked:apexSnapshot.issues.filter(i=>i.blocked&&i.status!=="done").length};
+}
+const APEX_SEV={critical:"Critical",urgent:"Critical",high:"High",medium:"Medium",low:"Low"};
+function mapApexSnapshot(snap){
+  const iterOf=i=>!i.sprint?2:i.sprint.state==="completed"?1:i.sprint.state==="active"?2:3;
+  const teams=snap.projects.map(p=>({id:"apex-team-"+p.id,name:p.name,focus:p.key+" · Apex project",
+    lead:"Apex",members:0,cap:[1,1,1,1,1],load:[0,0,0,0,0]}));
+  const teamOf={}; snap.projects.forEach(p=>teamOf[p.id]="apex-team-"+p.id);
+  const features=snap.issues.map(i=>({id:"apex-"+i.id,code:i.key,name:i.title,
+    team:teamOf[i.project_id]||(teams[0]&&teams[0].id),iter:iterOf(i),pts:i.points||0,
+    apexUrl:i.url,apexStatus:i.status}));
+  const featOf={}; snap.issues.forEach(i=>featOf[i.id]="apex-"+i.id);
+  const issueOf={}; snap.issues.forEach(i=>issueOf[i.id]=i);
+  /* capacity derived, labelled: load = open pts in iteration,
+     cap = all pts (incl. done) in iteration, min 1 */
+  snap.issues.forEach(i=>{const t=teams.find(x=>x.id===teamOf[i.project_id]);if(!t)return;
+    const k=iterOf(i)-1; t.cap[k]+=i.points||0; if(i.status!=="done")t.load[k]+=i.points||0;});
+  teams.forEach(t=>t.cap=t.cap.map(c=>Math.max(1,c)));
+  const ageOf=i=>i.created_at?Math.max(0,Math.round((Date.now()-new Date(i.created_at))/864e5)):0;
+  const deps=[]; const linkedConsumers=new Set();
+  snap.links.forEach((l,n)=>{
+    const blocker=issueOf[l.blocked_by_issue_id],consumer=issueOf[l.issue_id];
+    if(!blocker||!consumer)return;
+    linkedConsumers.add(consumer.id);
+    const status=blocker.status==="done"||consumer.status==="done"?"resolved"
+      :(consumer.blocked||blocker.blocked)?"blocked":"at-risk";
+    deps.push({id:"APX-"+(n+1),from:featOf[blocker.id],to:featOf[consumer.id],status,
+      type:"Delivery",need:blocker.key+" must land for "+consumer.key,
+      owner:consumer.assignee_assigned?"Assigned in Apex":"Unassigned",
+      severity:APEX_SEV[consumer.priority]||"Medium",age:ageOf(consumer),
+      due:iterOf(consumer),escalated:false,apexUrl:consumer.url,
+      next:status==="resolved"?"Blocker is Done in Apex."
+        :"Waiting on "+blocker.key+" ("+blocker.status.replace(/_/g," ")+") in Apex. Update it there, then Refresh here."});
+  });
+  /* blocked flag with no named blocker: surface honestly, per project */
+  const unnamed={};
+  snap.issues.filter(i=>i.blocked&&i.status!=="done"&&!linkedConsumers.has(i.id)).forEach(i=>{
+    if(!unnamed[i.project_id]){
+      const f={id:"apex-unnamed-"+i.project_id,code:"—",name:"Unnamed blocker",
+        team:teamOf[i.project_id]||(teams[0]&&teams[0].id),iter:2,pts:0};
+      unnamed[i.project_id]=f; features.push(f);
+    }
+    deps.push({id:"APX-U"+deps.length,from:unnamed[i.project_id].id,to:featOf[i.id],
+      status:"blocked",type:"Delivery",need:"Blocker not named in Apex",
+      owner:i.assignee_assigned?"Assigned in Apex":"Unassigned",
+      severity:APEX_SEV[i.priority]||"Medium",age:ageOf(i),due:iterOf(i),
+      escalated:false,apexUrl:i.url,
+      next:i.key+" is flagged blocked in Apex but no Blocked-by issue is named. Open it in Apex and add one, then Refresh."});
+  });
+  const risks=deps.filter(d=>d.status==="blocked").map((d,n)=>({id:"AR-"+(n+1),col:"Owned",
+    title:featureNameIn(features,d.to)+" blocked on "+featureNameIn(features,d.from),
+    impact:"From Apex, fetched "+new Date(snap.fetched_at).toLocaleDateString("en-GB")+".",
+    mitigation:d.next,owner:d.owner,dep:d.id}));
+  return {teams,features,deps,risks,
+    people:["Assigned in Apex","Unassigned"]};
+}
+function featureNameIn(features,id){const f=features.find(x=>x.id===id);return f?f.name:id;}
+function applyDataset(which){
+  if(which==="apex"){
+    if(!apexSnapshot){toast("Fetch from Apex first.");return;}
+    if(state.dataset!=="apex") manualData={TEAMS,FEATURES,DEPS,RISKS,PEOPLE};
+    const m=mapApexSnapshot(apexSnapshot);
+    TEAMS=m.teams;FEATURES=m.features;DEPS=m.deps;RISKS=m.risks;PEOPLE=m.people;
+    state.dataset="apex";
+    state.selectedDep=DEPS[0]?DEPS[0].id:null; state.selectedFeature=null;
+    $("#filterTeam").innerHTML='<option value="all">All teams</option>'+
+      TEAMS.map(t=>'<option value="'+t.id+'">'+esc(t.name)+"</option>").join("");
+  }else{
+    if(manualData){TEAMS=manualData.TEAMS;FEATURES=manualData.FEATURES;DEPS=manualData.DEPS;
+      RISKS=manualData.RISKS;PEOPLE=manualData.PEOPLE;manualData=null;}
+    state.dataset="manual";
+    if(!depById(state.selectedDep)) state.selectedDep=DEPS[0]?DEPS[0].id:null;
+    state.selectedFeature=null;
+    $("#filterTeam").innerHTML='<option value="all">All teams</option>'+
+      TEAMS.map(t=>'<option value="'+t.id+'">'+esc(t.name)+"</option>").join("");
+  }
+  state.filters={status:"all",team:"all",type:"all",q:""};
+  ["filterStatus","filterTeam","filterType"].forEach(id=>{const el=$("#"+id);if(el)el.value="all";});
+  const q=$("#filterQ"); if(q)q.value="";
+  closeInspector(false); renderAll();
+}
+async function fetchApexSnapshot(){
+  if(!apexToken){apexError="Paste a read token first.";renderApexCard();return;}
+  apexBusy=true;apexError="";renderApexCard();
+  try{
+    const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),20000);
+    const res=await fetch(APEX_BASE+"/api/integrations/dependency-radar/snapshot",
+      {headers:{authorization:"Bearer "+apexToken},signal:ctrl.signal});
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>null);
+    if(!res.ok){
+      apexError=res.status===401?"Apex refused that token (unknown). Check you pasted the whole token."
+        :res.status===403?"That token cannot read dependencies. Create a Read dependencies token in Apex Settings — a create token (SpecForge/IncidentOps) will not work here, and a revoked/expired token is refused too."
+        :res.status===429?"Rate limited by Apex. Wait a bit, then Refresh."
+        :"Apex returned "+res.status+". Try Refresh in a moment.";
+      apexBusy=false;renderApexCard();return;
+    }
+    if(!data||!Array.isArray(data.projects)||!Array.isArray(data.issues)||!Array.isArray(data.links))
+      throw new Error("bad shape");
+    apexSnapshot=data;
+    try{localStorage.setItem(APEX_SNAP_KEY,JSON.stringify(data));}catch(e){}
+    apexBusy=false;
+    applyDataset("apex");
+    const c=apexCounts();
+    toast(c.links||c.blocked
+      ?"Apex snapshot fetched: "+c.projects+" projects, "+c.blocked+" blocked, "+c.links+" blocked-by links. Manual data untouched."
+      :"Connected to "+(data.workspace&&data.workspace.name||"Apex")+" — nothing is blocked and no blocked-by links exist yet. Flag an issue blocked in Apex and name its blocker, then Refresh.");
+  }catch(e){
+    apexBusy=false;
+    apexError=e&&e.name==="AbortError"?"Apex did not answer in 20 seconds. Check your connection, then Refresh."
+      :"Could not reach Apex (offline or blocked). Your last snapshot, if any, is unchanged.";
+    renderApexCard();
+  }
+}
+function renderApexCard(){
+  const note=$("#sideDatasetNote");
+  if(note)note.textContent=state.dataset==="apex"
+    ?"Apex dataset (read-only snapshot). Manual data is saved separately in this browser."
+    :"Example ART data. Your changes are saved in this browser only — nothing is uploaded.";
+  const el=$("#apexCard"); if(!el)return;
+  const c=apexCounts();
+  const masked=apexToken?"••••"+apexToken.slice(-4):"";
+  el.innerHTML='<div class="int-row" style="align-items:flex-start"><span class="int-mark">A</span><div class="i-main">'+
+    '<div class="i-name">Apex Agile <span class="meta-tag teal">Live when connected</span></div>'+
+    '<div class="i-desc">Read-only. Blocked Apex issues and their Blocked-by links become this board: project = team, issue = feature, blocked-by = wire. '+
+    'Create a <strong>Read dependencies</strong> token in Apex Settings → Integrations and paste it once — it stays in this browser, is never exported, and cannot write to Apex. '+
+    'Fetching never touches your example/manual data; switch datasets any time. Iteration is approximated from sprint state (completed 1, active 2, planned 3); capacity is derived from points.</div>'+
+    (apexToken
+      ?'<p class="small" style="margin-top:8px">Token saved in this browser ('+esc(masked)+'). '+
+        (c?"Last fetched "+new Date(apexSnapshot.fetched_at).toLocaleString("en-GB")+" — "+c.projects+" projects, "+c.issues+" dependency issues, "+c.blocked+" blocked, "+c.links+" links."+
+           (c.blocked===0&&c.links===0?" Nothing blocked in Apex right now.":"")
+          :"Not fetched yet.")+"</p>"
+      :'<div class="field" style="margin-top:10px;max-width:520px"><label for="apexTokenInput">Apex read token</label>'+
+        '<input id="apexTokenInput" type="password" autocomplete="off" placeholder="apex_live_…" style="width:100%"></div>')+
+    (apexError?'<p role="alert" class="small" style="margin-top:8px;color:var(--red)">'+esc(apexError)+"</p>":"")+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+
+    (apexToken
+      ?'<button class="btn-primary" id="apexFetch" '+(apexBusy?"disabled":"")+">"+(apexBusy?"Fetching…":c?"Refresh from Apex":"Fetch from Apex")+"</button>"+
+       '<button class="btn" id="apexRemoveToken">Remove token</button>'
+      :'<button class="btn-primary" id="apexConnect" '+(apexBusy?"disabled":"")+">"+(apexBusy?"Connecting…":"Connect and fetch")+"</button>")+
+    '<span role="group" aria-label="Dataset" style="display:inline-flex;gap:4px;margin-left:auto">'+
+    '<button class="btn" id="dsManual" aria-pressed="'+(state.dataset==="manual")+'"'+(state.dataset==="manual"?' style="font-weight:700"':"")+">Example / manual</button>"+
+    '<button class="btn" id="dsApex" aria-pressed="'+(state.dataset==="apex")+'"'+(apexSnapshot?"":" disabled title=\"Fetch from Apex first\"")+(state.dataset==="apex"?' style="font-weight:700"':"")+">Apex</button>"+
+    "</span></div></div></div>";
+  const connect=$("#apexConnect");
+  if(connect)connect.onclick=()=>{
+    const v=($("#apexTokenInput").value||"").trim();
+    if(!v){apexError="Paste a read token first.";renderApexCard();return;}
+    apexToken=v;
+    try{localStorage.setItem(APEX_TOKEN_KEY,v);}catch(e){}
+    fetchApexSnapshot();
+  };
+  const fetchBtn=$("#apexFetch"); if(fetchBtn)fetchBtn.onclick=fetchApexSnapshot;
+  const rm=$("#apexRemoveToken");
+  if(rm)rm.onclick=()=>{
+    apexToken="";apexSnapshot=null;apexError="";
+    try{localStorage.removeItem(APEX_TOKEN_KEY);localStorage.removeItem(APEX_SNAP_KEY);}catch(e){}
+    if(state.dataset==="apex")applyDataset("manual"); else renderApexCard();
+    toast("Apex token and snapshot removed from this browser. Manual data untouched.");
+  };
+  $("#dsManual").onclick=()=>applyDataset("manual");
+  const dsA=$("#dsApex"); if(dsA)dsA.onclick=()=>applyDataset("apex");
+}
+
+/* ================= Integrations (Apex live; rest labelled mocks) ================= */
 const INTEGRATIONS=[
   ["J","Jira","Import features and dependencies from Jira boards, keep statuses in sync both ways."],
   ["S","Slack","Post blocked-dependency alerts to the ART channel and nudge owners in thread."],
@@ -1781,13 +1974,16 @@ function renderInspector(){
         routeNode(to,"Consumer")+
       "</div></div>"+
       '<div class="insp-actions">'+
-        (d.status!=="resolved"
+        (state.dataset==="apex"
+          ? '<span class="small muted">Read-only from Apex — change it there, then Refresh.</span>'
+          : d.status!=="resolved"
           ? '<button class="btn-primary" id="inspResolve">Resolve dependency</button>'+
             '<button class="btn danger" id="inspEscalate">Escalate</button>'
           : '<button class="btn" id="inspReopen">Reopen</button>')+
         '<button class="btn" id="inspBoard">View chain on board</button>'+
       "</div>"+
-      '<div class="insp-section"><h3>Next step</h3><div class="next-step">'+esc(d.next)+"</div></div>"+
+      '<div class="insp-section"><h3>Next step</h3><div class="next-step">'+esc(d.next)+"</div>"+
+      (d.apexUrl?'<p class="small" style="margin-top:8px"><a href="'+esc(d.apexUrl)+'" target="_blank" rel="noreferrer">Open '+esc(to.code)+' in Apex</a>'+(from.apexUrl?' · <a href="'+esc(from.apexUrl)+'" target="_blank" rel="noreferrer">Open '+esc(from.code)+' in Apex</a>':"")+"</p>":"")+"</div>"+
       '<div class="insp-section"><h3>Details</h3><dl class="kv">'+
         "<dt>Severity</dt><dd>"+d.severity+"</dd>"+
         "<dt>Open</dt><dd>"+(d.status==="resolved"?"Resolved":d.age+" days")+"</dd>"+
@@ -1986,6 +2182,7 @@ function featureOptions(selectedId){
     "</optgroup>").join("");
 }
 function openDeclare(presetFrom){
+  if(state.dataset==="apex"){toast("Apex dependencies are declared in Apex (Blocked by on the issue), then refreshed here.");return;}
   openModal(
     '<div class="modal-head"><div><h2>Declare a dependency</h2>'+
     '<div class="sub">Put it on the board before it becomes a surprise. The chain, blast radius and counts update immediately.</div></div>'+
@@ -2198,12 +2395,12 @@ function closeDrawer(restore){
 }
 /* ================= Render all & init ================= */
 function renderAll(){
-  renderNav(); renderBrief(); renderBoard(); renderDeps(); renderRoam(); renderCapacity();
+  renderNav(); renderBrief(); renderBoard(); renderDeps(); renderRoam(); renderCapacity(); renderApexCard();
   if(state.inspector)renderInspector();
   saveStore();
 }
 function init(){
-  loadStore();
+  loadStore(); loadApexState();
   $("#filterTeam").innerHTML='<option value="all">All teams</option>'+
     TEAMS.map(t=>'<option value="'+t.id+'">'+t.name+"</option>").join("");
   renderIntegrations(); themeIcon(); syncFocusToggle();
