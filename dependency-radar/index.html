@@ -516,6 +516,26 @@ html[data-theme="dark"] .toast button{color:var(--accent)}
   .modal-overlay{padding:4vh 10px 16px}
   .avatar{display:none}
 }
+
+/* ---------- Interface review fixes ---------- */
+.filter-field{display:flex;flex-direction:column;gap:3px}
+.filter-field label{font-size:11px;font-weight:600;color:var(--muted)}
+.feature-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px var(--accent-soft)}
+.feature-card.is-selected:focus-visible{outline-color:var(--ink)}
+.board-wrap{position:relative}
+.board-hint{display:none;padding:8px 18px 0;color:var(--muted);font-size:12.5px;font-weight:600}
+.import-report{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px}
+.import-report li{margin:5px 0}
+.pi-switch{cursor:default}
+.pi-switch:hover{background:none}
+@media (max-width:900px){
+  .board-hint{display:block}
+  .board-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:44px;pointer-events:none;background:linear-gradient(to right,transparent,var(--surface));z-index:7;opacity:1;transition:opacity .2s}
+  .board-wrap.at-end::after{opacity:0}
+}
+@media (max-width:700px){
+  .select,.text-input,.field select,.field input,.field textarea,#paletteInput{font-size:16px}
+}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
@@ -557,13 +577,12 @@ html[data-theme="dark"] .toast button{color:var(--accent)}
 
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <button class="pi-switch" id="piSwitch" title="Planning Increment">
+      <div class="pi-switch" id="piSwitch" aria-label="Current planning increment: PI 27.1, iteration 2 of 5, 7 teams">
         <span><span class="pi-name">PI 27.1</span> <span class="pi-meta">· Iteration 2 of 5 · 7 teams</span></span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--faint)"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
+      </div>
       <div class="top-actions">
         <button class="search-btn" id="searchBtn" aria-label="Search (Command K)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -671,20 +690,20 @@ html[data-theme="dark"] .toast button{color:var(--accent)}
                 <button class="active" data-seg="board" role="tab" aria-selected="true">Board</button>
                 <button data-seg="roam" role="tab" aria-selected="false">ROAM</button>
               </div>
-              <select class="select" id="filterStatus" aria-label="Filter by status">
+              <span class="filter-field"><label for="filterStatus">Status</label><select class="select" id="filterStatus">
                 <option value="all">All statuses</option>
                 <option value="attention">Needs attention</option>
                 <option value="blocked">Blocked</option>
                 <option value="at-risk">At risk</option>
                 <option value="on-track">On track</option>
                 <option value="resolved">Resolved</option>
-              </select>
-              <select class="select" id="filterTeam" aria-label="Filter by team"></select>
-              <select class="select" id="filterType" aria-label="Filter by type">
+              </select></span>
+              <span class="filter-field"><label for="filterTeam">Team</label><select class="select" id="filterTeam"></select></span>
+              <span class="filter-field"><label for="filterType">Type</label><select class="select" id="filterType">
                 <option value="all">All types</option>
                 <option>Enabling</option><option>Delivery</option><option>Data</option><option>Compliance</option>
-              </select>
-              <input class="text-input" id="filterQ" type="search" placeholder="Filter board…" aria-label="Filter board by text">
+              </select></span>
+              <span class="filter-field"><label for="filterQ">Search</label><input class="text-input" id="filterQ" type="search" placeholder="Filter board…"></span>
             </div>
           </div>
           <div class="legend" aria-label="Legend">
@@ -699,9 +718,10 @@ html[data-theme="dark"] .toast button{color:var(--accent)}
             </span>
           </div>
           <div class="filter-note" id="filterNote"></div>
-          <div class="board-scroll" id="boardScroll">
+          <div class="board-hint" id="boardHint">Scroll sideways for Iterations 3–5 →</div>
+          <div class="board-wrap" id="boardWrap"><div class="board-scroll" id="boardScroll" aria-label="Program board, scroll sideways for later iterations">
             <div class="board-inner" id="boardInner"></div>
-          </div>
+          </div></div>
           <div class="chain-strip" id="chainStrip"></div>
         </div>
       </section>
@@ -1089,8 +1109,8 @@ function confirmReset(){
     '<div class="modal-head"><div><h2>Reset demo data?</h2>'+
     '<div class="sub">This replaces your saved dependencies and ROAM risks in this browser with the example ART. Export CSV first if you want to keep them. You can undo right after.</div></div>'+
     '<button class="insp-close" data-close-modal aria-label="Close">✕</button></div>'+
-    '<div class="modal-foot"><button class="btn" data-close-modal>Cancel</button>'+
-    '<button class="btn-primary" id="confirmResetBtn">Reset demo data</button></div>');
+    '<div class="modal-foot"><button class="btn" data-close-modal data-cancel>Cancel</button>'+
+    '<button class="btn-primary" id="confirmResetBtn">Reset demo data</button></div>',{focus:"[data-cancel]"});
   $$("#modalOverlay [data-close-modal]").forEach(b=>b.onclick=closeModal);
   $("#confirmResetBtn").onclick=()=>{closeModal();resetDemo();};
 }
@@ -1184,15 +1204,38 @@ function importCSVText(text){
       escalated:false
     });
   });
-  if(!imported.length){ toast("Import failed: "+bad.length+" bad row(s), none imported. First: "+bad[0]); return; }
   const seen=new Set(); let dupes=0;
   const clean=imported.filter(d=>{ const k=d.from+">"+d.to; if(seen.has(k)){dupes++;return false;} seen.add(k); return true; });
-  const prev=DEPS; DEPS=clean;
-  state.selectedDep=DEPS[0].id; state.selectedFeature=null;
-  renderAll();
-  toast("Imported "+clean.length+" dependencies"+(bad.length?"; skipped "+bad.length+" bad row(s) ("+bad[0]+")":"")+
-    (dupes?"; dropped "+dupes+" duplicate(s)":"")+".",
-    ()=>{DEPS=prev;renderAll();});
+  const reportHtml=(bad.length||dupes)
+    ? '<div class="import-report" role="group" aria-label="Skipped rows"><strong>'+bad.length+" bad row(s) skipped"+(dupes?", "+dupes+" duplicate(s) dropped":"")+'</strong><ul>'+
+      bad.map(b=>"<li>"+esc(b)+"</li>").join("")+"</ul></div>"
+    : "";
+  if(!clean.length){
+    openModal('<div class="modal-head"><div><h2>Import failed — nothing changed</h2>'+
+      '<div class="sub">No usable rows were found. Your current '+DEPS.length+' dependencies are untouched.</div></div>'+
+      '<button class="insp-close" data-close-modal aria-label="Close">✕</button></div>'+
+      '<div class="modal-body">'+reportHtml+'</div>'+
+      '<div class="modal-foot"><button class="btn-primary" data-close-modal>Keep current data</button></div>');
+    $$("#modalOverlay [data-close-modal]").forEach(b=>b.onclick=()=>closeModal());
+    return;
+  }
+  const applyImport=()=>{
+    const prev=DEPS; DEPS=clean;
+    state.selectedDep=DEPS[0].id; state.selectedFeature=null;
+    renderAll();
+    toast("Imported "+clean.length+(clean.length===1?" dependency":" dependencies")+
+      (bad.length?"; skipped "+bad.length+" bad row(s)":"")+(dupes?"; dropped "+dupes+" duplicate(s)":"")+".",
+      ()=>{DEPS=prev;renderAll();});
+  };
+  openModal('<div class="modal-head"><div><h2>Replace dependencies from CSV?</h2>'+
+    '<div class="sub">This replaces your current <strong>'+DEPS.length+'</strong> dependencies with <strong>'+clean.length+'</strong> imported '+(clean.length===1?"dependency":"dependencies")+'. ROAM risks are not changed. You can undo right after importing.</div></div>'+
+    '<button class="insp-close" data-close-modal aria-label="Close">✕</button></div>'+
+    '<div class="modal-body">'+(reportHtml||'<p class="small muted" style="margin:0">All rows parsed cleanly.</p>')+'</div>'+
+    '<div class="modal-foot"><button class="btn" data-close-modal data-cancel>Cancel</button>'+
+    '<button class="btn-primary" id="confirmImportBtn">Replace '+DEPS.length+" with "+clean.length+'</button></div>',
+    {focus:"[data-cancel]"});
+  $$("#modalOverlay [data-close-modal]").forEach(b=>b.onclick=()=>closeModal());
+  $("#confirmImportBtn").onclick=()=>{closeModal();applyImport();};
 }
 function pickImportFile(){
   const input=document.createElement("input");
@@ -1218,7 +1261,7 @@ function renderNav(){
   const badge={deps:c.total,roam:RISKS.length};
   $("#mainNav").innerHTML = NAV.map((n,i)=>
     (i===5?'<div class="nav-sep"></div>':"")+
-    '<button class="nav-item'+(state.view===n.view?" active":"")+'" data-nav="'+n.view+'" title="'+n.label+'">'+
+    '<button class="nav-item'+(state.view===n.view?" active":"")+'" data-nav="'+n.view+'" title="'+n.label+'"'+(state.view===n.view?' aria-current="page"':"")+">"+
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+n.icon+"</svg>"+
     '<span class="side-label">'+n.label+"</span>"+
     (n.view==="board"&&c.blocked?'<span class="alert-dot" title="'+c.blocked+' blocked"></span>':"")+
@@ -1226,17 +1269,29 @@ function renderNav(){
     "</button>").join("");
   $$("#mainNav [data-nav]").forEach(b=>b.onclick=()=>switchView(b.dataset.nav));
 }
-function switchView(view){
+const VIEW_TITLES={landing:"Overview",board:"Program board",deps:"Dependencies",roam:"ROAM board",capacity:"Capacity",integrations:"Integrations"};
+function switchView(view,opts){
+  opts=opts||{};
   state.view=view;
+  document.title=(VIEW_TITLES[view]||"Dependency Radar")+" — Dependency Radar";
   $$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));
-  document.body.classList.remove("side-open");
+  if(typeof closeDrawer==="function")closeDrawer(false); else document.body.classList.remove("side-open");
   renderNav();
   $$("[data-seg]").forEach(b=>{
     const on=b.dataset.seg===view;
     b.classList.toggle("active",on); b.setAttribute("aria-selected",on);
   });
+  $$("#capSeg [data-unit]").forEach(b=>{
+    const on=b.dataset.unit===state.capUnit;
+    b.classList.toggle("active",on); b.setAttribute("aria-selected",on);
+  });
   if(view==="board")requestAnimationFrame(drawWires);
   window.scrollTo({top:0});
+  if(opts.focusHeading!==false){
+    const sec=$("#view-"+view);
+    const h=sec&&(sec.querySelector("h1")||sec.querySelector("h2"));
+    if(h){h.setAttribute("tabindex","-1");setTimeout(()=>h.focus({preventScroll:true}),30);}
+  }
 }
 
 /* ================= Brief header ================= */
@@ -1362,7 +1417,8 @@ function renderBoard(){
         const dim=(state.focusChain&&chain.length&&!chainNodes.has(f.id))||(matching&&!matchNodes.has(f.id));
         html+='<button class="feature-card'+(chainNodes.has(f.id)&&state.focusChain?" in-chain":"")+
           (state.selectedFeature===f.id?" is-selected":"")+(dim?" dim":"")+'" data-feature="'+f.id+'" '+
-          'aria-label="'+esc(f.name)+", "+t.name+", Iteration "+it.n+'">'+
+          'data-row="'+TEAMS.indexOf(t)+'" data-col="'+(it.n-1)+'" tabindex="-1" '+
+          'aria-label="'+esc(f.name)+", "+t.name+", Iteration "+it.n+'. Arrow keys move between features; Enter opens detail.">'+
           '<span class="f-name">'+esc(f.name)+"</span>"+flag+
           '<span class="f-meta mono"><span>'+f.code+"</span><span>"+f.pts+" pts</span></span></button>";
       }
@@ -1372,7 +1428,29 @@ function renderBoard(){
   html+="</div>";
   html+='<svg class="wires" id="wires" aria-hidden="true"></svg>';
   $("#boardInner").innerHTML=html;
-  $$("#boardInner [data-feature]").forEach(b=>b.onclick=()=>selectFeature(b.dataset.feature,{open:true}));
+  const cards=$$("#boardInner [data-feature]");
+  const roveTarget=cards.find(b=>b.dataset.feature===state.selectedFeature)||cards[0];
+  cards.forEach(b=>{b.tabIndex=b===roveTarget?0:-1;});
+  cards.forEach(b=>{
+    b.onclick=()=>selectFeature(b.dataset.feature,{open:true});
+    b.onfocus=()=>{cards.forEach(x=>x.tabIndex=x===b?0:-1);};
+    b.onkeydown=e=>{
+      const row=+b.dataset.row,col=+b.dataset.col;
+      let r=row,c=col;
+      if(e.key==="ArrowRight")c=Math.min(4,col+1);
+      else if(e.key==="ArrowLeft")c=Math.max(0,col-1);
+      else if(e.key==="ArrowDown")r=Math.min(TEAMS.length-1,row+1);
+      else if(e.key==="ArrowUp")r=Math.max(0,row-1);
+      else if(e.key==="Home"){r=0;c=0;}
+      else if(e.key==="End"){r=TEAMS.length-1;c=4;}
+      else return;
+      e.preventDefault();
+      const target=cards.find(x=>+x.dataset.row===r&&+x.dataset.col===c);
+      if(target){target.focus();target.scrollIntoView({block:"nearest",inline:"nearest"});}
+    };
+  });
+  const bs=$("#boardScroll"),bw=$("#boardWrap");
+  if(bs&&bw){const upd=()=>bw.classList.toggle("at-end",bs.scrollLeft+bs.clientWidth>=bs.scrollWidth-4);bs.onscroll=upd;upd();}
 
   const shown=matching?matching.length:DEPS.length;
   $("#boardCount").textContent=shown+" of "+DEPS.length+" dependencies";
@@ -1495,7 +1573,7 @@ function renderDeps(){
   const tabs=[["all","All",c.total],["attention","Needs attention",c.attention],["blocked","Blocked",c.blocked],
     ["at-risk","At risk",c.atRisk],["on-track","On track",c.onTrack],["resolved","Resolved",c.resolved]];
   $("#depTabs").innerHTML=tabs.map(t=>
-    '<button class="tab'+(state.depTab===t[0]?" active":"")+'" data-dep-tab="'+t[0]+'">'+t[1]+
+    '<button class="tab'+(state.depTab===t[0]?" active":"")+'" data-dep-tab="'+t[0]+'" aria-pressed="'+(state.depTab===t[0])+'">'+t[1]+
     '<span class="count mono">'+t[2]+"</span></button>").join("");
   $$("#depTabs [data-dep-tab]").forEach(b=>b.onclick=()=>{state.depTab=b.dataset.depTab;renderDeps();});
   let list=DEPS.filter(depMatches);
@@ -1628,14 +1706,23 @@ function renderIntegrations(){
 
 /* ================= Inspector ================= */
 function openInspector(ins){
+  if(!state.inspector&&!inspectorTrigger)inspectorTrigger=rememberTrigger();
   state.inspector=ins; renderInspector();
   $("#inspector").classList.add("open");
   const close=$("#inspector [data-close]");
   if(close)setTimeout(()=>close.focus({preventScroll:true}),60);
 }
-function closeInspector(){
+function closeInspector(restore){
+  const wasOpen=!!state.inspector;
   state.inspector=null;
   $("#inspector").classList.remove("open");
+  if(wasOpen&&restore!==false){
+    if(!restoreFocus(inspectorTrigger)){
+      const h=document.querySelector(".view.active h1,.view.active h2");
+      if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}
+    }
+    inspectorTrigger=null;
+  }
 }
 function ownerOptions(current){
   return PEOPLE.map(p=>'<option'+(p===current?" selected":"")+">"+p+"</option>").join("");
@@ -1721,7 +1808,7 @@ function renderInspector(){
       '<div class="insp-section"><h3>Impact</h3><div class="next-step">'+esc(r.impact)+"</div></div>"+
       '<div class="insp-section"><h3>Mitigation</h3><p style="margin:0;font-size:13.5px;line-height:1.55">'+esc(r.mitigation)+"</p></div>"+
       '<div class="insp-section"><h3>Move to</h3><div class="move-row">'+
-        ROAM_COLS.map(c=>'<button data-move-risk="'+c.name+'" class="'+(c.name===r.col?"current":"")+'">'+c.name+"</button>").join("")+
+        ROAM_COLS.map(c=>'<button data-move-risk="'+c.name+'" aria-pressed="'+(c.name===r.col)+'" class="'+(c.name===r.col?"current":"")+'">'+c.name+"</button>").join("")+
       "</div>"+
       '<div class="field"><label for="riskOwner">Owner</label><select id="riskOwner">'+ownerOptions(r.owner)+"</select></div></div>"+
       (d?'<div class="insp-section"><h3>Linked dependency</h3>'+
@@ -1767,6 +1854,7 @@ function routeNode(f,role){
 /* ================= Selection & actions ================= */
 function selectDep(id,opts){
   opts=opts||{};
+  if(opts.open&&!state.inspector)inspectorTrigger=rememberTrigger();
   state.selectedDep=id; state.selectedFeature=null; state.focusChain=true;
   syncFocusToggle(); renderAll();
   if(opts.open)openInspector({kind:"dep",id});
@@ -1775,6 +1863,7 @@ function selectDep(id,opts){
 }
 function selectFeature(id,opts){
   opts=opts||{};
+  if(opts.open&&!state.inspector)inspectorTrigger=rememberTrigger();
   state.selectedFeature=id; state.focusChain=true;
   syncFocusToggle(); renderAll();
   if(opts.open)openInspector({kind:"feature",id});
@@ -1814,17 +1903,47 @@ function clearFilters(){
 function syncFocusToggle(){$("#focusToggle").setAttribute("aria-checked",state.focusChain);}
 
 /* ================= Modals ================= */
-function openModal(html){
+let modalTrigger=null,inspectorTrigger=null,drawerTrigger=null;
+function rememberTrigger(){const a=document.activeElement;return a&&a!==document.body?a:null;}
+function restoreFocus(el){
+  let target=el;
+  if(target&&!document.contains(target)&&target.dataset){
+    // Board/list re-renders replace the trigger node; restore to its replacement.
+    const keys=[["feature","data-feature"],["depRow","data-dep-row"],["risk","data-risk"],["queueDep","data-queue-dep"],["chainFeature","data-chain-feature"]];
+    for(const [k,attr] of keys){
+      if(target.dataset[k]){target=document.querySelector("["+attr+'="'+target.dataset[k]+'"]');break;}
+    }
+  }
+  if(target&&target!==document.body&&document.contains(target)&&target.offsetParent!==null){
+    try{target.focus({preventScroll:true});return document.activeElement===target;}catch(e){}
+  }
+  return false;
+}
+function trapTab(container,e){
+  const items=[...container.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')]
+    .filter(el=>el.offsetParent!==null);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+}
+function openModal(html,opts){
+  opts=opts||{};
+  if(!$("#modalOverlay").classList.contains("open"))modalTrigger=rememberTrigger();
   const ov=$("#modalOverlay");
   ov.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+"</div>";
   ov.classList.add("open");
   ov.onclick=e=>{if(e.target===ov)closeModal();};
-  const first=ov.querySelector("input,select,textarea,button:not([data-close-modal])");
-  if(first)setTimeout(()=>first.focus(),40);
+  ov.onkeydown=e=>{if(e.key==="Tab")trapTab(ov,e);};
+  const target=opts.focus?ov.querySelector(opts.focus):ov.querySelector("input,select,textarea,button:not([data-close-modal])");
+  if(target)setTimeout(()=>target.focus(),40);
 }
-function closeModal(){
+function closeModal(restore){
   const ov=$("#modalOverlay");
-  ov.classList.remove("open"); ov.innerHTML="";
+  const wasOpen=ov.classList.contains("open");
+  ov.classList.remove("open"); ov.innerHTML=""; ov.onkeydown=null;
+  if(wasOpen&&restore!==false)restoreFocus(modalTrigger);
+  if(restore!==false)modalTrigger=null;
 }
 function featureOptions(selectedId){
   return TEAMS.map(t=>'<optgroup label="'+t.name+" — "+t.focus+'">'+
@@ -1964,6 +2083,7 @@ function paletteCatalog(){
   return items;
 }
 function openPalette(){
+  if(!$("#modalOverlay").classList.contains("open"))modalTrigger=rememberTrigger();
   const ov=$("#modalOverlay");
   ov.innerHTML='<div class="modal palette" role="dialog" aria-modal="true" aria-label="Command palette">'+
     '<div class="palette-input-wrap">'+
@@ -1973,6 +2093,7 @@ function openPalette(){
     '<div class="palette-list" id="paletteList"></div></div>';
   ov.classList.add("open");
   ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.onkeydown=e=>{if(e.key==="Tab")trapTab(ov,e);};
   const input=$("#paletteInput");
   const renderList=()=>{
     const q=input.value.trim().toLowerCase();
@@ -2006,7 +2127,10 @@ function setPaletteIndex(i){
 }
 function runPalette(i){
   const item=paletteItems[i]; if(!item)return;
-  closeModal(); item.run();
+  const trig=modalTrigger; closeModal(false); modalTrigger=trig;
+  // Actions that open an overlay inherit the palette trigger for focus restore.
+  if(trig&&document.contains(trig))trig.focus({preventScroll:true});
+  item.run();
 }
 
 /* ================= Theme ================= */
@@ -2024,6 +2148,20 @@ function toggleTheme(){
   toast(next==="dark"?"True-black dark on.":"Porcelain light on.");
 }
 
+/* ================= Drawer ================= */
+function openDrawer(){
+  drawerTrigger=rememberTrigger()||$("#menuBtn");
+  document.body.classList.add("side-open");
+  $("#menuBtn").setAttribute("aria-expanded","true");
+  const first=$("#sidebar .nav-item.active")||$("#sidebar .nav-item");
+  if(first)setTimeout(()=>first.focus({preventScroll:true}),40);
+}
+function closeDrawer(restore){
+  const wasOpen=document.body.classList.contains("side-open");
+  document.body.classList.remove("side-open");
+  const mb=$("#menuBtn"); if(mb)mb.setAttribute("aria-expanded","false");
+  if(wasOpen&&restore!==false){restoreFocus(drawerTrigger||mb);drawerTrigger=null;}
+}
 /* ================= Render all & init ================= */
 function renderAll(){
   renderNav(); renderBrief(); renderBoard(); renderDeps(); renderRoam(); renderCapacity();
@@ -2038,7 +2176,7 @@ function init(){
   renderAll();
   const hashView=(location.hash||"").replace("#","");
   const startView=NAV.some(n=>n.view===hashView)?hashView:(seenBefore?"board":"landing");
-  switchView(startView);
+  switchView(startView,{focusHeading:false});
   if(storeError)setTimeout(()=>toast("Saved data in this browser could not be read, so the example ART was loaded instead."),350);
 
   $("#filterStatus").onchange=e=>{state.filters.status=e.target.value;renderAll();};
@@ -2069,14 +2207,13 @@ function init(){
   });
   $("#themeBtn").onclick=toggleTheme;
   $("#searchBtn").onclick=openPalette;
-  $("#piSwitch").onclick=()=>toast("PI 27.1 is the example increment — 5 iterations, 7 teams, "+DEPS.length+" dependencies. Your edits save in this browser.");
   $("#collapseBtn").onclick=()=>{
-    if(window.innerWidth<=900){document.body.classList.remove("side-open");return;}
+    if(window.innerWidth<=900){closeDrawer();return;}
     document.body.classList.toggle("collapsed"); saveStore();
     [80,200,340].forEach(ms=>setTimeout(drawWires,ms));
   };
-  $("#menuBtn").onclick=()=>document.body.classList.add("side-open");
-  $("#scrim").onclick=()=>document.body.classList.remove("side-open");
+  $("#menuBtn").onclick=openDrawer;
+  $("#scrim").onclick=()=>closeDrawer();
   let resizeTimer;
   window.addEventListener("resize",()=>{
     clearTimeout(resizeTimer);
@@ -2095,7 +2232,7 @@ function init(){
     if(e.key==="Escape"){
       if($("#modalOverlay").classList.contains("open"))closeModal();
       else if(state.inspector)closeInspector();
-      else document.body.classList.remove("side-open");
+      else closeDrawer();
       return;
     }
     if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
