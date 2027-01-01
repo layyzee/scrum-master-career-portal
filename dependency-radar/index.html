@@ -22,8 +22,8 @@
 <style>
 *{box-sizing:border-box}
 html[data-theme="light"]{
-  --bg:#F6F5F1;--surface:#FFFFFF;--surface2:#FBFAF7;--ink:#1C1B18;--muted:#6F6D66;--faint:#767268;
-  --line:#E7E4DC;--line2:#DAD6CB;--accent:#0C7A67;--accent-ink:#FFFFFF;--accent-soft:#E3F2EE;
+  --bg:#F6F5F1;--surface:#FFFFFF;--surface2:#FBFAF7;--ink:#1C1B18;--muted:#6D6B64;--faint:#767268;
+  --line:#E7E4DC;--line2:#DAD6CB;--accent:#0C7A67;--accent-ink:#FFFFFF;--accent-soft:#E3F2EE;--toast-btn:#35C4A5;
   --red:#C0392F;--red-bg:#FBEAE8;--amber:#9C6208;--amber-bg:#FAF0DA;--teal:#0C7A67;--teal-bg:#E3F2EE;
   --slate:#54687C;--slate-bg:#EBEEF1;--grey-bg:#F0EEE8;--hover:#F1EFE9;--active:#EAE7DE;
   --card:#FFFFFF;--shadow:0 18px 48px rgba(28,27,24,.16),0 2px 8px rgba(28,27,24,.08);
@@ -31,7 +31,7 @@ html[data-theme="light"]{
 }
 html[data-theme="dark"]{
   --bg:#000000;--surface:#0B0B0B;--surface2:#060606;--ink:#F4F4F1;--muted:#A3A39C;--faint:#8F8F87;
-  --line:#212121;--line2:#2E2E2E;--accent:#35C4A5;--accent-ink:#03211B;--accent-soft:#0B2420;
+  --line:#212121;--line2:#2E2E2E;--accent:#35C4A5;--accent-ink:#03211B;--accent-soft:#0B2420;--toast-btn:#0C7A67;
   --red:#F0716B;--red-bg:#2A1210;--amber:#E3B45C;--amber-bg:#2A2110;--teal:#35C4A5;--teal-bg:#0B2420;
   --slate:#9DB2C6;--slate-bg:#141A20;--grey-bg:#161616;--hover:#151515;--active:#1E1E1E;
   --card:#101010;--shadow:0 18px 48px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.6);
@@ -412,8 +412,9 @@ body.collapsed .side-foot{display:none}
   max-width:min(92vw,560px);font-size:13.5px;font-weight:500;box-shadow:var(--shadow);
 }
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{color:var(--accent);font-weight:700;min-height:32px;padding:2px 4px;flex:0 0 auto}
-html[data-theme="dark"] .toast button{color:var(--accent)}
+.toast span{min-width:0}
+.toast button{color:var(--toast-btn);font-weight:700;min-height:32px;padding:2px 4px;flex:0 0 auto}
+.field textarea.summary-fallback{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.55;min-height:190px;white-space:pre-wrap}
 
 
 /* ---------- Landing / overview ---------- */
@@ -534,7 +535,7 @@ html[data-theme="dark"] .toast button{color:var(--accent)}
   .board-wrap.at-end::after{opacity:0}
 }
 @media (max-width:700px){
-  .select,.text-input,.field select,.field input,.field textarea,#paletteInput{font-size:16px}
+  .select,.text-input,.field select,.field input,.field textarea,.field textarea.summary-fallback,#paletteInput{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
@@ -1042,16 +1043,27 @@ function wireClass(d){
   if(d.type==="Enabling")return "wire-enabling";
   return "wire-on-track";
 }
-let toastTimer=null,toastUndo=null;
+let toastTimer=null,toastUndo=null,toastTrigger=null;
 function toast(msg,undoFn){
   const el=$("#toast");
-  el.innerHTML="<span>"+esc(msg)+"</span>"+(undoFn?'<button id="toastUndo">Undo</button>':"");
+  const ae=document.activeElement;
+  toastTrigger=(ae&&ae!==document.body&&!el.contains(ae))?ae:null;
+  el.innerHTML="<span>"+esc(msg)+"</span>"+(undoFn?'<button id="toastUndo">Undo</button>':"")+
+    '<button id="toastDismiss" aria-label="Dismiss notification">Dismiss</button>';
   el.classList.add("show"); toastUndo=undoFn||null;
   const ub=$("#toastUndo");
   if(ub)ub.onclick=()=>{if(toastUndo)toastUndo();hideToast();};
+  $("#toastDismiss").onclick=hideToast;
   clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,5200);
 }
-function hideToast(){$("#toast").classList.remove("show");toastUndo=null;}
+function hideToast(){
+  const el=$("#toast");
+  const focusInside=el.contains(document.activeElement);
+  el.classList.remove("show"); toastUndo=null;
+  clearTimeout(toastTimer);
+  if(focusInside&&toastTrigger&&document.contains(toastTrigger))toastTrigger.focus({preventScroll:true});
+  toastTrigger=null;
+}
 </script>
 <script>
 "use strict";
@@ -1148,12 +1160,30 @@ function summaryText(){
 }
 async function copySummary(){
   const text=summaryText();
+  const trigger=document.activeElement;
   try{ await navigator.clipboard.writeText(text); toast("Scrum of Scrums summary copied — paste it anywhere."); }
   catch(e){
     const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
     ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
     ta.remove();
-    toast(ok?"Scrum of Scrums summary copied — paste it anywhere.":"Copy was blocked by the browser — use Export CSV instead.");
+    if(ok){
+      if(trigger&&trigger!==document.body&&document.contains(trigger))trigger.focus({preventScroll:true});
+      toast("Scrum of Scrums summary copied — paste it anywhere."); return;
+    }
+    openModal('<div class="modal-head"><div><h2>Copy the summary manually</h2>'+
+      '<div class="sub">Copy was blocked by the browser, so here is the summary as selectable text. '+
+      'It is already selected — press Ctrl+C (or Cmd+C on a Mac), or select any part of it.</div></div>'+
+      '<button class="insp-close" data-close-modal aria-label="Close">✕</button></div>'+
+      '<div class="modal-body"><div class="field" style="margin-top:0">'+
+      '<label for="summaryFallbackText">Scrum of Scrums summary</label>'+
+      '<textarea id="summaryFallbackText" class="summary-fallback" readonly rows="10"></textarea></div></div>'+
+      '<div class="modal-foot"><button class="btn-primary" data-close-modal>Done</button></div>',
+      {focus:"#summaryFallbackText"});
+    // The execCommand probe above stole focus; restore the real trigger for close.
+    if(trigger&&trigger!==document.body&&document.contains(trigger))modalTrigger=trigger;
+    const fb=$("#summaryFallbackText"); fb.value=text;
+    $$("#modalOverlay [data-close-modal]").forEach(b=>b.onclick=()=>closeModal());
+    setTimeout(()=>{fb.focus();fb.select();fb.scrollTop=0;},60);
   }
 }
 function parseCSV(text){
@@ -1332,7 +1362,7 @@ function renderBrief(){
     '<p class="brief-next">'+nextLine+"</p>"+
     '<div class="stat-row">'+
       statBtn("attention",c.attention,"","Needs attention",c.blocked+" blocked · "+c.atRisk+" at risk")+
-      statBtn("blast",blast.features,"features","Blast radius","behind "+esc(feature(blast.fid).name)+" · "+blast.teams+" teams")+
+      statBtn("blast",blast.features,"downstream features","Blast radius","of "+esc(feature(blast.fid).name)+" (excl. itself, incl. resolved) · "+blast.teams+(blast.teams===1?" team":" teams"))+
       statBtn("longest",longest.length-1,"links","Longest chain",esc(feature(longest[0]).name)+" → "+esc(feature(longest[longest.length-1]).name))+
       statBtn("cycle",cycles.length,cycles.length===1?"pair":"pairs","Circular check",
         cycles.length?cycles.map(g=>g.map(id=>esc(feature(id).name)).join(" ⇄ ")).join("; "):"No cycles in "+c.total+" dependencies")+
@@ -1480,7 +1510,8 @@ function renderChainStrip(chain){
       const up=[...reachable(fid,"up")],down=[...reachable(fid,"down")];
       const depIn=DEPS.find(d=>d.to===fid),depOut=DEPS.find(d=>d.from===fid);
       path=depIn?longestPathThrough(depIn):depOut?longestPathThrough(depOut):[fid];
-      note=up.length+" upstream · "+down.length+" downstream feature"+(down.length===1?"":"s")+" feel a slip here.";
+      note=up.length+" upstream · "+down.length+" downstream feature"+(down.length===1?"":"s")+
+        " (excl. this feature, incl. resolved) feel a slip here.";
       title="Chain through "+feature(fid).name;
     }
   }else{
@@ -1494,7 +1525,8 @@ function renderChainStrip(chain){
     }else{
       path=longestPathThrough(dep);
       const down=reachable(dep.to,"down").size;
-      note=dep.id+" · "+STATUS_LABEL[dep.status]+" · "+down+" further feature"+(down===1?"":"s")+" downstream of "+feature(dep.to).name+".";
+      note=dep.id+" · "+STATUS_LABEL[dep.status]+" · "+down+" further feature"+(down===1?"":"s")+
+        " downstream of "+feature(dep.to).name+" (excl. "+feature(dep.to).name+", incl. resolved).";
     }
   }
   const isCycle=title==="Circular dependency";
@@ -1760,8 +1792,10 @@ function renderInspector(){
         "<dt>Severity</dt><dd>"+d.severity+"</dd>"+
         "<dt>Open</dt><dd>"+(d.status==="resolved"?"Resolved":d.age+" days")+"</dd>"+
         "<dt>Due</dt><dd>Iteration "+d.due+" ("+ITERATIONS[d.due-1].dates+")</dd>"+
-        "<dt>Blast radius</dt><dd>"+down.size+" downstream feature"+(down.size===1?"":"s")+
-          (down.size?" · "+new Set([...down].map(id=>feature(id).team)).size+" teams":"")+"</dd>"+
+        "<dt>Blast radius</dt><dd>"+down.size+" feature"+(down.size===1?"":"s")+" downstream of "+esc(to.name)+
+          " (excl. "+esc(to.name)+", incl. resolved)"+
+          (down.size?" · "+new Set([...down].map(id=>feature(id).team)).size+
+            (new Set([...down].map(id=>feature(id).team)).size===1?" team":" teams"):"")+"</dd>"+
       "</dl>"+
       '<div class="field"><label for="inspOwner">Owner</label><select id="inspOwner">'+ownerOptions(d.owner)+"</select></div>"+
       '<div class="field"><label for="inspStatus">Status</label><select id="inspStatus">'+
@@ -1788,7 +1822,7 @@ function renderInspector(){
         "<dt>Team</dt><dd>"+t.name+" ("+t.focus+") · lead "+t.lead+"</dd>"+
         "<dt>Size</dt><dd>"+f.pts+" points</dd>"+
         "<dt>Team load</dt><dd>"+t.load[i]+" of "+t.cap[i]+" pts in Iteration "+f.iter+" ("+Math.round(t.load[i]/t.cap[i]*100)+"%)</dd>"+
-        "<dt>Chain</dt><dd>"+up.size+" upstream · "+down.size+" downstream</dd>"+
+        "<dt>Chain</dt><dd>"+up.size+" upstream · "+down.size+" downstream (excl. this feature, incl. resolved)</dd>"+
       "</dl>"+
       '<div class="insp-actions"><button class="btn" id="inspBoard">View chain on board</button>'+
       '<button class="btn-primary" id="inspDeclare">Declare dependency</button></div></div>'+
