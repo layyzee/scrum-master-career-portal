@@ -268,6 +268,8 @@ function isoOf(d){var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0")
 function parseISO(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function addDaysISO(s,n){var d=parseISO(s);d.setDate(d.getDate()+n);return isoOf(d);}
 function daysBetween(a,b){return Math.round((parseISO(b)-parseISO(a))/86400000);}
+function ageLabel(age){return age===0?"Today":age+(age===1?" day":" days");}
+function agePhrase(age){return age===0?"raised today":ageLabel(age)+" old";}
 function blockerAge(b,asOf){
   var end=(b.status==="Resolved"&&b.resolvedDate)?b.resolvedDate:asOf;
   var n=daysBetween(b.raisedDate,end);return n<0?0:n;
@@ -356,7 +358,7 @@ function buildDigest(state,date,format){
       var owner=bl.ownerId?memberName(state,bl.ownerId):null;
       L.push((md?"- ":"• ")+bl.text+" — owner: "+(owner||"no owner yet")+
         ", raised by "+bl.raisedByName+" on "+bl.raisedDate+
-        " ("+blockerAge(bl,date)+(blockerAge(bl,date)===1?" day":" days")+" old, "+bl.status.toLowerCase()+")");
+        " ("+agePhrase(blockerAge(bl,date))+", "+bl.status.toLowerCase()+")");
     });
     b.untracked.forEach(function(u){
       L.push((md?"- ":"• ")+u.text+" — raised by "+u.member.name+" in today's check-in, not tracked yet");
@@ -605,7 +607,7 @@ function attentionHTML(b){
   });
   b.unowned.forEach(function(bl){
     items.push("<li><span class='grow'><strong>No owner:</strong> "+esc(bl.text)+
-      " <span class='meta'>raised by "+esc(bl.raisedByName)+", "+blockerAge(bl,state.date)+"d old</span></span>"+
+      " <span class='meta'>raised by "+esc(bl.raisedByName)+", "+agePhrase(blockerAge(bl,state.date))+"</span></span>"+
       "<button class='btn small' data-act='goto-blockers' aria-label='Assign owner for blocker: "+esc(bl.text)+"'>Assign owner</button></li>");
   });
   b.untracked.forEach(function(u){
@@ -795,7 +797,7 @@ function renderBlockers(){
       "<td data-label='Status'><select data-status='"+bl.id+"' aria-label='Status for blocker: "+esc(bl.text)+"'>"+
         ["Open","Waiting","Resolved"].map(function(s){
           return "<option"+(bl.status===s?" selected":"")+">"+s+"</option>";}).join("")+"</select></td>"+
-      "<td data-label='Age' class='num'>"+age+(age===1?" day":" days")+"</td>"+
+      "<td data-label='Age' class='num'>"+ageLabel(age)+"</td>"+
       "<td data-label=''><button class='btn quiet small danger' data-act='delete-blocker' data-id='"+bl.id+"' aria-label='Delete tracked blocker: "+esc(bl.text)+"'>Delete</button>"+
         (confirmAction&&confirmAction.kind==="delete-blocker"&&confirmAction.id===bl.id
           ?"<div class='confirm-box' role='alertdialog' aria-label='Confirm destructive action' style='margin:8px 0 0'>Delete this tracked blocker? The check-in text stays."+
@@ -851,7 +853,7 @@ function renderDigest(){
     "<button data-act='digest-md' aria-pressed='"+(digestFormat==="md")+"'>Markdown</button>"+
     "<button data-act='digest-plain' aria-pressed='"+(digestFormat==="plain")+"'>Plain text</button></div>"+
     "<button class='btn primary' data-act='copy-digest'>Copy for Slack / Teams</button>"+
-    "<button class='btn' data-act='download-digest'>Download .md</button>"+
+    "<button class='btn' data-act='download-digest'>Download "+(digestFormat==="md"?".md":".txt")+"</button>"+
     "<span class='feedback' style='margin:0' aria-live='polite'>"+esc(digestFeedback)+"</span></div>"+
     "<pre class='digest'>"+esc(text)+"</pre>";
 }
@@ -1060,12 +1062,13 @@ document.addEventListener("click",function(ev){
     });
   }
   else if(act==="download-digest"){
-    var blob=new Blob([buildDigest(state,state.date,"md")],{type:"text/markdown"});
+    var plain=digestFormat!=="md";
+    var blob=new Blob([buildDigest(state,state.date,digestFormat)],{type:plain?"text/plain;charset=utf-8":"text/markdown;charset=utf-8"});
     var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);a.download="standup-digest-"+state.date+".md";
+    a.href=URL.createObjectURL(blob);a.download="standup-digest-"+state.date+(plain?".txt":".md");
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    digestFeedback="Digest downloaded as Markdown.";render();
+    digestFeedback="Digest downloaded as "+(plain?"plain text (.txt)":"Markdown (.md)")+".";render();
   }
   else if(act==="history-days"){state.historyDays=+btn.dataset.days;render();}
   else if(act==="remove-member"){openConfirm("remove-member",btn.dataset.id,"[data-act='remove-member'][data-id='"+btn.dataset.id+"']");}
