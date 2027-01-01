@@ -16,14 +16,14 @@
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f6f4; --surface:#ffffff; --surface2:#efefec; --ink:#171715; --muted:#5c5c56; --faint:#76766e;
+  --bg:#f6f6f4; --surface:#ffffff; --surface2:#efefec; --ink:#171715; --muted:#5c5c56; --faint:#66665e;
   --line:#e3e3de; --line2:#d4d4ce; --accent:#171715; --accent-ink:#ffffff;
   --sev1:#b42318; --sev1bg:#fdf0ef; --sev2:#b54708; --sev2bg:#fdf4e7; --sev3:#175cd3; --sev3bg:#eff4ff;
   --ok:#067647; --okbg:#ecfdf3; --focus:#171715; --shadow:0 16px 48px rgba(20,20,18,.14),0 2px 8px rgba(20,20,18,.08);
   --radius:14px;
 }
 html[data-theme="dark"]{
-  --bg:#000000; --surface:#0d0d0d; --surface2:#171717; --ink:#ffffff; --muted:#a3a3a3; --faint:#737373;
+  --bg:#000000; --surface:#0d0d0d; --surface2:#171717; --ink:#ffffff; --muted:#a3a3a3; --faint:#8a8a8a;
   --line:#232323; --line2:#333333; --accent:#ffffff; --accent-ink:#000000;
   --sev1:#fda29b; --sev1bg:#2a1210; --sev2:#fec84b; --sev2bg:#2a1f08; --sev3:#84adff; --sev3bg:#101c33;
   --ok:#6ce9a6; --okbg:#0b2417; --focus:#ffffff; --shadow:0 16px 48px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.6);
@@ -105,7 +105,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .detail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;margin-top:28px;align-items:start}
 .composer{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
 .composer textarea{flex:1;resize:vertical;min-height:42px;max-height:140px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:14.5px}
-.composer textarea:focus{border-color:var(--faint);outline:none}
+.composer textarea:focus{border-color:var(--ink);outline:2px solid var(--focus);outline-offset:1px}
 .composer .btn{align-self:stretch}
 .timeline{position:relative;margin-top:14px}
 .timeline::before{content:"";position:absolute;left:5px;top:10px;bottom:14px;width:1px;background:var(--line2)}
@@ -116,13 +116,13 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .ev.good .node{border-color:var(--ok);background:var(--okbg)}
 .ev .when{font-size:12.5px;color:var(--faint);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
 .ev .when .tm{color:var(--muted);font-weight:600}
-.ev h3{margin:3px 0 3px;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.ev h2{margin:3px 0 3px;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
 .ev p{margin:0;color:var(--muted);font-size:14.5px;max-width:62ch}
 .ev .src{font-size:12px;color:var(--faint);margin-top:4px}
 /* right rail */
 .railcard{border-top:1px solid var(--line);padding:16px 0 20px}
 .railcard:first-child{border-top:0;padding-top:2px}
-.railcard h4{margin:0 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.railcard h2{margin:0 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
 .role{display:flex;align-items:center;gap:10px;padding:6px 0;min-height:40px}
 .role .rl{flex:1;min-width:0}
 .role .rl .r{font-size:12px;color:var(--faint)}
@@ -144,7 +144,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .seg{display:flex;background:var(--surface2);border-radius:9px;padding:3px}
 .seg button{padding:0 13px;border-radius:7px;font-size:13.5px;color:var(--muted);min-height:32px}
 .seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.listhead,.irow{display:grid;grid-template-columns:86px minmax(0,1fr) 130px 150px 96px;gap:14px;align-items:center}
+.listhead,.irow{display:grid;grid-template-columns:76px minmax(0,1fr) 112px 132px 82px;gap:12px;align-items:center}
 .listhead{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:14px 12px 8px;border-bottom:1px solid var(--line)}
 .irow{width:100%;text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);border-radius:0}
 .irow:hover{background:var(--surface)}
@@ -154,14 +154,14 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .irow .cell{font-size:13.5px;color:var(--muted)}
 .irow .cell b{color:var(--ink);font-weight:550}
 .empty{border:1px dashed var(--line2);border-radius:var(--radius);padding:44px 24px;text-align:center;margin-top:22px}
-.empty h3{margin:0 0 6px;font-size:17px}.empty p{color:var(--muted);margin:0 auto 16px;max-width:40ch}
+.empty h2{margin:0 0 6px;font-size:17px}.empty p{color:var(--muted);margin:0 auto 16px;max-width:40ch}
 /* postmortem / followups */
 .pm{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:44px;margin-top:28px;align-items:start}
 .field{margin-bottom:22px}
 .field label{display:block;font-weight:600;font-size:14.5px;margin-bottom:3px}
 .field .hint{color:var(--faint);font-size:13px;margin-bottom:8px}
 .field textarea,.field input[type=text],.field select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:14.5px;resize:vertical}
-.field textarea:focus,.field input:focus,.field select:focus{border-color:var(--faint);outline:none}
+.field textarea:focus,.field input:focus,.field select:focus,.addfu input:focus,.addfu select:focus{border-color:var(--ink);outline:2px solid var(--focus);outline-offset:1px}.search:focus-within{border-color:var(--ink);outline:2px solid var(--focus);outline-offset:1px}.vislabel{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .fu{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
 .check{width:22px;height:22px;flex:0 0 22px;border:1.5px solid var(--line2);border-radius:7px;display:grid;place-items:center;margin-top:1px;color:transparent;background:var(--surface)}
 .check:hover{border-color:var(--faint)}
@@ -185,7 +185,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .esc::before{content:"";position:absolute;left:5px;top:12px;bottom:16px;width:1px;background:var(--line2)}
 .esc .step{position:relative;padding:0 0 22px 30px}
 .esc .node{position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--faint)}
-.esc h5{margin:0;font-size:14.5px;font-weight:600}.esc p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.esc h3{margin:0;font-size:14.5px;font-weight:600}.esc p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
 .rbrow{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 70px;gap:14px;align-items:center;padding:16px 12px;border-bottom:1px solid var(--line)}
 .rbrow:hover{background:var(--surface)}
 .rbrow .t{font-weight:600;font-size:15px}.rbrow .s{color:var(--muted);font-size:13px;margin-top:1px}
@@ -234,7 +234,7 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .menu .sep{height:1px;background:var(--line);margin:5px 4px}
 .menwrap{position:relative}
 .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:550;opacity:0;pointer-events:none;transition:.18s ease;z-index:80;max-width:calc(100vw - 32px);text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-left:12px;min-height:32px}
 .keys{display:grid;grid-template-columns:1fr auto;gap:10px 24px;font-size:14px}
 .keys .k{color:var(--muted)}
 .steps{counter-reset:st;margin:6px 0 0;padding:0;list-style:none}
@@ -248,16 +248,17 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .landhero p{color:var(--muted);font-size:16.5px;margin:0 0 20px}.landhero .row{display:flex;gap:10px;flex-wrap:wrap}
 .landmark{width:44px;height:44px;border-radius:12px;background:#000;color:#fff;display:grid;place-items:center}html[data-theme="dark"] .landmark{background:#fff;color:#000}
 .landgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}.landcard{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:18px}
-.landcard h3{margin:0 0 6px;font-size:15.5px}.landcard p{margin:0;color:var(--muted);font-size:14px}
+.landcard h2{margin:0 0 6px;font-size:15.5px}.landcard p{margin:0;color:var(--muted);font-size:14px}
 .price{font-size:26px;font-weight:650;letter-spacing:-.01em}.landfoot{color:var(--faint);font-size:13px;padding:6px 0 30px}
 @media(max-width:760px){.landgrid{grid-template-columns:minmax(0,1fr)}.landhero h1{font-size:30px}}
 /* responsive */
+@media (max-width:920px){.listhead,.irow{grid-template-columns:76px minmax(0,1fr) 104px 78px}.listhead .hideT,.irow .hideT{display:none}}
 @media (max-width:1020px){
   .detail,.pm,.grid2{grid-template-columns:minmax(0,1fr);gap:8px}
   .rail{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin-top:10px}
   .stats{grid-template-columns:1fr 1fr}.stat{border-top:1px solid var(--line)}.stat:nth-child(-n+2){border-top:0}.stat:nth-child(3){border-left:0}
 }
-@media (max-width:760px){
+@media (max-width:760px){input,textarea,select{font-size:16px!important}
   .shell{flex-direction:column}
   .side{width:auto;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:6px}
   .shell.rail .side{width:auto;flex-basis:auto;padding:12px 14px;align-items:center}
@@ -457,10 +458,18 @@ function dueLabel(d){if(d===0)return"Due today";if(d===1)return"Due tomorrow";if
 function sevPill(s){return '<span class="pill sev'+s+'">SEV'+s+'</span>';}
 function statusPill(i){if(i.status==="resolved")return '<span class="pill ok">Resolved</span>';
  return '<span class="pill st"><span class="dot '+(i.sev===1?"red":i.sev===2?"amber":"")+'" style="width:7px;height:7px;flex-basis:7px"></span>'+cap(i.status)+'</span>';}
+function declaredAt(i){if(i.declaredAt)return i.declaredAt;var e=i.timeline.filter(function(x){return x.title.indexOf("Incident declared")===0;})[0];return e?e.t:i.started;}
+function acked(i){return i.ackMins!==null&&i.ackMins!==undefined&&i.ackMins>0;}
+function ackLabel(i){return acked(i)?i.ackMins+" min":"Not yet";}
+function lastStatusUpdate(i){var es=i.timeline.filter(function(e){return e.title.indexOf("Status update")===0||e.title==="Resolved";});return es.length?es[es.length-1]:null;}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function avatar(id){var p=person(id);return '<span class="avatar" aria-hidden="true">'+p.ini+'</span>';}
 var toastTimer=null;
-function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2600);}
+function toast(msg,actionLabel,actionFn){var t=$("#toast");var trigger=document.activeElement;t.innerHTML="";var span=document.createElement("span");span.textContent=msg;t.appendChild(span);
+ if(actionLabel){var ab=document.createElement("button");ab.textContent=actionLabel;ab.onclick=function(){hideToast();if(actionFn)actionFn();};t.appendChild(ab);}
+ var db=document.createElement("button");db.textContent="Dismiss";db.setAttribute("aria-label","Dismiss notification");db.onclick=function(){hideToast();if(trigger&&trigger.focus&&document.contains(trigger))trigger.focus();};t.appendChild(db);
+ t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,actionLabel?7000:4200);}
+function hideToast(){$("#toast").classList.remove("show");clearTimeout(toastTimer);}
 /* ---------------- sidebar ---------------- */
 var ICONS={
  incidents:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5h.01"/></svg>',
@@ -485,7 +494,7 @@ function renderNav(){
  ];
  $("#nav").innerHTML=items.map(function(it){
   var on=(state.view===it.v)||(it.v==="list"&&state.view==="incident"&&false);
-  return '<button class="navitem'+(on?" on":"")+'" data-nav="'+it.v+'" aria-current="'+(on?"page":"false")+'" title="'+it.label+'">'+ICONS[it.icon]+'<span class="lbl">'+it.label+'</span>'+(it.count!==""?'<span class="count">'+it.count+'</span>':"")+'</button>';
+  return '<button class="navitem'+(on?" on":"")+'" data-nav="'+it.v+'"'+(on?' aria-current="page"':'')+' title="'+it.label+'">'+ICONS[it.icon]+'<span class="lbl">'+it.label+'</span>'+(it.count!==""?'<span class="count">'+it.count+'</span>':"")+'</button>';
  }).join("");
  var p=person(oncallWeek[0].primary);
  $("#oncallMini").innerHTML='<div class="tiny" style="color:var(--faint);font-weight:600;letter-spacing:.06em;text-transform:uppercase">On-call now</div>'+
@@ -496,18 +505,23 @@ function renderNav(){
  $("#collapseBtn").setAttribute("aria-label",state.rail?"Expand sidebar":"Collapse sidebar");
 }
 /* ---------------- views ---------------- */
+var pendingRouteFocus=false;
+function navigate(view){state.view=view;state.menuOpen=false;pendingRouteFocus=true;render();window.scrollTo(0,0);}
 function render(){renderNav();
+ var titles={incident:cur().id+" — IncidentOps",list:"Incidents — IncidentOps",oncall:"On-call — IncidentOps",runbooks:"Runbooks — IncidentOps",metrics:"Metrics — IncidentOps",landing:"IncidentOps — Calm command for bad nights"};
+ document.title=titles[state.view]||titles.landing;
  if(state.view==="incident")renderIncident();
  else if(state.view==="list")renderList();
  else if(state.view==="oncall")renderOncall();
  else if(state.view==="runbooks")renderRunbooks();
  else if(state.view==="metrics")renderMetrics();
  else if(state.view==="landing")renderLanding();
+ if(pendingRouteFocus){pendingRouteFocus=false;var h=app.querySelector("h1");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
  save();
 }
 function rolesHTML(i){
  var rows=[["Incident commander","commander"],["Communications lead","comms"],["Tech lead","tech"]];
- return '<div class="railcard"><h4>Roles</h4>'+rows.map(function(r){
+ return '<div class="railcard"><h2>Roles</h2>'+rows.map(function(r){
   var p=person(i[r[1]]);
   return '<div class="role">'+avatar(p.id)+'<div class="rl"><div class="r">'+r[0]+'</div><div class="p">'+esc(p.name)+'</div></div>'+
    '<button class="assign" data-assign="'+r[1]+'" aria-label="Reassign '+r[0]+'">Change</button></div>';
@@ -516,18 +530,18 @@ function rolesHTML(i){
 function railHTML(i){
  var rb=null;for(var k=0;k<runbooks.length;k++)if(runbooks[k].service===i.service){rb=runbooks[k];break;}
  var html='<aside class="rail" aria-label="Incident details">'+rolesHTML(i);
- html+='<div class="railcard"><h4>Details</h4>'+
+ html+='<div class="railcard"><h2>Details</h2>'+
   '<div class="kv"><span class="k">Service</span><span class="v">'+esc(i.service)+'</span></div>'+
   '<div class="kv"><span class="k">Started</span><span class="v">'+fmtDay(i.started)+' · '+fmtTime(i.started)+'</span></div>'+
-  '<div class="kv"><span class="k">Acknowledged in</span><span class="v">'+i.ackMins+' min</span></div>'+
+  '<div class="kv"><span class="k">Acknowledged in</span><span class="v">'+ackLabel(i)+'</span></div>'+
   '<div class="kv"><span class="k">'+(i.resolved?"Duration":"Running for")+'</span><span class="v" data-dur>'+dur((i.resolved||Date.now())-i.started)+'</span></div>'+
-  '<div class="kv"><span class="k">Status page</span><span class="v">Updated '+ago(i.timeline[i.timeline.length-1].t)+'</span></div>'+
+  '<div class="kv"><span class="k">Status page</span><span class="v">'+(lastStatusUpdate(i)?"Updated "+ago(lastStatusUpdate(i).t):"No update yet")+'</span></div>'+
   '<div class="tiny muted" style="margin-top:8px">Slack channel <span class="mono">#'+i.id.toLowerCase()+'</span> · mock integration</div></div>';
- html+='<div class="railcard"><h4>On-call</h4>'+
+ html+='<div class="railcard"><h2>On-call</h2>'+
   '<div class="role">'+avatar(oncallWeek[0].primary)+'<div class="rl"><div class="r">Primary</div><div class="p">'+esc(person(oncallWeek[0].primary).name)+'</div></div></div>'+
   '<div class="role">'+avatar(oncallWeek[0].secondary)+'<div class="rl"><div class="r">Secondary</div><div class="p">'+esc(person(oncallWeek[0].secondary).name)+'</div></div></div>'+
   '<button class="linkrow" data-nav="oncall">View schedule &amp; escalation<span aria-hidden="true" style="margin-left:auto">→</span></button></div>';
- if(rb)html+='<div class="railcard"><h4>Runbook</h4><button class="linkrow" data-runbook="'+rb.id+'"><span>'+esc(rb.title)+'<span class="sub">'+esc(rb.service)+' · ~'+rb.mins+' min · updated '+rb.updated+'</span></span><span aria-hidden="true" style="margin-left:auto">→</span></button></div>';
+ if(rb)html+='<div class="railcard"><h2>Runbook</h2><button class="linkrow" data-runbook="'+rb.id+'"><span>'+esc(rb.title)+'<span class="sub">'+esc(rb.service)+' · ~'+rb.mins+' min · updated '+rb.updated+'</span></span><span aria-hidden="true" style="margin-left:auto">→</span></button></div>';
  html+='</aside>';return html;
 }
 function timelineHTML(i){
@@ -535,7 +549,7 @@ function timelineHTML(i){
  return '<div class="timeline" aria-label="Incident timeline">'+evs.map(function(e){
   return '<article class="ev '+e.kind+'"><span class="node" aria-hidden="true"></span>'+
    '<div class="when"><span class="tm">'+fmtTime(e.t)+'</span><span>'+fmtDay(e.t)+' · '+ago(e.t)+'</span></div>'+
-   '<h3>'+esc(e.title)+'</h3>'+(e.body?'<p>'+esc(e.body)+'</p>':"")+
+   '<h2>'+esc(e.title)+'</h2>'+(e.body?'<p>'+esc(e.body)+'</p>':"")+
    (e.src?'<div class="src">'+esc(e.src)+'</div>':"")+'</article>';
  }).join("")+'</div>';
 }
@@ -547,12 +561,12 @@ function followupsHTML(i){
    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg></button>'+
    '<div class="ft"><div class="tt">'+esc(f.title)+'</div><div class="fm">'+avatar(f.owner)+'<span>'+esc(p.name)+'</span><span aria-hidden="true">·</span>'+
    '<span class="'+(!f.done&&f.due<0?"overdue":"")+'">'+(f.done?"Done":dueLabel(f.due))+'</span></div></div></div>';
- }).join(""):'<div class="empty"><h3>No follow-ups yet</h3><p>Actions from this incident will live here, with an owner and a due date each.</p></div>';
+ }).join(""):'<div class="empty"><h2>No follow-ups yet</h2><p>Actions from this incident will live here, with an owner and a due date each.</p></div>';
  return '<div style="margin-top:26px"><p class="muted small" style="margin:0 0 6px">'+open+' open · '+(i.followups.length-open)+' done</p>'+list+
-  '<form class="addfu" id="addFu"><input type="text" id="fuTitle" placeholder="New follow-up action…" aria-label="New follow-up action" required>'+
-  '<select id="fuOwner" aria-label="Follow-up owner">'+PEOPLE.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("")+'</select>'+
-  '<select id="fuDue" aria-label="Follow-up due date"><option value="1">Tomorrow</option><option value="3" selected>In 3 days</option><option value="7">In a week</option><option value="14">In 2 weeks</option></select>'+
-  '<button class="btn" type="submit">Add</button></form></div>';
+  '<form class="addfu" id="addFu"><div><label class="vislabel" for="fuTitle">New follow-up action</label><input type="text" id="fuTitle" placeholder="What needs doing?" required style="width:100%"></div>'+
+  '<div><label class="vislabel" for="fuOwner">Owner</label><select id="fuOwner" style="width:100%">'+PEOPLE.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("")+'</select></div>'+
+  '<div><label class="vislabel" for="fuDue">Due</label><select id="fuDue" style="width:100%"><option value="1">Tomorrow</option><option value="3" selected>In 3 days</option><option value="7">In a week</option><option value="14">In 2 weeks</option></select></div>'+
+  '<button class="btn" type="submit" style="align-self:end">Add</button></form></div>';
 }
 function pmDraft(i){
  if(i.pm)return i.pm;
@@ -562,7 +576,7 @@ function pmDraft(i){
   summary:"On "+fmtDay(i.started).toLowerCase()+" at "+fmtTime(i.started)+", "+i.service+" degraded ("+i.title.toLowerCase()+"). The incident ran "+dur((i.resolved||Date.now())-i.started)+(i.resolved?" before resolution":" and is still in progress")+". "+updates+" public status updates were posted.",
   impact:i.impact,
   cause:firstNote?firstNote.body.replace(/^[^:]+:\s*/,""):"To be confirmed by the tech lead. The timeline above is the source of truth until then.",
-  well:"Acknowledged in "+i.ackMins+" minutes. Roles were assigned at declaration and the first public update went out quickly.",
+  well:(acked(i)?"Acknowledged in "+i.ackMins+" minutes.":"Acknowledgement time not recorded yet.")+" Roles were assigned at declaration and the first public update went out quickly.",
   poorly:"Detection relied on a threshold alert rather than a customer-impact signal. Add what slowed the response here.",
   ready:false
  };
@@ -580,9 +594,10 @@ function postmortemHTML(i){
   f("poorly","What went poorly","Where we were slow, blind, or lucky.",2)+
   '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="pmReady">'+(pm.ready?"Marked ready for review ✓":"Mark ready for review")+'</button>'+
   '<button class="btn" id="pmCopy">Copy postmortem</button><button class="btn ghost" id="pmRegen">Regenerate from timeline</button></div>'+
-  '</div><aside class="rail"><div class="railcard"><h4>Timeline facts</h4>'+
-  '<div class="kv"><span class="k">Declared</span><span class="v">'+fmtTime(i.started)+'</span></div>'+
-  '<div class="kv"><span class="k">Acknowledged in</span><span class="v">'+i.ackMins+' min</span></div>'+
+  '</div><aside class="rail"><div class="railcard"><h2>Timeline facts</h2>'+
+  '<div class="kv"><span class="k">Alert / start</span><span class="v">'+fmtTime(i.started)+'</span></div>'+
+  '<div class="kv"><span class="k">Declared</span><span class="v">'+fmtTime(declaredAt(i))+'</span></div>'+
+  '<div class="kv"><span class="k">Acknowledged in</span><span class="v">'+ackLabel(i)+'</span></div>'+
   '<div class="kv"><span class="k">Duration</span><span class="v">'+dur((i.resolved||Date.now())-i.started)+'</span></div>'+
   '<div class="kv"><span class="k">Timeline events</span><span class="v">'+i.timeline.length+'</span></div>'+
   '<div class="kv"><span class="k">Follow-ups</span><span class="v">'+i.followups.filter(function(x){return !x.done;}).length+' open</span></div>'+
@@ -593,17 +608,17 @@ function renderIncident(){
  var body="";
  if(state.tab==="timeline"){
   body='<div class="detail"><section aria-label="Timeline">'+
-   (i.status!=="resolved"?'<form class="composer" id="noteForm"><textarea id="noteText" rows="1" placeholder="Add a note to the timeline…  (what did you just learn?)" aria-label="Add a note to the timeline"></textarea><button class="btn" type="submit">Add note</button></form>':"")+
+   (i.status!=="resolved"?'<form id="noteForm"><label class="vislabel" for="noteText">Add a note to the timeline</label><div class="composer"><textarea id="noteText" rows="1" placeholder="Add a note to the timeline…  (what did you just learn?)" aria-label="Add a note to the timeline"></textarea><button class="btn" type="submit">Add note</button></div></form>':"")+
    timelineHTML(i)+'</section>'+railHTML(i)+'</div>';
  }else if(state.tab==="postmortem"){body=postmortemHTML(i);}
  else{body='<div class="detail"><section aria-label="Follow-up actions">'+followupsHTML(i)+'</section>'+railHTML(i)+'</div>';}
  app.innerHTML=
   '<div class="topbar"><div class="crumb"><button data-nav="list">Incidents</button><span aria-hidden="true">/</span><span class="mono">'+i.id+'</span></div><span class="sp"></span>'+
-  (i.status!=="resolved"?'<button class="btn primary" id="updateBtn">Post update <kbd>U</kbd></button>':'<button class="btn" data-tab="postmortem">Open postmortem</button>')+
+  (i.status!=="resolved"?'<button class="btn primary" id="updateBtn">Post update <kbd>U</kbd></button>':'<button class="btn" data-tab="postmortem">Open postmortem</button><button class="btn" id="reopenBtn">Reopen incident</button>')+
   '<div class="menwrap"><button class="iconbtn" id="menuBtn" aria-label="More incident actions" aria-haspopup="menu" aria-expanded="'+state.menuOpen+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'+
   (state.menuOpen?'<div class="menu" role="menu">'+
     '<button data-menu="declare" role="menuitem">Declare new incident<span class="sp"></span><kbd>C</kbd></button>'+
-    (i.status!=="resolved"?'<button data-menu="update" role="menuitem">Post status update<span class="sp"></span><kbd>U</kbd></button><button data-menu="resolve" role="menuitem">Resolve incident<span class="sp"></span><kbd>R</kbd></button>':"")+
+    (i.status!=="resolved"?'<button data-menu="update" role="menuitem">Post status update<span class="sp"></span><kbd>U</kbd></button><button data-menu="resolve" role="menuitem">Resolve incident<span class="sp"></span><kbd>R</kbd></button>':'<button data-menu="reopen" role="menuitem">Reopen incident</button>')+
     '<div class="sep"></div><button data-menu="pm" role="menuitem">Postmortem</button>'+
     '<button data-menu="copy" role="menuitem">Copy incident summary</button>'+
     '<button data-menu="keys" role="menuitem">Keyboard shortcuts<span class="sp"></span><kbd>?</kbd></button></div>':"")+
@@ -616,43 +631,69 @@ function renderIncident(){
   '<div class="impact"><div class="lbl">Customer impact</div><p>'+esc(i.impact)+'</p></div></section>'+
   '<div class="tabs" role="tablist" aria-label="Incident sections">'+
    [["timeline","Timeline",i.timeline.length],["postmortem","Postmortem",""],["followups","Follow-ups",openFu+" open"]].map(function(t){
-    return '<button class="tab'+(state.tab===t[0]?" on":"")+'" role="tab" aria-selected="'+(state.tab===t[0])+'" data-tab="'+t[0]+'">'+t[1]+(t[2]!==""?'<span class="n">'+t[2]+'</span>':"")+'</button>';
-   }).join("")+'</div>'+body;
+    var on=state.tab===t[0];
+    return '<button class="tab'+(on?" on":"")+'" role="tab" id="tab-'+t[0]+'" aria-controls="panel-'+t[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-tab="'+t[0]+'">'+t[1]+(t[2]!==""?'<span class="n">'+t[2]+'</span>':"")+'</button>';
+   }).join("")+'</div><div role="tabpanel" id="panel-'+state.tab+'" aria-labelledby="tab-'+state.tab+'">'+body+'</div>';
  bindIncident(i);
 }
 function bindIncident(i){
  var ub=$("#updateBtn");if(ub)ub.onclick=function(){openUpdate();};
- $("#menuBtn").onclick=function(e){e.stopPropagation();state.menuOpen=!state.menuOpen;render();};
+ var rb2=$("#reopenBtn");if(rb2)rb2.onclick=openReopen;
+ $("#menuBtn").onclick=function(e){e.stopPropagation();state.menuOpen=!state.menuOpen;render();
+  if(state.menuOpen){var first=app.querySelector("[data-menu]");if(first)first.focus();}else{$("#menuBtn").focus();}};
+ var menuEl=app.querySelector(".menu");
+ if(menuEl)menuEl.addEventListener("keydown",function(e){
+  var items=Array.prototype.slice.call(menuEl.querySelectorAll("[data-menu]"));var idx=items.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"){e.preventDefault();items[Math.min(items.length-1,idx+1)].focus();}
+  else if(e.key==="ArrowUp"){e.preventDefault();items[Math.max(0,idx-1)].focus();}
+  else if(e.key==="Home"){e.preventDefault();items[0].focus();}
+  else if(e.key==="End"){e.preventDefault();items[items.length-1].focus();}
+ });
  app.querySelectorAll("[data-menu]").forEach(function(b){b.onclick=function(){state.menuOpen=false;var m=b.getAttribute("data-menu");
   if(m==="declare")openDeclare();else if(m==="update")openUpdate();else if(m==="resolve")openResolve();
-  else if(m==="pm"){state.tab="postmortem";render();}else if(m==="keys")openKeys();
+  else if(m==="pm"){state.tab="postmortem";render();}else if(m==="reopen")openReopen();else if(m==="keys")openKeys();
   else if(m==="copy")copyText(summaryText(i),"Incident summary copied");};});
- app.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){state.tab=b.getAttribute("data-tab");render();};});
+ app.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){state.tab=b.getAttribute("data-tab");render();
+   var nt=$("#tab-"+state.tab);if(nt)nt.focus();};
+  b.onkeydown=function(e){var tabs=Array.prototype.slice.call(app.querySelectorAll("[role=tab]"));var idx=tabs.indexOf(b);var next=null;
+   if(e.key==="ArrowRight")next=tabs[(idx+1)%tabs.length];else if(e.key==="ArrowLeft")next=tabs[(idx-1+tabs.length)%tabs.length];
+   else if(e.key==="Home")next=tabs[0];else if(e.key==="End")next=tabs[tabs.length-1];
+   if(next){e.preventDefault();state.tab=next.getAttribute("data-tab");render();var nt=$("#tab-"+state.tab);if(nt)nt.focus();}};});
  app.querySelectorAll("[data-assign]").forEach(function(b){b.onclick=function(){openAssign(b.getAttribute("data-assign"));};});
  app.querySelectorAll("[data-runbook]").forEach(function(b){b.onclick=function(){openRunbook(b.getAttribute("data-runbook"));};});
  var nf=$("#noteForm");
  if(nf)nf.onsubmit=function(e){e.preventDefault();var v=$("#noteText").value.trim();if(!v){toast("Write the note first");return;}
   i.timeline.push({t:Date.now(),kind:"",title:"Note",body:v,src:"Balaji Palani"});render();toast("Note added to timeline");};
  app.querySelectorAll("[data-fu]").forEach(function(b){b.onclick=function(){
-  var f=i.followups.filter(function(x){return x.id===b.getAttribute("data-fu");})[0];f.done=!f.done;render();
+  var fid=b.getAttribute("data-fu");var f=i.followups.filter(function(x){return x.id===fid;})[0];f.done=!f.done;render();
+  var nb=app.querySelector('[data-fu="'+fid+'"]');if(nb)nb.focus();
   toast(f.done?"Follow-up done":"Follow-up reopened");};});
  var af=$("#addFu");
  if(af)af.onsubmit=function(e){e.preventDefault();var t=$("#fuTitle").value.trim();if(!t)return;
   i.followups.push({id:"f"+Date.now(),title:t,owner:$("#fuOwner").value,due:parseInt($("#fuDue").value,10),done:false});
   render();toast("Follow-up added");};
- app.querySelectorAll("[data-pm]").forEach(function(t){t.oninput=function(){pmDraft(i)[t.getAttribute("data-pm")]=t.value;};});
+ app.querySelectorAll("[data-pm]").forEach(function(t){t.oninput=function(){pmDraft(i)[t.getAttribute("data-pm")]=t.value;save();};});
  var pr=$("#pmReady");if(pr)pr.onclick=function(){var pm=pmDraft(i);pm.ready=!pm.ready;render();toast(pm.ready?"Postmortem ready for review":"Postmortem back to draft");};
  var pc=$("#pmCopy");if(pc)pc.onclick=function(){var pm=pmDraft(i);
   copyText(i.id+" postmortem — "+i.title+"\n\nSummary\n"+pm.summary+"\n\nCustomer impact\n"+pm.impact+"\n\nRoot cause\n"+pm.cause+"\n\nWhat went well\n"+pm.well+"\n\nWhat went poorly\n"+pm.poorly,"Postmortem copied");};
- var pg=$("#pmRegen");if(pg)pg.onclick=function(){i.pm=null;render();toast("Regenerated from timeline");};
+ var pg=$("#pmRegen");if(pg)pg.onclick=function(){openConfirm("Regenerate postmortem?","This replaces every postmortem section, including your edits, with a fresh draft from the timeline.","Regenerate",function(){
+   var old=JSON.parse(JSON.stringify(pmDraft(i)));i.pm=null;render();
+   toast("Regenerated from timeline","Undo",function(){i.pm=old;render();});});};
 }
 function summaryText(i){return i.id+" · SEV"+i.sev+" · "+cap(i.status)+" — "+i.title+"\n"+i.service+" · started "+fmtDay(i.started)+" "+fmtTime(i.started)+" · commander "+person(i.commander).name+"\nImpact: "+i.impact;}
 function copyText(text,msg){
  function done(){toast(msg);}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+ function manual(){var trigger=document.activeElement;
+  openDialog('<h2 id="dialogTitle">Copy manually</h2><p class="dsub">Automatic copy was blocked here. The text is selected — press Ctrl+C or Cmd+C.</p>'+
+   '<div class="field"><label for="manualCopy">Text to copy</label><textarea id="manualCopy" rows="10" readonly>'+esc(text)+'</textarea></div>'+
+   '<div class="dfoot"><button type="button" class="btn primary" data-close>Done</button></div>');
+  bindClose();var ta=$("#manualCopy");ta.focus();ta.select();
+  dialog.querySelector("[data-close]").onclick=function(){closeDialog();if(trigger&&trigger.focus&&document.contains(trigger))trigger.focus();};}
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand("copy")===true;}catch(e){ok=false;}ta.remove();
+  if(ok)done();else manual();}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}
  else fallback();
- function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");done();}catch(e){toast("Copy not available here");}ta.remove();}
 }
 /* list */
 function filtered(){
@@ -668,24 +709,24 @@ function renderList(){
  var rows=filtered();var a=active().length;
  if(state.sel>=rows.length)state.sel=Math.max(0,rows.length-1);
  var body=rows.length?
-  '<div class="listhead" aria-hidden="true"><span>Severity</span><span>Incident</span><span>Service</span><span>Commander</span><span>Age</span></div>'+
+  '<div class="listhead" aria-hidden="true"><span>Severity</span><span>Incident</span><span>Service</span><span class="hideT">Commander</span><span>Age</span></div>'+
   rows.map(function(i,idx){
    return '<button class="irow'+(idx===state.sel?" sel":"")+'" data-open="'+i.id+'" aria-label="Open '+i.id+': '+esc(i.title)+'">'+
     '<span>'+sevPill(i.sev)+'</span>'+
     '<span><span class="t">'+esc(i.title)+'</span><span class="s" style="display:block"><span class="mono">'+i.id+'</span> · '+cap(i.status)+(i.resolved?" · ran "+dur(i.resolved-i.started):"")+'</span></span>'+
     '<span class="cell hideM">'+esc(i.service)+'</span>'+
-    '<span class="cell hideM"><b>'+esc(person(i.commander).name)+'</b></span>'+
+    '<span class="cell hideM hideT"><b>'+esc(person(i.commander).name)+'</b></span>'+
     '<span class="cell">'+ago(i.started)+'</span></button>';
   }).join("")
-  :'<div class="empty"><h3>No incidents match</h3><p>Nothing here for “'+esc(state.query)+'” in the '+state.filter+' view.</p><button class="btn" id="clearQ">Clear search</button></div>';
+  :'<div class="empty"><h2>No incidents match</h2><p>Nothing here for “'+esc(state.query)+'” in the '+state.filter+' view.</p><button class="btn" id="clearQ">Clear search</button></div>';
  app.innerHTML=
   '<div class="pagehead"><div style="flex:1;min-width:220px"><h1>Incidents</h1><p class="sub">'+a+' active · '+(incidents.length-a)+' resolved recently · '+incidents.length+' total</p></div>'+
   '<button class="btn primary" id="declareBtn">Declare incident <kbd>C</kbd></button></div>'+
   '<div class="toolbar"><div class="seg" role="group" aria-label="Filter incidents">'+
    [["active","Active · "+a],["resolved","Resolved · "+(incidents.length-a)],["all","All · "+incidents.length]].map(function(f){
     return '<button data-filter="'+f[0]+'" class="'+(state.filter===f[0]?"on":"")+'" aria-pressed="'+(state.filter===f[0])+'">'+f[1]+'</button>';}).join("")+'</div>'+
-  '<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'+
-  '<input id="q" type="search" placeholder="Search title, service, INC-…" value="'+esc(state.query)+'" aria-label="Search incidents"></label>'+
+  '<div><label class="vislabel" for="q">Search incidents</label><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'+
+  '<input id="q" type="search" placeholder="Search title, service, INC-…" value="'+esc(state.query)+'" aria-label="Search incidents"></label></div>'+
   '<span class="tiny muted"><kbd>J</kbd>/<kbd>K</kbd> move · <kbd>Enter</kbd> open</span></div>'+body;
  $("#declareBtn").onclick=openDeclare;
  app.querySelectorAll("[data-filter]").forEach(function(b){b.onclick=function(){state.filter=b.getAttribute("data-filter");state.sel=0;render();};});
@@ -693,7 +734,7 @@ function renderList(){
  var cq=$("#clearQ");if(cq)cq.onclick=function(){state.query="";render();};
  app.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){openIncident(b.getAttribute("data-open"));};});
 }
-function openIncident(id){state.incidentId=id;state.view="incident";state.tab="timeline";state.menuOpen=false;render();window.scrollTo(0,0);}
+function openIncident(id){state.incidentId=id;state.tab="timeline";navigate("incident");}
 /* on-call */
 function renderOncall(){
  app.innerHTML='<div class="pagehead"><div style="flex:1;min-width:220px"><h1>On-call</h1><p class="sub">Primary gets paged first. Secondary is paged if the primary does not acknowledge in 5 minutes.</p></div>'+
@@ -704,17 +745,20 @@ function renderOncall(){
     '<div class="person">'+avatar(d.primary)+'<span>'+esc(person(d.primary).name)+'<span class="sub">Primary · '+esc(person(d.primary).role)+'</span></span></div>'+
     '<div class="person">'+avatar(d.secondary)+'<span>'+esc(person(d.secondary).name)+'<span class="sub">Secondary</span></span></div></div>';
   }).join("")+'</div></section>'+
-  '<aside class="rail"><div class="railcard"><h4>Escalation policy</h4><div class="esc">'+
+  '<aside class="rail"><div class="railcard"><h2>Escalation policy</h2><div class="esc">'+
    [["Page primary","Push + SMS + call. Repeats every 2 minutes.",],
     ["After 5 min unacknowledged","Page secondary and notify the incident commander pool."],
     ["After 15 min unacknowledged","Escalate to engineering manager and declare SEV2 automatically."],
     ["SEV1 at any point","All-hands page, commander and comms lead assigned immediately."]]
-   .map(function(s){return '<div class="step"><span class="node" aria-hidden="true"></span><h5>'+s[0]+'</h5><p>'+s[1]+'</p></div>';}).join("")+
+   .map(function(s){return '<div class="step"><span class="node" aria-hidden="true"></span><h3>'+s[0]+'</h2><p>'+s[1]+'</p></div>';}).join("")+
    '</div><p class="tiny muted">Paging is a mock integration in this prototype — nobody is actually paged.</p></div>'+
-   '<div class="railcard"><h4>Load this month</h4>'+
-   '<div class="kv"><span class="k">Pages</span><span class="v">23</span></div>'+
-   '<div class="kv"><span class="k">Night pages (11pm–7am)</span><span class="v">4</span></div>'+
-   '<div class="kv"><span class="k">Median acknowledge</span><span class="v">4 min</span></div>'+
+   '<div class="railcard"><h2>Load this month</h2>'+
+   (function(){var acks=incidents.filter(acked).map(function(i){return i.ackMins;}).sort(function(a,b){return a-b;});
+     var med=acks.length?(acks.length%2?acks[(acks.length-1)/2]:(acks[acks.length/2-1]+acks[acks.length/2])/2):null;
+     var night=incidents.filter(function(i){var h=new Date(i.started).getHours();return h>=23||h<7;}).length;
+     return '<div class="kv"><span class="k">Incidents shown</span><span class="v">'+incidents.length+'</span></div>'+
+     '<div class="kv"><span class="k">Started at night (11pm–7am)</span><span class="v">'+night+'</span></div>'+
+     '<div class="kv"><span class="k">Median acknowledge</span><span class="v">'+(med===null?"—":med+" min")+'</span></div>';})()+
    '<div class="kv"><span class="k">Incidents declared</span><span class="v">'+incidents.length+' shown</span></div></div></aside></div>';
  $("#swapBtn").onclick=openSwap;
 }
@@ -735,7 +779,7 @@ function renderRunbooks(){
 function renderMetrics(){
  var res=incidents.filter(function(i){return i.resolved;});
  var mttr=res.reduce(function(s,i){return s+(i.resolved-i.started);},0)/res.length;
- var mtta=incidents.reduce(function(s,i){return s+i.ackMins;},0)/incidents.length;
+ var ackedInc=incidents.filter(acked);var mtta=ackedInc.length?ackedInc.reduce(function(s,i){return s+i.ackMins;},0)/ackedInc.length:null;
  var bySev=[1,2,3].map(function(s){return["SEV"+s,incidents.filter(function(i){return i.sev===s;}).length];});
  var bySvc=SERVICES.map(function(s){return[s,incidents.filter(function(i){return i.service===s;}).length];}).filter(function(x){return x[1]>0;}).sort(function(a,b){return b[1]-a[1];});
  function bars(rows,max){return '<div class="bars">'+rows.map(function(r){
@@ -745,17 +789,17 @@ function renderMetrics(){
  var maxSvc=Math.max.apply(null,bySvc.map(function(r){return r[1];}));
  app.innerHTML='<div class="pagehead"><div><h1>Metrics</h1><p class="sub">Computed from the '+incidents.length+' incidents in this workspace ('+active().length+' active, '+res.length+' resolved). Small numbers — read trends, not decimals.</p></div></div>'+
   '<div class="stats">'+
-   '<div class="stat"><div class="v">'+dur(mttr)+'</div><div class="k">Mean time to resolve</div><div class="d">Across '+res.length+' resolved incidents</div></div>'+
-   '<div class="stat"><div class="v">'+mtta.toFixed(1)+' min</div><div class="k">Mean time to acknowledge</div><div class="d">Target: under 5 min</div></div>'+
+   '<div class="stat"><div class="v">'+(res.length?dur(mttr):"—")+'</div><div class="k">Mean time to resolve</div><div class="d">Alert/start → resolved · '+res.length+' resolved</div></div>'+
+   '<div class="stat"><div class="v">'+(mtta===null?"—":mtta.toFixed(1)+" min")+'</div><div class="k">Mean time to acknowledge</div><div class="d">'+ackedInc.length+' acknowledged · target under 5 min</div></div>'+
    '<div class="stat"><div class="v">'+incidents.length+'</div><div class="k">Incidents shown</div><div class="d">'+active().length+' active right now</div></div>'+
    '<div class="stat"><div class="v">'+bySev[0][1]+'</div><div class="k">SEV1 incidents</div><div class="d">'+(function(){var s1=incidents.filter(function(x){return x.sev===1&&x.resolved;})[0];return s1?"Latest resolved in "+dur(s1.resolved-s1.started):"None resolved yet";})()+'</div></div>'+
   '</div>'+
   '<div class="grid2"><section><h2 class="secttl" style="margin-top:6px">Incidents by severity</h2><p class="secsub">Count of incidents, all statuses.</p>'+bars(bySev,maxSev)+
-  '<h2 class="secttl">Incidents by service</h2><p class="secsub">Checkout API appears twice — both times customer-facing. Worth a reliability review.</p>'+bars(bySvc,maxSvc)+'</section>'+
-  '<aside class="rail"><div class="railcard"><h4>Resolution times</h4>'+
+  '<h2 class="secttl">Incidents by service</h2><p class="secsub">'+(bySvc.length?esc(bySvc[0][0])+" leads with "+bySvc[0][1]+" of "+incidents.length+" incidents shown.":"No incidents shown.")+'</p>'+bars(bySvc,maxSvc)+'</section>'+
+  '<aside class="rail"><div class="railcard"><h2>Resolution times</h2>'+
    res.map(function(i){return '<div class="kv"><span class="k"><span class="mono">'+i.id+'</span> · SEV'+i.sev+'</span><span class="v">'+dur(i.resolved-i.started)+'</span></div>';}).join("")+
-   '<p class="tiny muted" style="margin-top:12px">Longest: the data pipeline job, which hurt dashboards, not customers. Severity and duration are different things — that is the point of the matrix.</p></div>'+
-   '<div class="railcard"><h4>Follow-up health</h4>'+
+   '<p class="tiny muted" style="margin-top:12px">Durations run from alert/start to resolved. Severity and duration are different things — that is the point of the matrix.</p></div>'+
+   '<div class="railcard"><h2>Follow-up health</h2>'+
    (function(){var all=[];incidents.forEach(function(i){all=all.concat(i.followups);});
      var open=all.filter(function(f){return !f.done;});var over=open.filter(function(f){return f.due<0;});
      return '<div class="kv"><span class="k">Open follow-ups</span><span class="v">'+open.length+'</span></div>'+
@@ -777,6 +821,35 @@ dialog.addEventListener("keydown",function(e){
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
+function openConfirm(title,body,confirmLabel,onConfirm){
+ openDialog('<h2 id="dialogTitle">'+esc(title)+'</h2><p class="dsub">'+esc(body)+'</p>'+
+  '<div class="dfoot"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn primary" id="confirmYes">'+esc(confirmLabel)+'</button></div>');
+ bindClose();var cancel=dialog.querySelector("[data-close]");if(cancel)cancel.focus();
+ $("#confirmYes").onclick=function(){closeDialog();onConfirm();};}
+function openReopen(){var i=cur();if(i.status!=="resolved"){toast("This incident is not resolved");return;}
+ openDialog('<h2 id="dialogTitle">Reopen '+i.id+'?</h2><p class="dsub">The clock restarts from the original start, the resolution stays on the timeline, and the postmortem draft is kept.</p>'+
+  '<form id="reopenForm"><div class="field"><label>Status</label><div class="radio-row" role="radiogroup" aria-label="Reopen status">'+
+  ["investigating","identified","monitoring"].map(function(s){return '<button type="button" data-reopen-st="'+s+'" class="'+(s==="monitoring"?"on":"")+'" role="radio" aria-checked="'+(s==="monitoring")+'" tabindex="'+(s==="monitoring"?0:-1)+'">'+cap(s)+'</button>';}).join("")+'</div></div>'+
+  '<div class="field"><label for="reopenText">Why is it reopening?</label><textarea id="reopenText" rows="3" required placeholder="e.g. Latency is back above threshold for the same service."></textarea></div>'+
+  '<div class="dfoot"><button type="button" class="btn ghost" data-close>Keep resolved</button><button type="submit" class="btn primary">Reopen incident</button></div></form>');
+ var reopenStatus="monitoring";
+ dialog.querySelectorAll("[data-reopen-st]").forEach(function(b){b.onclick=function(){reopenStatus=b.getAttribute("data-reopen-st");
+  dialog.querySelectorAll("[data-reopen-st]").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);x.tabIndex=on?0:-1;});};});
+ bindRadioKeys();
+ $("#reopenForm").onsubmit=function(e){e.preventDefault();var v=$("#reopenText").value.trim();if(!v)return;
+  i.status=reopenStatus;i.resolved=null;
+  i.timeline.push({t:Date.now(),kind:"major",title:"Incident reopened — "+cap(reopenStatus),body:v,src:"Balaji Palani"});
+  closeDialog();state.view="incident";state.tab="timeline";render();toast(i.id+" reopened — "+cap(reopenStatus));};
+ bindClose();}
+function bindRadioKeys(){dialog.querySelectorAll('[role="radiogroup"]').forEach(function(group){
+ group.addEventListener("keydown",function(e){
+  if(["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"].indexOf(e.key)<0)return;
+  var items=Array.prototype.slice.call(group.querySelectorAll('[role="radio"]'));var idx=items.indexOf(document.activeElement);if(idx<0)return;
+  e.preventDefault();var next;
+  if(e.key==="Home")next=items[0];else if(e.key==="End")next=items[items.length-1];
+  else if(e.key==="ArrowRight"||e.key==="ArrowDown")next=items[(idx+1)%items.length];
+  else next=items[(idx-1+items.length)%items.length];
+  next.click();next.focus();});});}
 function personOptions(sel){return PEOPLE.map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?" selected":"")+'>'+esc(p.name)+' — '+esc(p.role)+'</option>';}).join("");}
 var declareSev=2;
 function openDeclare(){
@@ -786,7 +859,7 @@ function openDeclare(){
   '<form id="declareForm"><div class="field"><label for="dTitle">What is happening?</label><div class="hint">Customer-visible symptom first, cause later. Example: “Checkout failing for UPI payments”.</div>'+
   '<input type="text" id="dTitle" placeholder="Short, plain title" required></div>'+
   '<div class="field"><label>Severity</label><div class="hint">Pick by customer impact, not by how scary the graph looks.</div><div class="sevpick" role="radiogroup" aria-label="Severity">'+
-   sevInfo.map(function(s){return '<button type="button" class="sevopt'+(s[0]===2?" on":"")+'" data-sev="'+s[0]+'" role="radio" aria-checked="'+(s[0]===2)+'">'+sevPill(s[0])+'<p>'+s[2]+'</p></button>';}).join("")+
+   sevInfo.map(function(s){return '<button type="button" class="sevopt'+(s[0]===2?" on":"")+'" data-sev="'+s[0]+'" role="radio" aria-checked="'+(s[0]===2)+'" tabindex="'+(s[0]===2?0:-1)+'">'+sevPill(s[0])+'<p>'+s[2]+'</p></button>';}).join("")+
   '</div></div>'+
   '<div class="field"><label for="dService">Service</label><select id="dService">'+SERVICES.map(function(s){return '<option>'+s+'</option>';}).join("")+'</select></div>'+
   '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px" class="rolegrid">'+
@@ -795,12 +868,13 @@ function openDeclare(){
    '<div class="field"><label for="dTech">Tech lead</label><select id="dTech">'+personOptions("arjun")+'</select></div></div>'+
   '<div class="dfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn primary">Declare &amp; page on-call</button></div></form>',true);
  dialog.querySelectorAll("[data-sev]").forEach(function(b){b.onclick=function(){declareSev=parseInt(b.getAttribute("data-sev"),10);
-  dialog.querySelectorAll("[data-sev]").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);});};});
+  dialog.querySelectorAll("[data-sev]").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);x.tabIndex=on?0:-1;});};});
+ bindRadioKeys();
  $("#declareForm").onsubmit=function(e){e.preventDefault();
   var title=$("#dTitle").value.trim();if(!title)return;
   var num=2842+incidents.filter(function(x){return parseInt(x.id.slice(4),10)>=2842;}).length;
   var ni={id:"INC-"+num,title:title,sev:declareSev,status:"investigating",service:$("#dService").value,
-   started:Date.now(),ackMins:0,resolved:null,commander:$("#dCmd").value,comms:$("#dComms").value,tech:$("#dTech").value,
+   started:Date.now(),declaredAt:Date.now(),ackMins:null,resolved:null,commander:$("#dCmd").value,comms:$("#dComms").value,tech:$("#dTech").value,
    impact:"Impact being assessed. The comms lead will update this as the picture clears.",
    timeline:[{t:Date.now(),kind:"major",title:"Incident declared — SEV"+declareSev,
      body:"Declared by Balaji Palani. Commander "+person($("#dCmd").value).name+", comms "+person($("#dComms").value).name+", tech lead "+person($("#dTech").value).name+". On-call paged (mock).",src:"IncidentOps"}],
@@ -815,15 +889,22 @@ function openUpdate(){
  var opts=["investigating","identified","monitoring"];
  openDialog('<h2 id="dialogTitle">Post status update</h2><p class="dsub">'+i.id+' · goes to the status page and the incident timeline. Plain words, no jargon.</p>'+
   '<form id="updateForm"><div class="field"><label>Status</label><div class="radio-row" role="radiogroup" aria-label="Status">'+
-   opts.map(function(s){return '<button type="button" data-st="'+s+'" class="'+(s===updateStatus?"on":"")+'" role="radio" aria-checked="'+(s===updateStatus)+'">'+cap(s)+'</button>';}).join("")+'</div></div>'+
+   opts.map(function(s){return '<button type="button" data-st="'+s+'" class="'+(s===updateStatus?"on":"")+'" role="radio" aria-checked="'+(s===updateStatus)+'" tabindex="'+(s===updateStatus?0:-1)+'">'+cap(s)+'</button>';}).join("")+'</div></div>'+
   '<div class="field"><label for="uText">Update</label><div class="hint">What customers see, what we know, what happens next.</div>'+
   '<textarea id="uText" rows="4" placeholder="e.g. Checkout is recovering. Most orders are going through normally now; we are watching closely." required></textarea></div>'+
-  '<div class="dfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn primary">Post update</button></div></form>');
- dialog.querySelectorAll("[data-st]").forEach(function(b){b.onclick=function(){updateStatus=b.getAttribute("data-st");
-  dialog.querySelectorAll("[data-st]").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);});};});
+  '<p class="dsub" id="backWarn" role="alert" hidden></p><div class="dfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn primary" id="updateSubmit">Post update</button></div></form>');
+ dialog.querySelectorAll("[data-st]").forEach(function(b){b.onclick=function(){updateStatus=b.getAttribute("data-st");backwardsConfirmed=false;var bw=$("#backWarn");if(bw)bw.hidden=true;var us=$("#updateSubmit");if(us)us.textContent="Post update";
+  dialog.querySelectorAll("[data-st]").forEach(function(x){var on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);x.tabIndex=on?0:-1;});};});
+ bindRadioKeys();
+ var backwardsConfirmed=false;
  $("#updateForm").onsubmit=function(e){e.preventDefault();var v=$("#uText").value.trim();if(!v)return;
+  var order={investigating:0,identified:1,monitoring:2};
+  if(order[updateStatus]<order[i.status]&&!backwardsConfirmed){backwardsConfirmed=true;
+   var warn=$("#backWarn");warn.hidden=false;warn.textContent="This moves the incident backwards from "+cap(i.status)+" to "+cap(updateStatus)+". That can be right if it regressed — confirm to post it, and the timeline will say so.";
+   $("#updateSubmit").textContent="Confirm move back to "+cap(updateStatus);$("#updateSubmit").focus();return;}
+  var movedBack=order[updateStatus]<order[i.status];var fromStatus=i.status;
   i.status=updateStatus;
-  i.timeline.push({t:Date.now(),kind:updateStatus==="monitoring"?"good":"major",title:"Status update — "+cap(updateStatus),body:"“"+v+"”",src:"Balaji Palani · status page (mock)"});
+  i.timeline.push({t:Date.now(),kind:updateStatus==="monitoring"?"good":"major",title:"Status update — "+cap(updateStatus)+(movedBack?" (moved back from "+cap(fromStatus)+")":""),body:"“"+v+"”",src:"Balaji Palani · status page (mock)"});
   closeDialog();state.view="incident";state.tab="timeline";render();toast("Update posted to status page (mock)");};
  bindClose();
 }
@@ -834,9 +915,11 @@ function openResolve(){
   '<textarea id="rText" rows="3" placeholder="e.g. Connection pool restored; latency back to normal for 15 minutes." required></textarea></div>'+
   '<div class="dfoot"><button type="button" class="btn ghost" data-close>Keep investigating</button><button type="submit" class="btn primary">Resolve incident</button></div></form>');
  $("#resolveForm").onsubmit=function(e){e.preventDefault();var v=$("#rText").value.trim();if(!v)return;
-  i.status="resolved";i.resolved=Date.now();
+  var prevStatus=i.status;i.status="resolved";i.resolved=Date.now();
   i.timeline.push({t:Date.now(),kind:"good",title:"Resolved",body:v,src:"Balaji Palani · status page (mock)"});
-  closeDialog();state.view="incident";state.tab="postmortem";render();toast(i.id+" resolved in "+dur(i.resolved-i.started)+" — postmortem drafted");};
+  closeDialog();state.view="incident";state.tab="postmortem";render();
+  toast(i.id+" resolved in "+dur(i.resolved-i.started)+" — postmortem drafted","Undo",function(){
+   i.status=prevStatus;i.resolved=null;i.timeline.pop();state.tab="timeline";render();toast(i.id+" reopened — resolve undone");});};
  bindClose();
 }
 function openAssign(roleKey){
@@ -905,27 +988,29 @@ function openPalette(){
   {label:"Declare incident",key:"C",run:openDeclare},
   {label:"Post status update — "+cur().id,key:"U",run:openUpdate},
   {label:"Resolve — "+cur().id,key:"R",run:openResolve},
-  {label:"Go to active incident",key:"",run:function(){state.view="incident";render();}},
-  {label:"Go to all incidents",key:"",run:function(){state.view="list";render();}},
-  {label:"Go to on-call & escalation",key:"",run:function(){state.view="oncall";render();}},
-  {label:"Go to runbooks",key:"",run:function(){state.view="runbooks";render();}},
-  {label:"Go to metrics",key:"",run:function(){state.view="metrics";render();}},
-  {label:"Go to landing",key:"",run:function(){state.view="landing";render();}},
+  {label:"Go to active incident",key:"",run:function(){navigate("incident");}},
+  {label:"Go to all incidents",key:"",run:function(){navigate("list");}},
+  {label:"Go to on-call & escalation",key:"",run:function(){navigate("oncall");}},
+  {label:"Go to runbooks",key:"",run:function(){navigate("runbooks");}},
+  {label:"Go to metrics",key:"",run:function(){navigate("metrics");}},
+  {label:"Go to landing",key:"",run:function(){navigate("landing");}},
   {label:"Open postmortem — "+cur().id,key:"",run:function(){state.view="incident";state.tab="postmortem";render();}},
   {label:"Toggle black / porcelain theme",key:"",run:toggleTheme},
   {label:"Keyboard shortcuts",key:"?",run:openKeys}
  ].concat(incidents.map(function(i){return{label:"Open "+i.id+" — "+i.title,key:"SEV"+i.sev,run:function(){openIncident(i.id);}};}));
  paletteSel=0;
- openDialog('<div class="palette"><input id="palInput" type="text" placeholder="Type a command or incident…" aria-label="Command palette" autocomplete="off"><div id="palList" role="listbox" aria-label="Commands"></div></div>');
+ openDialog('<div class="palette"><label class="vislabel" for="palInput">Command or incident</label><input id="palInput" type="text" placeholder="Type a command or incident…" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" autocomplete="off"><div id="palList" role="listbox" aria-label="Commands"></div></div>');
  dialog.style.padding="8px";
  var input=$("#palInput");
  function draw(){
   var q=input.value.trim().toLowerCase();
   var items=paletteItems.filter(function(it){return !q||it.label.toLowerCase().indexOf(q)>=0;});
   if(paletteSel>=items.length)paletteSel=Math.max(0,items.length-1);
+  input.setAttribute("aria-activedescendant",items.length?"pal-opt-"+paletteSel:"");
   $("#palList").innerHTML=items.length?items.map(function(it,idx){
-   return '<button class="pitem'+(idx===paletteSel?" sel":"")+'" role="option" aria-selected="'+(idx===paletteSel)+'" data-pal="'+paletteItems.indexOf(it)+'"><span>'+esc(it.label)+'</span><span class="sp"></span>'+(it.key?"<kbd>"+it.key+"</kbd>":"")+'</button>';
-  }).join(""):'<p class="muted small" style="padding:12px">No command matches. Try “declare” or an incident number.</p>';
+   return '<button class="pitem'+(idx===paletteSel?" sel":"")+'" role="option" id="pal-opt-'+idx+'" tabindex="-1" aria-selected="'+(idx===paletteSel)+'" data-pal="'+paletteItems.indexOf(it)+'"><span>'+esc(it.label)+'</span><span class="sp"></span>'+(it.key?"<kbd>"+it.key+"</kbd>":"")+'</button>';
+  }).join(""):'<p class="muted small" style="padding:12px">No command matches. <button class="btn" id="palClear" style="min-height:32px">Clear search</button></p>';
+  var pc2=$("#palClear");if(pc2)pc2.onclick=function(){input.value="";paletteSel=0;draw();input.focus();};
   dialog.querySelectorAll("[data-pal]").forEach(function(b){b.onclick=function(){runPal(parseInt(b.getAttribute("data-pal"),10));};});
   return items;
  }
@@ -949,15 +1034,16 @@ function renderLanding(){
   '<p>One incident, one timeline. Declare in seconds, keep commander, comms and tech lead clear, post status updates from the same page, and walk away with a blameless postmortem already drafted.</p>'+
   '<div class="row"><button class="btn primary" data-nav="incident">Open the active incident ('+a+' active)</button><button class="btn" data-nav="list">See all incidents</button></div></section>'+
   '<div class="landgrid">'+
-  '<div class="landcard"><h3>Timeline spine</h3><p>Alerts, acknowledgements, notes and status updates on one spine — no reconstructing the night from chat scrollback.</p></div>'+
-  '<div class="landcard"><h3>Roles, not chaos</h3><p>Commander, communications lead and tech lead named on every incident, reassignable in one click.</p></div>'+
-  '<div class="landcard"><h3>Postmortem drafted for you</h3><p>Resolve and the timeline becomes a blameless postmortem with follow-ups that carry owners and due dates.</p></div>'+
-  '<div class="landcard"><h3>Runbooks beside the incident</h3><p>The matching runbook sits in the rail, steps checkable, use logged back onto the timeline.</p></div></div>'+
+  '<div class="landcard"><h2>Timeline spine</h2><p>Alerts, acknowledgements, notes and status updates on one spine — no reconstructing the night from chat scrollback.</p></div>'+
+  '<div class="landcard"><h2>Roles, not chaos</h2><p>Commander, communications lead and tech lead named on every incident, reassignable in one click.</p></div>'+
+  '<div class="landcard"><h2>Postmortem drafted for you</h2><p>Resolve and the timeline becomes a blameless postmortem with follow-ups that carry owners and due dates.</p></div>'+
+  '<div class="landcard"><h2>Runbooks beside the incident</h2><p>The matching runbook sits in the rail, steps checkable, use logged back onto the timeline.</p></div></div>'+
   '<div class="landgrid">'+
-  '<div class="landcard"><h3>Free</h3><p class="price">\u20B90</p><p>Unlimited incidents in your browser, timeline, postmortems, metrics. No account.</p></div>'+
-  '<div class="landcard"><h3>Team</h3><p class="price">\u20B9499<span class="muted small"> / responder / month</span></p><p>Shared workspace, paging and Slack integrations, status page. Mock pricing — checkout is not live yet.</p></div></div>'+
+  '<div class="landcard"><h2>Free</h2><p class="price">\u20B90</p><p>Unlimited incidents in your browser, timeline, postmortems, metrics. No account.</p></div>'+
+  '<div class="landcard"><h2>Team</h2><p class="price">\u20B9499<span class="muted small"> / responder / month</span></p><p>Shared workspace, paging and Slack integrations, status page. Mock pricing — checkout is not live yet.</p></div></div>'+
   '<p class="landfoot">Example incidents are labelled sample data. Your edits save in this browser only; nothing is uploaded. <button class="btn" id="resetDemo" style="min-height:32px;padding:0 12px">Reset demo data</button></p>';
- var rb=$("#resetDemo");if(rb)rb.onclick=function(){try{localStorage.removeItem(STORE_KEY);}catch(e){}location.reload();};
+ var rb=$("#resetDemo");if(rb)rb.onclick=function(){openConfirm("Reset demo data?","This deletes every local edit in this browser — incidents, postmortems, follow-ups and runbooks — and restores the sample data. This cannot be undone.","Reset demo data",function(){
+   try{localStorage.removeItem(STORE_KEY);}catch(e){}location.reload();});};
 }
 /* ---------------- persistence (browser only) ---------------- */
 var STORE_KEY="incidentops-command-v1";
@@ -978,13 +1064,13 @@ $("#cmdkBtn").onclick=openPalette;
 $("#keysBtn").onclick=openKeys;
 document.addEventListener("click",function(e){
  var nav=e.target.closest("[data-nav]");
- if(nav){state.view=nav.getAttribute("data-nav");state.menuOpen=false;render();window.scrollTo(0,0);return;}
+ if(nav){navigate(nav.getAttribute("data-nav"));return;}
  if(state.menuOpen&&!e.target.closest(".menwrap")){state.menuOpen=false;render();}
 });
 function typing(e){var t=e.target;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);}
 document.addEventListener("keydown",function(e){
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();scrim.classList.contains("open")?closeDialog():openPalette();return;}
- if(e.key==="Escape"){if(scrim.classList.contains("open")){closeDialog();dialog.style.padding="";}else if(state.menuOpen){state.menuOpen=false;render();}return;}
+ if(e.key==="Escape"){if(scrim.classList.contains("open")){closeDialog();dialog.style.padding="";}else if(state.menuOpen){state.menuOpen=false;render();var mb=$("#menuBtn");if(mb)mb.focus();}return;}
  if(typing(e)||e.metaKey||e.ctrlKey||e.altKey)return;
  if(scrim.classList.contains("open"))return;
  var k=e.key.toLowerCase();
