@@ -46,7 +46,7 @@
     display:flex; align-items:baseline; justify-content:space-between; gap:16px;
     padding:18px 28px 14px; max-width:1180px; margin:0 auto; width:100%;
   }
-  .wordmark{ font-size:19px; font-weight:700; letter-spacing:-.01em; }
+  .wordmark{ font-size:19px; font-weight:700; letter-spacing:-.01em; margin:0; }
   .wordmark span{ color:var(--accent); }
   header .tag{ color:var(--muted); font-size:13.5px; text-align:right; }
 
@@ -87,6 +87,7 @@
   }
   .remove:hover{ color:var(--err-ink); background:var(--err-bg); }
   .tp-actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .tp-hint{ color:var(--muted); font-size:12.5px; margin:8px 0 0; }
   .btn{
     border:1px solid var(--line-strong); background:var(--input-bg); border-radius:8px;
     padding:7px 14px; font-size:14px; font-weight:500;
@@ -223,7 +224,7 @@
 <body>
 
 <header>
-  <div class="wordmark">Sprint<span>Flight</span></div>
+  <h1 class="wordmark">Sprint<span>Flight</span></h1>
   <div class="header-actions">
     <div class="tag">Monte Carlo sprint forecasting from real throughput</div>
     <button type="button" class="btn" id="themeToggle" aria-pressed="false">Dark theme</button>
@@ -237,10 +238,11 @@
       <h2 id="tp-h">Throughput history</h2>
       <p class="example-note" id="exampleNote"><strong>Example squad</strong> — replace with your throughput. Items completed per sprint, oldest first.</p>
       <div id="tpList"></div>
+      <p class="tp-hint" id="tpHint">Tab moves between sprint fields. Shift+Delete removes the focused sprint — Undo is offered after.</p>
       <div class="tp-actions">
         <button type="button" class="btn" id="addBtn">Add sprint</button>
         <button type="button" class="btn" id="pasteToggle" aria-expanded="false">Paste a list</button>
-        <button type="button" class="btn" id="resetBtn">Reset example</button>
+        <button type="button" class="btn" id="resetBtn">Reset history to example</button>
       </div>
       <div class="paste-box" id="pasteBox">
         <label class="hint" for="pasteArea">Comma, space or line separated — CSV exports work too. Whole numbers only; anything else is skipped and listed with its reason. Replacing asks first.</label>
@@ -495,6 +497,14 @@
   }
 
   /* ---------- throughput editor ---------- */
+  function removeSprint(i){
+    var before = snapshotHistory();
+    state.history.splice(i, 1);
+    markCustom(); renderHistory(); run();
+    var next = $("tp-" + Math.min(i, state.history.length - 1));
+    if (next) next.focus(); else $("addBtn").focus();
+    showToast("Sprint " + (i + 1) + " removed.", function(){ restoreHistory(before); });
+  }
   function renderHistory(){
     var max = Math.max.apply(null, state.history.concat([1]));
     els.tpList.innerHTML = "";
@@ -510,7 +520,7 @@
       input.setAttribute("aria-label", "Items completed in sprint " + (i + 1));
       var err = document.createElement("p");
       err.className = "tp-error"; err.id = "tp-error-" + i; err.setAttribute("role", "alert");
-      input.setAttribute("aria-describedby", err.id);
+      input.setAttribute("aria-describedby", err.id + " tpHint");
       input.addEventListener("input", function(){
         var v = parseWhole(input.value);
         if (v === null){
@@ -526,17 +536,22 @@
         markCustom();
         updateBars(); run();
       });
+      input.addEventListener("keydown", function(e){
+        if (e.key === "Delete" && e.shiftKey){
+          e.preventDefault();
+          removeSprint(i);
+        }
+      });
       var barWrap = document.createElement("div"); barWrap.className = "bar-wrap";
       var bar = document.createElement("div"); bar.className = "bar";
       bar.style.width = (v / max * 100) + "%";
       barWrap.appendChild(bar);
       var remove = document.createElement("button");
       remove.type = "button"; remove.className = "remove"; remove.textContent = "×";
+      remove.tabIndex = -1; // Tab stays in the fields; Shift+Delete in a field removes its sprint
       remove.setAttribute("aria-label", "Remove sprint " + (i + 1));
-      remove.addEventListener("click", function(){
-        state.history.splice(i, 1);
-        markCustom(); renderHistory(); run();
-      });
+      remove.title = "Remove sprint " + (i + 1) + " (or Shift+Delete in its field)";
+      remove.addEventListener("click", function(){ removeSprint(i); });
       row.appendChild(label); row.appendChild(input);
       row.appendChild(barWrap); row.appendChild(remove);
       els.tpList.appendChild(row);
@@ -793,12 +808,24 @@
     els.notice.textContent = text;
   }
 
+  function syncTargetSub(){
+    if (state.mode === "howmany"){ els.targetSub.textContent = "(required)"; return; }
+    var target = parseDate(els.targetDate.value);
+    var remaining = parseWhole(els.remaining.value);
+    els.targetSub.textContent = !els.targetDate.value
+      ? "(optional — shows the chance of hitting it)"
+      : (target && remaining !== null && remaining > 0)
+        ? "(chance of hitting it shown below)"
+        : "(optional)";
+  }
+
   function run(){
     var history = state.history.slice();
     // Validate first: invalid input keeps the last valid forecast, labelled.
     var remaining = parseWhole(els.remaining.value);
     var start = parseDate(els.startDate.value);
     var target = parseDate(els.targetDate.value);
+    syncTargetSub();
     var invalid = false;
     if (state.mode === "when"){
       setFieldError(els.remaining, els.remainingError,
@@ -934,9 +961,17 @@
           if (r.trials[ti] <= sprintsByTarget) hits++;
         }
         els.targetLine.hidden = false;
-        els.targetLine.innerHTML = "Chance of finishing by your target, " + fmtDate(r.target) +
-          " (" + Math.max(0, sprintsByTarget) + " sprint" + (sprintsByTarget === 1 ? "" : "s") + "): <span class='num'>" +
-          Math.round(hits / TRIALS * 100) + "%</span>";
+        if (sprintsByTarget < 1){
+          els.targetLine.innerHTML = "Chance of finishing by your target, " + fmtDate(r.target) +
+            ": <span class='num'>0%</span> — " +
+            (r.target < r.start
+              ? "that target date has passed before the next sprint starts, so 0 sprints are left."
+              : "less than one full sprint fits before it, so 0 whole sprints are left.");
+        } else {
+          els.targetLine.innerHTML = "Chance of finishing by your target, " + fmtDate(r.target) +
+            " (" + sprintsByTarget + " sprint" + (sprintsByTarget === 1 ? "" : "s") + "): <span class='num'>" +
+            Math.round(hits / TRIALS * 100) + "%</span>";
+        }
       } else {
         els.targetLine.hidden = true;
       }
@@ -952,9 +987,16 @@
         : "Read it as: in 85 of 100 simulated futures, the work finished within " +
           p85.sprints + " sprint" + (p85.sprints === 1 ? "" : "s") + ". The 50% line is a coin flip, not a plan.") + capNote;
 
-      var whenAria = p85.capped
-        ? "Histogram of simulated outcomes. 85% of trials needed more than " + CAP + " sprints."
-        : "Histogram of simulated outcomes. 85% finished within " + p85.sprints + " sprints, 50% within " + r.rows[0].sprints + " sprints.";
+      var whenDetail = r.rows.map(function(row){
+        return row.p + "% " + (row.capped
+          ? "beyond " + CAP + " sprints (no date)"
+          : "within " + row.sprints + " sprint" + (row.sprints === 1 ? "" : "s") + " (" + fmtDate(row.date) + ")");
+      }).join(", ");
+      var capAria = r.capped
+        ? " " + cappedPct(r.capped) + " of trials had not finished within the " + CAP + "-sprint simulation horizon."
+        : "";
+      var whenAria = "Histogram of simulated outcomes for finishing " + r.remaining + " item" +
+        (r.remaining === 1 ? "" : "s") + ": " + whenDetail + "." + capAria;
       els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.sprints }; }), "sprints to finish", whenAria);
       els.histCap.textContent = "Each bar: share of the 10,000 trials finishing in that many sprints. Dashed lines mark the confidence levels in the table." +
         (r.capped ? " The spike at " + CAP + " is unfinished trials hitting the simulation horizon, not completions." : "");
@@ -988,9 +1030,14 @@
       els.pctNote.textContent = "Higher confidence means a smaller promise: in 85 of 100 simulated futures, at least " +
         p85.count + " items were done by " + fmtDate(r.target) + ".";
 
-      els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", "Histogram of simulated outcomes. 85% chance of at least " + p85.count + " items, 50% chance of at least " + r.rows[0].count + " items.");
+      var howDetail = r.rows.map(function(row){
+        return row.p + "% chance of at least " + row.count + " items";
+      }).join(", ");
+      var howAria = "Histogram of simulated outcomes for items completed by " + fmtDate(r.target) +
+        " (" + r.sprintsAvailable + " sprint" + (r.sprintsAvailable === 1 ? "" : "s") + "): " + howDetail + ".";
+      els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", howAria);
       els.histCap.textContent = "Each bar: share of the 10,000 trials completing that many items. Lines mark the confidence levels — note 85% sits left of 50%, because a safer promise is a smaller number.";
-      els.cumChart.innerHTML = renderCumulative(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", true, "Cumulative probability curve. 85% chance of at least " + p85.count + " items by " + fmtDate(r.target) + ".");
+      els.cumChart.innerHTML = renderCumulative(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", true, howAria.replace("Histogram of simulated outcomes", "Cumulative probability curve"));
       els.cumCap.textContent = "Chance of completing at least a given number of items by " + fmtDate(r.target) + ". The 85% point is the headline count.";
 
       els.summaryText.textContent =
@@ -1148,9 +1195,7 @@
     $("modeWhen").setAttribute("aria-pressed", mode === "when" ? "true" : "false");
     $("modeHowMany").setAttribute("aria-pressed", mode === "howmany" ? "true" : "false");
     $("remainingField").style.display = mode === "when" ? "" : "none";
-    els.targetSub.textContent = mode === "when"
-      ? "(optional — shows the chance of hitting it)"
-      : "(required)";
+    syncTargetSub();
     run();
   }
   $("modeWhen").addEventListener("click", function(){ setMode("when"); });
@@ -1184,13 +1229,13 @@
       els.pasteMsg.textContent = "";
       els.pasteReport.innerHTML = "";
       renderHistory(); run();
-      showToast("Example history restored.", function(){ restoreHistory(before); });
+      showToast("History reset to the example.", function(){ restoreHistory(before); });
     }
     if (isAlreadyExample){ doReset(); return; }
     openDialog({
-      title: "Reset to the example history?",
+      title: "Reset history to the example?",
       body: "This replaces your " + state.history.length + " sprint" + (state.history.length === 1 ? "" : "s") +
-        " of throughput history with the example squad. Remaining items, dates and mode stay as they are. You can undo right after.",
+        " of throughput history with the example squad. Only the history changes — your forecast settings (remaining items, sprint length, dates and mode) are kept. You can undo right after.",
       confirmLabel: "Reset history",
       returnFocus: $("resetBtn"),
       danger: true
