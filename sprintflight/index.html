@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<script>(function(){try{var t=null;var raw=localStorage.getItem("sprintflight-v1");if(raw){t=JSON.parse(raw).theme;}if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <link rel="icon" href="data:," />
 <title>SprintFlight — Monte Carlo sprint forecast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +13,21 @@
 <style>
   * { box-sizing: border-box; }
   :root{
-    --bg:#f7f7f5; --panel:#ffffff; --ink:#1c1a21; --muted:#66626e; --faint:#8a8694;
-    --line:#e4e1e8; --line-strong:#cfc9d8;
+    color-scheme:light;
+    --bg:#f7f7f5; --panel:#ffffff; --ink:#1c1a21; --muted:#66626e; --faint:#6b6774;
+    --line:#e4e1e8; --line-strong:#cfc9d8; --input-bg:#ffffff; --summary-bg:#faf9fc;
     --accent:#7d2ae8; --accent-dark:#6419c4; --accent-soft:#f1eafd; --bar:#cdbcf2; --bar-85:#7d2ae8;
+    --accent-btn:#7d2ae8; --accent-btn-hover:#6419c4;
     --warn-bg:#fdf6e3; --warn-ink:#7a5b00; --err-bg:#fdeeee; --err-ink:#8c1d1d;
     --radius:10px;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#000000; --panel:#101012; --ink:#f2f0f5; --muted:#a8a3b3; --faint:#9a95a6;
+    --line:#26242c; --line-strong:#45414f; --input-bg:#17171b; --summary-bg:#17171b;
+    --accent:#b18cff; --accent-dark:#c4a6ff; --accent-soft:#241536; --bar:#4b3573; --bar-85:#b18cff;
+    --accent-btn:#7d2ae8; --accent-btn-hover:#8b3ff0;
+    --warn-bg:#2a2110; --warn-ink:#e8c87a; --err-bg:#2b1212; --err-ink:#f0a3a3;
   }
   html{ -webkit-text-size-adjust:100%; }
   body{
@@ -46,7 +57,9 @@
     grid-template-areas:"inputs headline" "inputs detail";
     align-items:start;
   }
-  .inputs{ grid-area:inputs; }
+  .inputs{ grid-area:inputs; min-width:0; }
+  .headline, .detail{ min-width:0; }
+  .panel{ min-width:0; }
   .headline{ grid-area:headline; }
   .detail{ grid-area:detail; display:grid; gap:20px; }
 
@@ -63,7 +76,7 @@
   .tp-row label{ width:74px; flex:none; color:var(--muted); font-size:13.5px; }
   .tp-row input{
     width:76px; height:36px; padding:4px 10px; text-align:right;
-    border:1px solid var(--line-strong); border-radius:7px; background:#fff;
+    border:1px solid var(--line-strong); border-radius:7px; background:var(--input-bg);
     font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
   }
   .tp-row .bar-wrap{ flex:1; height:14px; display:flex; align-items:center; }
@@ -75,19 +88,19 @@
   .remove:hover{ color:var(--err-ink); background:var(--err-bg); }
   .tp-actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
   .btn{
-    border:1px solid var(--line-strong); background:#fff; border-radius:8px;
+    border:1px solid var(--line-strong); background:var(--input-bg); border-radius:8px;
     padding:7px 14px; font-size:14px; font-weight:500;
   }
   .btn:hover{ border-color:var(--accent); color:var(--accent-dark); }
-  .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
-  .btn-primary:hover{ background:var(--accent-dark); color:#fff; }
+  .btn-primary{ background:var(--accent-btn); border-color:var(--accent-btn); color:#fff; font-weight:600; }
+  .btn-primary:hover{ background:var(--accent-btn-hover); border-color:var(--accent-btn-hover); color:#fff; }
   .history-summary{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); }
   .history-summary .num{ color:var(--ink); }
   .paste-box{ margin-top:12px; display:none; }
   .paste-box.open{ display:block; }
   .paste-box textarea{
     width:100%; min-height:74px; padding:10px; border:1px solid var(--line-strong);
-    border-radius:8px; resize:vertical; font-family:"IBM Plex Mono",monospace; font-size:13.5px;
+    border-radius:8px; resize:vertical; background:var(--input-bg); font-family:"IBM Plex Mono",monospace; font-size:13.5px;
   }
   .paste-box .row{ display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap; }
   .paste-msg{ font-size:13px; color:var(--muted); }
@@ -95,7 +108,7 @@
   /* forecast inputs */
   .mode{ display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line-strong); border-radius:8px; overflow:hidden; margin-bottom:16px; }
   .mode button{
-    border:0; background:#fff; padding:9px 6px; font-size:13.5px; font-weight:500; color:var(--muted); min-height:42px;
+    border:0; background:var(--input-bg); padding:9px 6px; font-size:13.5px; font-weight:500; color:var(--muted); min-height:42px;
   }
   .mode button[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent-dark); font-weight:600; box-shadow:inset 0 0 0 1px var(--accent); }
   .field{ margin-bottom:14px; }
@@ -103,7 +116,7 @@
   .field .sub{ font-weight:400; color:var(--muted); }
   .field input, .field select{
     width:100%; height:40px; padding:6px 10px; border:1px solid var(--line-strong);
-    border-radius:8px; background:#fff;
+    border-radius:8px; background:var(--input-bg);
   }
   .field input[type="number"]{ font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
   .two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -138,7 +151,7 @@
   .charts .panel{ padding:20px 22px 16px; min-width:0; }
 
   .summary-text{
-    background:#faf9fc; border:1px solid var(--line); border-radius:8px;
+    background:var(--summary-bg); border:1px solid var(--line); border-radius:8px;
     padding:14px 16px; font-size:14.5px; margin:0 0 12px; white-space:pre-wrap; word-break:break-word;
   }
   .copy-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
@@ -165,13 +178,56 @@
   @media (prefers-reduced-motion: reduce){
     .tp-row .bar{ transition:none; }
   }
+
+  /* theme toggle, errors, dialogs, toast, table scroll */
+  .header-actions{ display:flex; align-items:center; gap:14px; }
+  #themeToggle{ min-height:36px; padding:6px 12px; font-size:13.5px; }
+  [aria-invalid="true"]{ border-color:var(--err-ink) !important; }
+  .field-error{ display:none; color:var(--err-ink); font-size:13px; margin:5px 0 0; }
+  .field-error.show{ display:block; }
+  .tp-error{ display:none; color:var(--err-ink); font-size:13px; margin:0 0 4px 84px; }
+  .tp-error.show{ display:block; }
+  .stale-note{ display:none; background:var(--warn-bg); color:var(--warn-ink); border-radius:8px; padding:9px 12px; font-size:13.5px; margin:14px 0 0; }
+  .stale-note.show{ display:block; }
+  .table-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .table-wrap td{ white-space:nowrap; }
+  .table-wrap.wide table{ min-width:400px; }
+  .scroll-hint{ display:none; color:var(--muted); font-size:13px; margin:8px 0 0; }
+  .paste-report{ font-size:13px; color:var(--muted); margin:8px 0 0; }
+  .paste-report ul{ margin:4px 0 0; padding-left:18px; }
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:18px; z-index:50; }
+  .overlay.open{ display:flex; }
+  .dialog{ background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:22px; max-width:480px; width:100%; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+  .dialog h3{ margin:0 0 8px; font-size:17px; }
+  .dialog p{ color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .dialog textarea{ width:100%; min-height:110px; padding:10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--input-bg); resize:vertical; }
+  .dialog-actions{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px; }
+  .btn-danger{ background:var(--err-ink); border-color:var(--err-ink); color:#fff; font-weight:600; }
+  [data-theme="dark"] .btn-danger{ color:#1a0505; }
+  .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:max(18px, env(safe-area-inset-bottom,0px)); z-index:60;
+    display:none; align-items:center; gap:12px; background:var(--ink); color:var(--bg); border-radius:10px; padding:10px 12px 10px 16px;
+    font-size:14px; box-shadow:0 12px 34px rgba(0,0,0,.35); max-width:calc(100vw - 28px); }
+  .toast.show{ display:flex; }
+  .toast button{ border:0; background:transparent; color:inherit; font-weight:600; min-height:34px; padding:5px 8px; border-radius:7px; text-decoration:underline; }
+  @media (max-width: 700px){
+    input, select, textarea{ font-size:16px !important; }
+    .tp-error{ margin-left:76px; }
+  }
+  @media (max-width: 480px){
+    .scroll-hint{ display:block; }
+    table{ font-size:13.5px; }
+    th, td{ padding-right:8px; }
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div class="wordmark">Sprint<span>Flight</span></div>
-  <div class="tag">Monte Carlo sprint forecasting from real throughput</div>
+  <div class="header-actions">
+    <div class="tag">Monte Carlo sprint forecasting from real throughput</div>
+    <button type="button" class="btn" id="themeToggle" aria-pressed="false">Dark theme</button>
+  </div>
 </header>
 
 <main>
@@ -187,13 +243,14 @@
         <button type="button" class="btn" id="resetBtn">Reset example</button>
       </div>
       <div class="paste-box" id="pasteBox">
-        <label class="hint" for="pasteArea">Comma, space or line separated — CSV exports work too. Numbers only; anything else is ignored and reported.</label>
+        <label class="hint" for="pasteArea">Comma, space or line separated — CSV exports work too. Whole numbers only; anything else is skipped and listed with its reason. Replacing asks first.</label>
         <textarea id="pasteArea" placeholder="5, 12, 6, 13, 7, 4, 10, 8" style="margin-top:8px"></textarea>
         <div class="row">
           <button type="button" class="btn btn-primary" id="pasteApply">Use this history</button>
           <span class="paste-msg" id="pasteMsg" aria-live="polite"></span>
         </div>
       </div>
+      <div class="paste-report" id="pasteReport" aria-live="polite"></div>
       <p class="history-summary" id="historySummary"></p>
       <p class="paste-msg" id="savedNote" aria-live="polite" style="margin:8px 0 0"></p>
     </section>
@@ -206,7 +263,8 @@
       </div>
       <div class="field" id="remainingField">
         <label for="remaining">Remaining items</label>
-        <input type="number" id="remaining" min="0" step="1" value="64" inputmode="numeric">
+        <input type="number" id="remaining" min="0" step="1" value="64" inputmode="numeric" aria-describedby="remainingError">
+        <p class="field-error" id="remainingError" role="alert"></p>
       </div>
       <div class="two">
         <div class="field">
@@ -220,12 +278,14 @@
         </div>
         <div class="field">
           <label for="startDate">Next sprint starts</label>
-          <input type="date" id="startDate">
+          <input type="date" id="startDate" aria-describedby="startError">
+          <p class="field-error" id="startError" role="alert"></p>
         </div>
       </div>
       <div class="field">
         <label for="targetDate">Target date <span class="sub" id="targetSub">(optional — shows the chance of hitting it)</span></label>
-        <input type="date" id="targetDate">
+        <input type="date" id="targetDate" aria-describedby="targetError">
+        <p class="field-error" id="targetError" role="alert"></p>
       </div>
       <button type="button" class="btn btn-primary" id="runBtn">Run forecast</button>
       <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -239,6 +299,7 @@
       <p class="answer" id="headlineAnswer"></p>
       <p class="target-line" id="targetLine" hidden></p>
       <p class="assumption" id="assumption"></p>
+      <p class="stale-note" id="staleNote" role="status"></p>
     </section>
   </div>
 
@@ -246,10 +307,11 @@
   <div class="detail">
     <section class="panel" aria-labelledby="pct-h">
       <h3 id="pct-h">Confidence levels</h3>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr id="pctHead"></tr></thead>
         <tbody id="pctBody"></tbody>
-      </table>
+      </table></div>
+      <p class="scroll-hint">Scroll sideways for all columns →</p>
       <p class="pct-note" id="pctNote"></p>
     </section>
 
@@ -268,11 +330,12 @@
 
     <section class="panel" aria-labelledby="sens-h">
       <h3 id="sens-h">What if throughput shifts?</h3>
-      <table>
+      <div class="table-wrap wide"><table>
         <thead><tr id="sensHead"></tr></thead>
         <tbody id="sensBody"></tbody>
-      </table>
-      <p class="pct-note">Same history scaled up or down — a rough stand-in for losing or gaining capacity. Each scenario reuses the same random sequence, so the difference is the shift, not luck.</p>
+      </table></div>
+      <p class="scroll-hint">Scroll sideways for all columns →</p>
+      <p class="pct-note" id="sensNote">Same history scaled up or down — a rough stand-in for losing or gaining capacity. Each scenario reuses the same random sequence, so the difference is the shift, not luck.</p>
     </section>
 
     <section class="panel" aria-labelledby="sum-h">
@@ -290,6 +353,23 @@
   Method: each of 10,000 trials builds future sprints by drawing at random, with replacement, from the throughput history above. Percentiles are read off those trials, so the charts and the table always agree. The seed is fixed — the same inputs always give the same answer.
 </footer>
 
+<div class="overlay" id="overlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogBody">
+    <h3 id="dialogTitle"></h3>
+    <p id="dialogBody"></p>
+    <textarea id="dialogText" readonly hidden aria-label="Summary text to copy manually"></textarea>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="dialogCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="dialogConfirm">Replace</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status">
+  <span id="toastMsg"></span>
+  <button type="button" id="toastUndo">Undo</button>
+  <button type="button" id="toastDismiss" aria-label="Dismiss notification">Dismiss</button>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -297,6 +377,8 @@
   var SEED = 20261229;
   var EXAMPLE = [5, 12, 6, 13, 7, 4, 10, 8];
   var PERCENTILES = [50, 70, 85, 95];
+  var CAP = 520;          // simulation horizon in sprints — disclosed, never sold as a date
+  var MAX_HISTORY = 104;  // two years of weekly sprints
 
   var state = {
     mode: "when",            // "when" | "howmany"
@@ -318,7 +400,13 @@
     histChart: $("histChart"), histCap: $("histCap"),
     cumChart: $("cumChart"), cumCap: $("cumCap"),
     sensHead: $("sensHead"), sensBody: $("sensBody"),
-    summaryText: $("summaryText"), copyMsg: $("copyMsg")
+    summaryText: $("summaryText"), copyMsg: $("copyMsg"),
+    pasteReport: $("pasteReport"), staleNote: $("staleNote"), sensNote: $("sensNote"),
+    remainingError: $("remainingError"), startError: $("startError"), targetError: $("targetError"),
+    themeToggle: $("themeToggle"),
+    overlay: $("overlay"), dialogTitle: $("dialogTitle"), dialogBody: $("dialogBody"),
+    dialogText: $("dialogText"), dialogCancel: $("dialogCancel"), dialogConfirm: $("dialogConfirm"),
+    toast: $("toast"), toastMsg: $("toastMsg"), toastUndo: $("toastUndo"), toastDismiss: $("toastDismiss")
   };
 
   /* ---------- seeded RNG (mulberry32) ---------- */
@@ -333,20 +421,33 @@
   }
 
   /* ---------- simulation ---------- */
-  // Returns sorted array of sprint counts needed to finish `remaining` items.
+  // Returns { trials: sorted sprint counts, capped: trials that had NOT finished
+  // within the CAP-sprint horizon }. Capped trials sit at the top of the sorted
+  // array with value CAP, but they are unfinished — never a percentile date.
   function simulateWhen(history, remaining, scale){
-    if (remaining <= 0) return new Array(TRIALS).fill(0);
-    var rng = makeRng(SEED), out = new Array(TRIALS), n = history.length;
+    if (remaining <= 0) return { trials: new Array(TRIALS).fill(0), capped: 0 };
+    var rng = makeRng(SEED), out = new Array(TRIALS), n = history.length, capped = 0;
     for (var i = 0; i < TRIALS; i++){
       var done = 0, sprints = 0;
-      while (done < remaining && sprints < 520){
+      while (done < remaining && sprints < CAP){
         done += history[(rng() * n) | 0] * scale;
         sprints++;
       }
+      if (done < remaining) capped++;
       out[i] = sprints;
     }
     out.sort(function(x, y){ return x - y; });
-    return out;
+    return { trials: out, capped: capped };
+  }
+  // A percentile is capped when its nearest-rank index lands in the unfinished tail.
+  function percentileCapped(capped, p){
+    if (!capped) return false;
+    var idx = Math.ceil(p / 100 * TRIALS) - 1;
+    return idx >= TRIALS - capped;
+  }
+  function cappedPct(capped){
+    var pct = capped / TRIALS * 100;
+    return (pct < 0.1 ? "<0.1" : pct.toFixed(pct < 10 ? 1 : 0)) + "%";
   }
   // Returns sorted array of item counts completed within `sprints` sprints.
   function simulateHowMany(history, sprints, scale){
@@ -407,9 +508,21 @@
       input.type = "number"; input.min = "0"; input.step = "1"; input.inputMode = "numeric";
       input.id = "tp-" + i; input.value = v;
       input.setAttribute("aria-label", "Items completed in sprint " + (i + 1));
+      var err = document.createElement("p");
+      err.className = "tp-error"; err.id = "tp-error-" + i; err.setAttribute("role", "alert");
+      input.setAttribute("aria-describedby", err.id);
       input.addEventListener("input", function(){
-        var val = parseFloat(input.value);
-        state.history[i] = (isNaN(val) || val < 0) ? 0 : val;
+        var v = parseWhole(input.value);
+        if (v === null){
+          input.setAttribute("aria-invalid", "true");
+          err.textContent = wholeError(input.value, "Sprint " + (i + 1) + " throughput");
+          err.classList.add("show");
+          markStale();
+          return;
+        }
+        input.removeAttribute("aria-invalid");
+        err.textContent = ""; err.classList.remove("show");
+        state.history[i] = v;
         markCustom();
         updateBars(); run();
       });
@@ -427,6 +540,7 @@
       row.appendChild(label); row.appendChild(input);
       row.appendChild(barWrap); row.appendChild(remove);
       els.tpList.appendChild(row);
+      els.tpList.appendChild(err);
     });
     renderHistorySummary();
   }
@@ -459,6 +573,41 @@
     }
   }
 
+  /* ---------- input validation: nothing is silently coerced ---------- */
+  function parseWhole(v){
+    if (typeof v !== "string") v = String(v == null ? "" : v);
+    v = v.trim();
+    if (!/^\+?\d+$/.test(v)) return null;
+    var n = parseInt(v, 10);
+    return isFinite(n) ? n : null;
+  }
+  function wholeError(v, label){
+    v = String(v == null ? "" : v).trim();
+    if (v === "") return label + " is empty — enter a whole number (0 or more).";
+    if (/^-/.test(v)) return label + " can't be negative — enter a whole number (0 or more).";
+    if (/\./.test(v)) return label + " must be a whole number of items — decimals aren't counted.";
+    return label + " must be a whole number (0 or more).";
+  }
+  function setFieldError(input, errEl, msg){
+    if (msg){
+      input.setAttribute("aria-invalid", "true");
+      errEl.textContent = msg; errEl.classList.add("show");
+    } else {
+      input.removeAttribute("aria-invalid");
+      errEl.textContent = ""; errEl.classList.remove("show");
+    }
+  }
+  function markStale(){
+    if (state.result){
+      els.staleNote.textContent = "Showing the last valid forecast — fix the highlighted input to update it.";
+      els.staleNote.classList.add("show");
+    }
+  }
+  function clearStale(){
+    els.staleNote.textContent = "";
+    els.staleNote.classList.remove("show");
+  }
+
   /* ---------- persistence (this browser only) ---------- */
   var STORAGE_KEY = "sprintflight-v1";
   var persistenceReady = false;
@@ -469,9 +618,10 @@
         mode: state.mode,
         history: state.history,
         isExample: state.isExample,
-        remaining: els.remaining.value,
+        theme: document.documentElement.getAttribute("data-theme") || "light",
+        remaining: parseWhole(els.remaining.value) !== null ? els.remaining.value.trim() : (state.lastValid ? String(state.lastValid.remaining) : "64"),
         sprintWeeks: els.sprintWeeks.value,
-        startDate: els.startDate.value,
+        startDate: parseDate(els.startDate.value) ? els.startDate.value : (state.lastValid ? state.lastValid.startValue : els.startDate.value),
         targetDate: els.targetDate.value
       }));
       els.savedNote.textContent = "Saved in this browser.";
@@ -487,7 +637,7 @@
     try { saved = JSON.parse(raw); } catch (e) { return false; }
     if (!saved || typeof saved !== "object") return false;
     if (Array.isArray(saved.history) && saved.history.length <= 104 &&
-        saved.history.every(function(v){ return typeof v === "number" && isFinite(v) && v >= 0; })){
+        saved.history.every(function(v){ return typeof v === "number" && isFinite(v) && v >= 0 && Math.floor(v) === v; })){
       state.history = saved.history.slice();
       state.isExample = saved.isExample === true;
       if (!state.isExample) els.exampleNote.innerHTML = "Items completed per sprint, oldest first.";
@@ -503,6 +653,19 @@
 
   /* ---------- charts (hand-authored SVG from the same trials) ---------- */
   var CW = 640, CH = 252, PAD = { l: 38, r: 14, t: 26, b: 34 };
+  // Size the viewBox to the real container so axis labels stay ~12px even at 320px.
+  function chartWidth(){
+    var w = els.histChart.clientWidth || els.cumChart.clientWidth || 640;
+    return Math.max(280, Math.min(640, Math.round(w)));
+  }
+  function chartColors(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return dark
+      ? { axis:"#a8a3b3", grid:"#26242c", gridStrong:"#45414f", bar:"#4b3573",
+          accent:"#b18cff", accentText:"#c4a6ff", marker:"#9a95a6", panel:"#101012" }
+      : { axis:"#66626e", grid:"#e9e6ee", gridStrong:"#cfc9d8", bar:"#cdbcf2",
+          accent:"#7d2ae8", accentText:"#6419c4", marker:"#8a8694", panel:"#ffffff" };
+  }
   function svgEl(tag, attrs, text){
     var s = "<" + tag;
     for (var k in attrs) s += " " + k + "=\"" + attrs[k] + "\"";
@@ -514,12 +677,13 @@
   function axisText(x, y, text, anchor, fill){
     return svgEl("text", {
       x: x.toFixed(1), y: y.toFixed(1), "text-anchor": anchor || "middle",
-      "font-size": 12, fill: fill || "#66626e",
+      "font-size": 12, fill: fill || chartColors().axis,
       "font-family": "'IBM Plex Mono', monospace"
     }, text);
   }
 
-  function renderHistogram(trials, markers, xLabel){
+  function renderHistogram(trials, markers, xLabel, ariaLabel){
+    CW = chartWidth(); var C = chartColors();
     // Bin the trials.
     var min = trials[0], max = trials[trials.length - 1];
     var range = max - min;
@@ -536,11 +700,11 @@
     var X = function(v){ return PAD.l + (v - x0) / (x1 - x0) * plotW; };
     var Y = function(c){ return PAD.t + plotH - c / maxCount * plotH; };
 
-    var out = "<svg viewBox=\"0 0 " + CW + " " + CH + "\" role=\"img\" aria-label=\"Histogram of simulated outcomes\">";
+    var out = "<svg viewBox=\"0 0 " + CW + " " + CH + "\" role=\"img\" aria-label=\"" + (ariaLabel || "Histogram of simulated outcomes") + "\">";
     // y gridlines at 0 / 50% / 100% of tallest bar, labelled as % of trials
     [0, 0.5, 1].forEach(function(f){
       var c = maxCount * f, y = Y(c);
-      out += svgEl("line", { x1: PAD.l, x2: CW - PAD.r, y1: y, y2: y, stroke: f === 0 ? "#cfc9d8" : "#e9e6ee", "stroke-width": 1 });
+      out += svgEl("line", { x1: PAD.l, x2: CW - PAD.r, y1: y, y2: y, stroke: f === 0 ? C.gridStrong : C.grid, "stroke-width": 1 });
       out += axisText(PAD.l - 6, y + 4, Math.round(c / TRIALS * 100) + "%", "end");
     });
     var barW = Math.max(2, (X(min + binWidth) - X(min)) - 2);
@@ -549,7 +713,7 @@
       out += svgEl("rect", {
         x: X(bin.x).toFixed(1), y: Y(bin.count).toFixed(1),
         width: barW.toFixed(1), height: (PAD.t + plotH - Y(bin.count)).toFixed(1),
-        fill: "#cdbcf2", rx: 1.5
+        fill: C.bar, rx: 1.5
       });
     });
     // x ticks: up to ~8 evenly spaced bin starts
@@ -571,16 +735,17 @@
       var strong = g.ps.indexOf(85) !== -1;
       out += svgEl("line", {
         x1: x.toFixed(1), x2: x.toFixed(1), y1: PAD.t - 8, y2: PAD.t + plotH,
-        stroke: strong ? "#7d2ae8" : "#8a8694", "stroke-width": strong ? 2 : 1.25,
+        stroke: strong ? C.accent : C.marker, "stroke-width": strong ? 2 : 1.25,
         "stroke-dasharray": strong ? "" : "4 3"
       });
-      out += axisText(x, PAD.t - 13, g.ps.join("/") + "%", "middle", strong ? "#6419c4" : "#66626e");
+      out += axisText(x, PAD.t - 13, g.ps.join("/") + "%", "middle", strong ? C.accentText : C.axis);
     });
     out += "</svg>";
     return out;
   }
 
-  function renderCumulative(trials, markers, xLabel, atLeast){
+  function renderCumulative(trials, markers, xLabel, atLeast, ariaLabel){
+    CW = chartWidth(); var C = chartColors();
     var min = trials[0], max = trials[trials.length - 1];
     if (max === min) max = min + 1;
     var plotW = CW - PAD.l - PAD.r, plotH = CH - PAD.t - PAD.b;
@@ -595,13 +760,13 @@
       var f = atLeast ? 1 - idx / N : (idx + 1) / N;
       pts.push(X(v).toFixed(1) + "," + Y(f).toFixed(1));
     }
-    var out = "<svg viewBox=\"0 0 " + CW + " " + CH + "\" role=\"img\" aria-label=\"Cumulative probability curve\">";
+    var out = "<svg viewBox=\"0 0 " + CW + " " + CH + "\" role=\"img\" aria-label=\"" + (ariaLabel || "Cumulative probability curve") + "\">";
     [0, 0.5, 0.85, 1].forEach(function(f){
       var y = Y(f);
-      out += svgEl("line", { x1: PAD.l, x2: CW - PAD.r, y1: y, y2: y, stroke: f === 0 ? "#cfc9d8" : "#e9e6ee", "stroke-width": 1 });
+      out += svgEl("line", { x1: PAD.l, x2: CW - PAD.r, y1: y, y2: y, stroke: f === 0 ? C.gridStrong : C.grid, "stroke-width": 1 });
       out += axisText(PAD.l - 6, y + 4, Math.round(f * 100) + "%", "end");
     });
-    out += svgEl("polyline", { points: pts.join(" "), fill: "none", stroke: "#7d2ae8", "stroke-width": 2.25, "stroke-linejoin": "round" });
+    out += svgEl("polyline", { points: pts.join(" "), fill: "none", stroke: C.accent, "stroke-width": 2.25, "stroke-linejoin": "round" });
     // x ticks
     for (var t = 0; t <= 4; t++){
       var v = min + (max - min) * t / 4;
@@ -613,9 +778,9 @@
       var f = m.p / 100;
       var x = X(m.value), y = Y(f);
       var strong = m.p === 85;
-      out += svgEl("line", { x1: PAD.l, x2: x.toFixed(1), y1: y.toFixed(1), y2: y.toFixed(1), stroke: "#cfc9d8", "stroke-dasharray": "3 3" });
-      out += svgEl("line", { x1: x.toFixed(1), x2: x.toFixed(1), y1: y.toFixed(1), y2: PAD.t + plotH, stroke: "#cfc9d8", "stroke-dasharray": "3 3" });
-      out += svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: strong ? 4.5 : 3.5, fill: strong ? "#7d2ae8" : "#fff", stroke: "#7d2ae8", "stroke-width": 1.75 });
+      out += svgEl("line", { x1: PAD.l, x2: x.toFixed(1), y1: y.toFixed(1), y2: y.toFixed(1), stroke: C.gridStrong, "stroke-dasharray": "3 3" });
+      out += svgEl("line", { x1: x.toFixed(1), x2: x.toFixed(1), y1: y.toFixed(1), y2: PAD.t + plotH, stroke: C.gridStrong, "stroke-dasharray": "3 3" });
+      out += svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: strong ? 4.5 : 3.5, fill: strong ? C.accent : C.panel, stroke: C.accent, "stroke-width": 1.75 });
     });
     out += "</svg>";
     return out;
@@ -629,12 +794,42 @@
   }
 
   function run(){
-    saveState();
     var history = state.history.slice();
-    var remaining = Math.max(0, Math.floor(parseFloat(els.remaining.value) || 0));
-    var weeks = parseInt(els.sprintWeeks.value, 10);
-    var start = parseDate(els.startDate.value) || new Date();
+    // Validate first: invalid input keeps the last valid forecast, labelled.
+    var remaining = parseWhole(els.remaining.value);
+    var start = parseDate(els.startDate.value);
     var target = parseDate(els.targetDate.value);
+    var invalid = false;
+    if (state.mode === "when"){
+      setFieldError(els.remaining, els.remainingError,
+        remaining === null ? wholeError(els.remaining.value, "Remaining items") : null);
+      if (remaining === null) invalid = true;
+    } else {
+      setFieldError(els.remaining, els.remainingError, null);
+      if (remaining === null) remaining = state.lastValid ? state.lastValid.remaining : 0;
+    }
+    setFieldError(els.startDate, els.startError,
+      start ? null : "Pick the date the next sprint starts — the forecast needs a start date.");
+    if (!start) invalid = true;
+    if (els.targetDate.value && !target){
+      setFieldError(els.targetDate, els.targetError, "That target date isn't a valid date.");
+      invalid = true;
+    } else if (state.mode === "howmany" && !target){
+      setFieldError(els.targetDate, els.targetError, "Pick a target date to forecast how many items fit before it.");
+      invalid = true;
+    } else {
+      setFieldError(els.targetDate, els.targetError, null);
+    }
+    // Any throughput row currently invalid also blocks recomputation.
+    if (els.tpList.querySelector('[aria-invalid="true"]')) invalid = true;
+    if (invalid){
+      saveState();
+      if (state.result){ markStale(); return; }
+      setNotice("error", "Fix the highlighted input to run a forecast.");
+      return clearResults("Fix the highlighted input.");
+    }
+    clearStale();
+    var weeks = parseInt(els.sprintWeeks.value, 10);
     var warnings = [];
 
     if (!history.length){
@@ -658,10 +853,6 @@
       sprintsAvailable = Math.floor((target - start) / (weeks * 7 * 86400000));
     }
     if (state.mode === "howmany"){
-      if (!target){
-        setNotice("error", "Pick a target date to forecast how many items fit before it.");
-        return clearResults("Choose a target date.");
-      }
       if (sprintsAvailable < 1){
         setNotice("error", "The target date is less than one full sprint after the start date, so no sprint completes before it. Move the target out or shorten the sprint.");
         return clearResults("No full sprint fits before the target date.");
@@ -670,12 +861,15 @@
 
     setNotice(warnings.length ? "warn" : null, warnings.join(" "));
 
-    var trials, rows, markers;
+    var trials, rows, markers, capped = 0;
     if (state.mode === "when"){
-      trials = simulateWhen(history, remaining, 1);
+      var sim = simulateWhen(history, remaining, 1);
+      trials = sim.trials; capped = sim.capped;
       rows = PERCENTILES.map(function(p){
-        var s = percentile(trials, p);
-        return { p: p, sprints: s, date: completionDate(start, s, weeks) };
+        var sprints = percentile(trials, p);
+        var isCapped = percentileCapped(capped, p);
+        return { p: p, sprints: sprints, capped: isCapped,
+                 date: isCapped ? null : completionDate(start, sprints, weeks) };
       });
       markers = rows.map(function(r){ return { p: r.p, value: r.sprints }; });
     } else {
@@ -687,12 +881,15 @@
       markers = rows.map(function(r){ return { p: r.p, value: r.count }; });
     }
 
-    state.result = { trials: trials, rows: rows, remaining: remaining, weeks: weeks, start: start, target: target, sprintsAvailable: sprintsAvailable };
+    state.result = { trials: trials, rows: rows, capped: capped, remaining: remaining, weeks: weeks, start: start, target: target, sprintsAvailable: sprintsAvailable };
+    state.lastValid = { remaining: remaining, startValue: els.startDate.value };
+    saveState();
     renderResults(history);
     renderSensitivity(history, remaining, weeks, start, sprintsAvailable);
   }
 
   function clearResults(msg){
+    clearStale();
     els.headlineQuestion.textContent = "";
     els.headlineAnswer.textContent = msg;
     els.targetLine.hidden = true;
@@ -713,18 +910,29 @@
       ", " + r.weeks + "-week sprints from " + fmtDate(r.start) + ".";
 
     if (state.mode === "when"){
+      var capNote = r.capped
+        ? " " + cappedPct(r.capped) + " of trials had not finished within the " + CAP +
+          "-sprint simulation horizon, so any line marked \u201cbeyond " + CAP + " sprints\u201d has no honest date — reduce scope or split the work."
+        : "";
       if (r.remaining === 0){
         els.headlineQuestion.textContent = "Remaining items: 0";
         els.headlineAnswer.innerHTML = "Nothing left — <span class='date'>already done.</span>";
+      } else if (p85.capped){
+        els.headlineQuestion.textContent = "When will " + r.remaining + " item" + (r.remaining === 1 ? "" : "s") + " be done?";
+        els.headlineAnswer.innerHTML = "85% chance needs <span class='date'>more than " + CAP + " sprints</span>";
       } else {
         els.headlineQuestion.textContent = "When will " + r.remaining + " item" + (r.remaining === 1 ? "" : "s") + " be done?";
         els.headlineAnswer.innerHTML = "85% chance by <span class='date'>" + fmtDate(p85.date) + "</span>";
       }
-      els.assumption.textContent = "10,000 simulated futures, each drawing sprint throughput at random from your history. That assumes the future resembles the past — same team, same kind of work. Dates are sprint boundaries: start plus whole sprints.";
+      els.assumption.textContent = "10,000 simulated futures, each drawing sprint throughput at random from your history. That assumes the future resembles the past — same team, same kind of work. Dates are sprint boundaries: start plus whole sprints." + capNote;
 
       if (r.target && r.remaining > 0){
         var sprintsByTarget = Math.floor((r.target - r.start) / (r.weeks * 7 * 86400000));
-        var hits = r.trials.filter(function(s){ return s <= sprintsByTarget; }).length;
+        // Only finished trials count: capped trials (the unfinished tail) never hit.
+        var hits = 0;
+        for (var ti = 0; ti < TRIALS - (r.capped || 0); ti++){
+          if (r.trials[ti] <= sprintsByTarget) hits++;
+        }
         els.targetLine.hidden = false;
         els.targetLine.innerHTML = "Chance of finishing by your target, " + fmtDate(r.target) +
           " (" + Math.max(0, sprintsByTarget) + " sprint" + (sprintsByTarget === 1 ? "" : "s") + "): <span class='num'>" +
@@ -736,20 +944,37 @@
       els.pctHead.innerHTML = "<th>Confidence</th><th class='r'>Sprints needed</th><th class='r'>Done by</th>";
       els.pctBody.innerHTML = r.rows.map(function(row){
         return "<tr" + (row.p === 85 ? " class='p85'" : "") + "><td>" + row.p + "%</td><td class='r'>" +
-          row.sprints + "</td><td class='r'>" + fmtDate(row.date) + "</td></tr>";
+          (row.capped ? "&gt;" + CAP : row.sprints) + "</td><td class='r'>" +
+          (row.capped ? "Beyond " + CAP + " sprints" : fmtDate(row.date)) + "</td></tr>";
       }).join("");
-      els.pctNote.textContent = "Read it as: in " + "85 of 100 simulated futures, the work finished within " +
-        p85.sprints + " sprint" + (p85.sprints === 1 ? "" : "s") + ". The 50% line is a coin flip, not a plan.";
+      els.pctNote.textContent = (p85.capped
+        ? "Read it as: in 85 of 100 simulated futures, the work needed more than " + CAP + " sprints. The 50% line is a coin flip, not a plan."
+        : "Read it as: in 85 of 100 simulated futures, the work finished within " +
+          p85.sprints + " sprint" + (p85.sprints === 1 ? "" : "s") + ". The 50% line is a coin flip, not a plan.") + capNote;
 
-      els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.sprints }; }), "sprints to finish");
-      els.histCap.textContent = "Each bar: share of the 10,000 trials finishing in that many sprints. Dashed lines mark the confidence levels in the table.";
-      els.cumChart.innerHTML = renderCumulative(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.sprints }; }), "sprints to finish", false);
-      els.cumCap.textContent = "Chance of being done within a given number of sprints. The 85% point is the headline date.";
+      var whenAria = p85.capped
+        ? "Histogram of simulated outcomes. 85% of trials needed more than " + CAP + " sprints."
+        : "Histogram of simulated outcomes. 85% finished within " + p85.sprints + " sprints, 50% within " + r.rows[0].sprints + " sprints.";
+      els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.sprints }; }), "sprints to finish", whenAria);
+      els.histCap.textContent = "Each bar: share of the 10,000 trials finishing in that many sprints. Dashed lines mark the confidence levels in the table." +
+        (r.capped ? " The spike at " + CAP + " is unfinished trials hitting the simulation horizon, not completions." : "");
+      els.cumChart.innerHTML = renderCumulative(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.sprints }; }), "sprints to finish", false,
+        whenAria.replace("Histogram of simulated outcomes", "Cumulative probability curve"));
+      els.cumCap.textContent = "Chance of being done within a given number of sprints. The 85% point is the headline date." +
+        (r.capped ? " The curve stops below 100% because " + cappedPct(r.capped) + " of trials had not finished within " + CAP + " sprints." : "");
 
+      var p50 = r.rows[0];
       els.summaryText.textContent =
-        "Forecast: 85% chance of finishing " + r.remaining + " items by " + fmtDate(p85.date) +
-        " (" + p85.sprints + " sprints), 50% chance by " + fmtDate(r.rows[0].date) +
-        " — " + histNote + " Monte Carlo over past throughput; assumes future sprints resemble past ones.";
+        "Forecast: " +
+        (p85.capped
+          ? "85% chance of needing more than " + CAP + " sprints to finish " + r.remaining + " items"
+          : "85% chance of finishing " + r.remaining + " items by " + fmtDate(p85.date) + " (" + p85.sprints + " sprints)") +
+        ", " +
+        (p50.capped
+          ? "50% chance of needing more than " + CAP + " sprints"
+          : "50% chance by " + fmtDate(p50.date)) +
+        " — " + histNote + " Monte Carlo over past throughput; assumes future sprints resemble past ones." +
+        (r.capped ? " " + cappedPct(r.capped) + " of trials had not finished within the " + CAP + "-sprint simulation horizon." : "");
     } else {
       els.headlineQuestion.textContent = "How many items by " + fmtDate(r.target) + "? (" + r.sprintsAvailable + " sprint" + (r.sprintsAvailable === 1 ? "" : "s") + ")";
       els.headlineAnswer.innerHTML = "85% chance of at least <span class='date'>" + p85.count + " items</span>";
@@ -763,9 +988,9 @@
       els.pctNote.textContent = "Higher confidence means a smaller promise: in 85 of 100 simulated futures, at least " +
         p85.count + " items were done by " + fmtDate(r.target) + ".";
 
-      els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed");
+      els.histChart.innerHTML = renderHistogram(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", "Histogram of simulated outcomes. 85% chance of at least " + p85.count + " items, 50% chance of at least " + r.rows[0].count + " items.");
       els.histCap.textContent = "Each bar: share of the 10,000 trials completing that many items. Lines mark the confidence levels — note 85% sits left of 50%, because a safer promise is a smaller number.";
-      els.cumChart.innerHTML = renderCumulative(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", true);
+      els.cumChart.innerHTML = renderCumulative(r.trials, r.rows.map(function(x){ return { p: x.p, value: x.count }; }), "items completed", true, "Cumulative probability curve. 85% chance of at least " + p85.count + " items by " + fmtDate(r.target) + ".");
       els.cumCap.textContent = "Chance of completing at least a given number of items by " + fmtDate(r.target) + ". The 85% point is the headline count.";
 
       els.summaryText.textContent =
@@ -783,15 +1008,21 @@
     ];
     if (state.mode === "when"){
       els.sensHead.innerHTML = "<th>Scenario</th><th class='r'>50% date</th><th class='r'>85% date</th><th class='r'>85% sprints</th>";
+      var anyCapped = false;
       els.sensBody.innerHTML = scenarios.map(function(sc){
-        var trials = simulateWhen(history, remaining, sc.scale);
-        var s50 = percentile(trials, 50), s85 = percentile(trials, 85);
+        var sim = simulateWhen(history, remaining, sc.scale);
+        var s50 = percentile(sim.trials, 50), s85 = percentile(sim.trials, 85);
+        var c50 = percentileCapped(sim.capped, 50), c85 = percentileCapped(sim.capped, 85);
+        if (sim.capped) anyCapped = true;
         return "<tr" + (sc.scale === 1 ? " class='p85'" : "") + "><td>" + sc.label + "</td>" +
-          "<td class='r'>" + fmtDate(completionDate(start, s50, weeks)) + "</td>" +
-          "<td class='r'>" + fmtDate(completionDate(start, s85, weeks)) + "</td>" +
-          "<td class='r'>" + s85 + "</td></tr>";
+          "<td class='r'>" + (c50 ? "Beyond " + CAP + " sprints" : fmtDate(completionDate(start, s50, weeks))) + "</td>" +
+          "<td class='r'>" + (c85 ? "Beyond " + CAP + " sprints" : fmtDate(completionDate(start, s85, weeks))) + "</td>" +
+          "<td class='r'>" + (c85 ? "&gt;" + CAP : s85) + "</td></tr>";
       }).join("");
+      els.sensNote.textContent = "Same history scaled up or down — a rough stand-in for losing or gaining capacity. Each scenario reuses the same random sequence, so the difference is the shift, not luck." +
+        (anyCapped ? " \u201cBeyond " + CAP + " sprints\u201d means that confidence line falls past the simulation horizon; no date is shown because the simulation can't honestly name one." : "");
     } else {
+      els.sensNote.textContent = "Same history scaled up or down — a rough stand-in for losing or gaining capacity. Each scenario reuses the same random sequence, so the difference is the shift, not luck.";
       els.sensHead.innerHTML = "<th>Scenario</th><th class='r'>50% count</th><th class='r'>85% count</th>";
       els.sensBody.innerHTML = scenarios.map(function(sc){
         var trials = simulateHowMany(history, sprintsAvailable, sc.scale);
@@ -802,6 +1033,114 @@
       }).join("");
     }
   }
+
+  /* ---------- dialog, toast, theme ---------- */
+  var dialogResolve = null, dialogReturnFocus = null;
+  function openDialog(opts){
+    return new Promise(function(resolve){
+      dialogResolve = resolve;
+      dialogReturnFocus = opts.returnFocus || document.activeElement;
+      els.dialogTitle.textContent = opts.title;
+      els.dialogBody.textContent = opts.body;
+      els.dialogCancel.textContent = opts.cancelLabel || "Cancel";
+      els.dialogConfirm.textContent = opts.confirmLabel;
+      els.dialogConfirm.className = "btn " + (opts.danger ? "btn-danger" : "btn-primary");
+      els.dialogCancel.hidden = !!opts.hideCancel;
+      if (opts.text != null){
+        els.dialogText.hidden = false;
+        els.dialogText.value = opts.text;
+      } else {
+        els.dialogText.hidden = true;
+        els.dialogText.value = "";
+      }
+      els.overlay.classList.add("open");
+      if (opts.text != null){
+        els.dialogText.focus();
+        els.dialogText.select();
+        els.dialogText.scrollTop = 0;
+      } else {
+        els.dialogCancel.focus(); // safe choice first
+      }
+    });
+  }
+  function closeDialog(result){
+    els.overlay.classList.remove("open");
+    var resolve = dialogResolve; dialogResolve = null;
+    if (dialogReturnFocus && document.contains(dialogReturnFocus)) dialogReturnFocus.focus();
+    dialogReturnFocus = null;
+    if (resolve) resolve(result);
+  }
+  els.dialogCancel.addEventListener("click", function(){ closeDialog(false); });
+  els.dialogConfirm.addEventListener("click", function(){ closeDialog(true); });
+  els.overlay.addEventListener("click", function(e){ if (e.target === els.overlay) closeDialog(false); });
+  document.addEventListener("keydown", function(e){
+    if (!els.overlay.classList.contains("open")) return;
+    if (e.key === "Escape"){ e.preventDefault(); closeDialog(false); return; }
+    if (e.key === "Tab"){
+      var focusables = [els.dialogText, els.dialogCancel, els.dialogConfirm].filter(function(el){ return !el.hidden; });
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  var toastTimer = null, toastUndoFn = null;
+  function showToast(msg, undoFn){
+    els.toastMsg.textContent = msg;
+    toastUndoFn = undoFn || null;
+    els.toastUndo.hidden = !undoFn;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 8000);
+  }
+  function hideToast(){
+    els.toast.classList.remove("show");
+    toastUndoFn = null;
+    clearTimeout(toastTimer);
+  }
+  els.toastUndo.addEventListener("click", function(){
+    var fn = toastUndoFn; hideToast();
+    if (fn) fn();
+  });
+  els.toastDismiss.addEventListener("click", hideToast);
+
+  function snapshotHistory(){
+    return { history: state.history.slice(), isExample: state.isExample };
+  }
+  function restoreHistory(snap){
+    state.history = snap.history.slice();
+    state.isExample = snap.isExample;
+    els.exampleNote.innerHTML = state.isExample
+      ? "<strong>Example squad</strong> — replace with your throughput. Items completed per sprint, oldest first."
+      : "Items completed per sprint, oldest first.";
+    renderHistory(); run();
+    showToast("History restored.", null);
+  }
+
+  function syncThemeToggle(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    els.themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    els.themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+  }
+  els.themeToggle.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    syncThemeToggle();
+    saveState();
+    run(); // re-render charts in the new palette
+  });
+
+  var resizeTimer = null, lastChartWidth = 0;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      var w = chartWidth();
+      if (state.result && Math.abs(w - lastChartWidth) >= 24){
+        lastChartWidth = w;
+        run();
+      }
+    }, 180);
+  });
 
   /* ---------- wiring ---------- */
   function setMode(mode){
@@ -823,6 +1162,10 @@
   });
 
   $("addBtn").addEventListener("click", function(){
+    if (state.history.length >= MAX_HISTORY){
+      els.pasteMsg.textContent = "History is capped at " + MAX_HISTORY + " sprints — remove older sprints to add more.";
+      return;
+    }
     var last = state.history.length ? state.history[state.history.length - 1] : 0;
     state.history.push(last);
     markCustom(); renderHistory(); run();
@@ -830,11 +1173,28 @@
     if (input){ input.focus(); input.select(); }
   });
   $("resetBtn").addEventListener("click", function(){
-    state.history = EXAMPLE.slice();
-    state.isExample = true;
-    els.exampleNote.innerHTML = "<strong>Example squad</strong> — replace with your throughput. Items completed per sprint, oldest first.";
-    els.pasteMsg.textContent = "";
-    renderHistory(); run();
+    var isAlreadyExample = state.isExample &&
+      state.history.length === EXAMPLE.length &&
+      state.history.every(function(v, i){ return v === EXAMPLE[i]; });
+    var before = snapshotHistory();
+    function doReset(){
+      state.history = EXAMPLE.slice();
+      state.isExample = true;
+      els.exampleNote.innerHTML = "<strong>Example squad</strong> — replace with your throughput. Items completed per sprint, oldest first.";
+      els.pasteMsg.textContent = "";
+      els.pasteReport.innerHTML = "";
+      renderHistory(); run();
+      showToast("Example history restored.", function(){ restoreHistory(before); });
+    }
+    if (isAlreadyExample){ doReset(); return; }
+    openDialog({
+      title: "Reset to the example history?",
+      body: "This replaces your " + state.history.length + " sprint" + (state.history.length === 1 ? "" : "s") +
+        " of throughput history with the example squad. Remaining items, dates and mode stay as they are. You can undo right after.",
+      confirmLabel: "Reset history",
+      returnFocus: $("resetBtn"),
+      danger: true
+    }).then(function(ok){ if (ok) doReset(); });
   });
   $("pasteToggle").addEventListener("click", function(){
     var open = els.pasteBox.classList.toggle("open");
@@ -843,36 +1203,96 @@
   });
   $("pasteApply").addEventListener("click", function(){
     var tokens = els.pasteArea.value.split(/[\s,;]+/).filter(function(t){ return t.length; });
-    var nums = [], ignored = 0;
+    var nums = [], skipped = [];
     tokens.forEach(function(t){
-      var v = parseFloat(t);
-      if (isNaN(v) || v < 0 || String(v) !== t.replace(/^\+/, "")) {
-        // accept plain numbers like "8" or "8.0"; report anything else
-        if (!isNaN(v) && v >= 0 && /^[0-9]*\.?[0-9]+$/.test(t)) nums.push(v);
-        else ignored++;
-      } else nums.push(v);
+      if (/^\+?\d+$/.test(t)){
+        var v = parseInt(t, 10);
+        if (v > 100000) skipped.push({ t: t, why: "too large for one sprint" });
+        else nums.push(v);
+      } else if (/^-\d+$/.test(t)) {
+        skipped.push({ t: t, why: "negative — throughput can't be below 0" });
+      } else if (/^[+-]?(\d+\.\d*|\.\d+)$/.test(t)) {
+        skipped.push({ t: t, why: "not a whole number of items" });
+      } else if (/^[+-]?[0-9.]+[eE][+-]?\d+$/.test(t)) {
+        skipped.push({ t: t, why: "scientific notation — write the whole number out" });
+      } else {
+        skipped.push({ t: t, why: "not a number" });
+      }
     });
+    function renderReport(loadedCount, truncated){
+      var html = "";
+      if (skipped.length){
+        var shown = skipped.slice(0, 20);
+        html += "Skipped " + skipped.length + " entr" + (skipped.length === 1 ? "y" : "ies") + ":<ul>" +
+          shown.map(function(x){
+            return "<li>\u201c" + x.t.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "\u201d — " + x.why + "</li>";
+          }).join("") +
+          (skipped.length > shown.length ? "<li>…and " + (skipped.length - shown.length) + " more</li>" : "") +
+          "</ul>";
+      }
+      if (truncated){
+        html += "<p>History is capped at " + MAX_HISTORY + " sprints, so only the first " + MAX_HISTORY +
+          " numbers were kept (" + truncated + " extra dropped).</p>";
+      }
+      els.pasteReport.innerHTML = html;
+    }
     if (!nums.length){
-      els.pasteMsg.textContent = "No numbers found in that text — nothing changed.";
+      els.pasteMsg.textContent = "No whole numbers found in that text — nothing changed.";
+      renderReport(0, 0);
       return;
     }
-    state.history = nums;
-    markCustom(); renderHistory(); run();
-    els.pasteMsg.textContent = "Loaded " + nums.length + " sprint" + (nums.length === 1 ? "" : "s") +
-      (ignored ? "; ignored " + ignored + " non-numeric entr" + (ignored === 1 ? "y" : "ies") + "." : ".");
+    var truncated = Math.max(0, nums.length - MAX_HISTORY);
+    var kept = nums.slice(0, MAX_HISTORY);
+    renderReport(kept.length, truncated);
+    var before = snapshotHistory();
+    openDialog({
+      title: "Replace throughput history?",
+      body: "This replaces your current " + state.history.length + " sprint" + (state.history.length === 1 ? "" : "s") +
+        " with the " + kept.length + " sprint" + (kept.length === 1 ? "" : "s") + " you pasted" +
+        (skipped.length ? " (" + skipped.length + " skipped — listed under the paste box)" : "") +
+        ". You can undo right after.",
+      confirmLabel: "Replace history",
+      returnFocus: $("pasteApply"),
+      danger: true
+    }).then(function(ok){
+      if (!ok){
+        els.pasteMsg.textContent = "Nothing changed — your current history is untouched.";
+        return;
+      }
+      state.history = kept;
+      markCustom(); renderHistory(); run();
+      els.pasteMsg.textContent = "Loaded " + kept.length + " sprint" + (kept.length === 1 ? "" : "s") +
+        (skipped.length ? "; skipped " + skipped.length + " (listed below)." : ".");
+      showToast("History replaced with " + kept.length + " sprints.", function(){ restoreHistory(before); });
+    });
   });
 
   $("copyBtn").addEventListener("click", function(){
     var text = els.summaryText.textContent;
     if (!text){ els.copyMsg.textContent = "Nothing to copy yet — run a forecast first."; return; }
-    function done(){ els.copyMsg.textContent = "Copied."; setTimeout(function(){ els.copyMsg.textContent = ""; }, 2500); }
+    function done(){
+      els.copyMsg.textContent = "Copied.";
+      setTimeout(function(){ els.copyMsg.textContent = ""; }, 2500);
+    }
+    function manual(){
+      els.copyMsg.textContent = "Copy was blocked — copy it manually.";
+      openDialog({
+        title: "Copy the summary manually",
+        body: "Your browser blocked automatic copying. The summary is selected below — press Ctrl+C (or Cmd+C on a Mac), then Done.",
+        confirmLabel: "Done",
+        hideCancel: true,
+        returnFocus: $("copyBtn"),
+        text: text
+      });
+    }
     function fallback(){
       var ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); }
-      catch (e){ els.copyMsg.textContent = "Copy failed — select the text above and copy it manually."; }
+      var ok = false;
+      try { ok = document.execCommand("copy") === true; } catch (e) { ok = false; }
       document.body.removeChild(ta);
+      if (ok) done(); else manual();
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, fallback);
@@ -886,7 +1306,9 @@
     els.startDate.value = toInputValue(start);
     els.targetDate.value = toInputValue(addDays(start, 112));
     loadState();
+    syncThemeToggle();
     renderHistory();
+    lastChartWidth = chartWidth();
     if (state.mode !== "when") setMode(state.mode); else run();
     persistenceReady = true;
   })();
