@@ -251,6 +251,11 @@ kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);b
 .steps li:last-child{border-bottom:0}
 .steps .num{counter-increment:st;width:24px;height:24px;flex:0 0 24px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--muted);margin-top:1px}
 .steps code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface2);border-radius:5px;padding:1px 6px;word-break:break-all}
+.apexcard{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:26px;background:var(--surface)}
+.apexcard h2{font-size:15px;margin:0 0 4px}.apexrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.apexrow .field{flex:1;min-width:200px;margin:0}.apexcard input[type=password],.apexcard select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:0 12px;min-height:40px}
+.apexcard input:focus,.apexcard select:focus{border-color:var(--ink);outline:2px solid var(--focus);outline-offset:1px}
+.apexlink{font-size:12.5px;font-weight:600}.apexerr{color:var(--bad,#b3261e);font-size:13px;margin-top:8px}
 .mocktag{font-size:11.5px;color:var(--faint)}
 /* landing */
 .landhero{max-width:680px;padding:26px 0 8px}.landhero h1{font-size:38px;line-height:1.12;letter-spacing:-.02em;margin:14px 0 12px;font-weight:650;text-wrap:balance}
@@ -572,9 +577,9 @@ function followupsHTML(i){
   return '<div class="fu'+(f.done?" done":"")+'"><button class="check" data-fu="'+f.id+'" role="checkbox" aria-checked="'+f.done+'" aria-label="Mark follow-up '+(f.done?"open":"done")+': '+esc(f.title)+'">'+
    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg></button>'+
    '<div class="ft"><div class="tt">'+esc(f.title)+'</div><div class="fm">'+avatar(f.owner)+'<span>'+esc(p.name)+'</span><span aria-hidden="true">·</span>'+
-   '<span class="'+(!f.done&&f.due<0?"overdue":"")+'">'+(f.done?"Done":dueLabel(f.due))+'</span></div></div></div>';
+   '<span class="'+(!f.done&&f.due<0?"overdue":"")+'">'+(f.done?"Done":dueLabel(f.due))+'</span>'+apexResultHTML(i,f)+'</div></div></div>';
  }).join(""):'<div class="empty"><h2>No follow-ups yet</h2><p>Actions from this incident will live here, with an owner and a due date each.</p></div>';
- return '<div style="margin-top:26px"><p class="muted small" style="margin:0 0 6px">'+open+' open · '+(i.followups.length-open)+' done</p>'+list+
+ return apexCardHTML(i)+'<div style="margin-top:26px"><p class="muted small" style="margin:0 0 6px">'+open+' open · '+(i.followups.length-open)+' done</p>'+list+
   '<form class="addfu" id="addFu"><div><label class="vislabel" for="fuTitle">New follow-up action</label><input type="text" id="fuTitle" placeholder="What needs doing?" required style="width:100%"></div>'+
   '<div><label class="vislabel" for="fuOwner">Owner</label><select id="fuOwner" style="width:100%">'+PEOPLE.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("")+'</select></div>'+
   '<div><label class="vislabel" for="fuDue">Due</label><select id="fuDue" style="width:100%"><option value="1">Tomorrow</option><option value="3" selected>In 3 days</option><option value="7">In a week</option><option value="14">In 2 weeks</option></select></div>'+
@@ -680,6 +685,7 @@ function bindIncident(i){
   var fid=b.getAttribute("data-fu");var f=i.followups.filter(function(x){return x.id===fid;})[0];f.done=!f.done;render();
   var nb=app.querySelector('[data-fu="'+fid+'"]');if(nb)nb.focus();
   toast(f.done?"Follow-up done":"Follow-up reopened","Undo",function(){f.done=!f.done;render();});};});
+ bindApex(i);
  var af=$("#addFu");
  if(af)af.onsubmit=function(e){e.preventDefault();var t=$("#fuTitle").value.trim();if(!t)return;
   i.followups.push({id:"f"+Date.now(),title:t,owner:$("#fuOwner").value,due:parseInt($("#fuDue").value,10),done:false});
@@ -1055,8 +1061,113 @@ function renderLanding(){
   '<div class="landcard"><h2>Team</h2><p class="price">\u20B9499<span class="muted small"> / responder / month</span></p><p>Shared workspace, paging and Slack integrations, status page. Mock pricing — checkout is not live yet.</p></div></div>'+
   '<p class="landfoot">Example incidents are labelled sample data. Your edits save in this browser only; nothing is uploaded. <button class="btn" id="resetDemo" style="min-height:40px;padding:0 12px">Reset demo data</button></p>';
  var rb=$("#resetDemo");if(rb)rb.onclick=function(){openConfirm("Reset demo data?","This deletes every local edit in this browser — incidents, postmortems, follow-ups and runbooks — and restores the sample data. This cannot be undone.","Reset demo data",function(){
-   try{localStorage.removeItem(STORE_KEY);}catch(e){}location.reload();});};
+   try{localStorage.removeItem(STORE_KEY);var _a=JSON.parse(localStorage.getItem(APEX_KEY)||'{}');_a.results={};localStorage.setItem(APEX_KEY,JSON.stringify(_a));}catch(e){}location.reload();});};
 }
+
+/* ---------------- Apex Agile connection (live when connected) ----------------
+   Same scoped token as SpecForge (issues:create, one workspace). Token is
+   BYOK-style: this browser's localStorage only, masked, removable, never
+   in the main save/export data. Paging/Slack/status stay mock. */
+var APEX_KEY="incidentops-apex-v1";
+var apexBusy=false,apexError="";
+function apexBase(){return window.__APEX_API_BASE__||"https://apex-agile.vercel.app";}
+function apexCfg(){try{return JSON.parse(localStorage.getItem(APEX_KEY)||"{}");}catch(e){return{};}}
+function apexSave(c){try{localStorage.setItem(APEX_KEY,JSON.stringify(c));}catch(e){}}
+function apexExtId(i,f){return i.id+":"+f.id;}
+function apexResultHTML(i,f){var r=(apexCfg().results||{})[apexExtId(i,f)];
+ if(!r||!r.key)return "";
+ return '<span aria-hidden="true">·</span><a class="apexlink" href="'+esc(r.url)+'" target="_blank" rel="noopener">Apex '+esc(r.key)+' ↗</a>';}
+function apexCardHTML(i){
+ var c=apexCfg(),open=i.followups.filter(function(f){return !f.done;}).length,
+     done=i.followups.length-open;
+ var connected=!!(c.token&&c.projectId&&c.projects&&c.projects.length);
+ var h='<section class="apexcard" aria-label="Apex Agile connection"><h2>Apex Agile <span class="mocktag">'+(connected?"Live when connected":"Not connected")+'</span></h2>'+
+  '<p class="muted small" style="margin:0">Push open follow-up actions into Apex as issues — owner, due date and incident context included. Re-push updates the same issue; it never duplicates and never moves its status. '+
+  (done?done+' done follow-up'+(done===1?" is":"s are")+' excluded. ':'')+
+  'Paging, Slack and status page stay mock.</p>';
+ if(c.workspace)h+='<p class="small" style="margin:8px 0 0">Workspace: <b>'+esc(c.workspace)+'</b></p>';
+ if(c.token){
+  h+='<div class="apexrow"><div class="field"><label class="vislabel" for="apexTokenSaved">Apex token (saved in this browser only)</label>'+
+   '<input id="apexTokenSaved" type="text" readonly value="••••'+esc(c.token.slice(-4))+'"></div>'+
+   '<button class="btn" id="apexTest" '+(apexBusy?"disabled":"")+'>Test connection</button>'+
+   '<button class="btn ghost" id="apexRemove">Remove token</button></div>';
+ }else{
+  h+='<div class="apexrow"><div class="field"><label class="vislabel" for="apexToken">Apex API token</label>'+
+   '<input id="apexToken" type="password" autocomplete="off" placeholder="apex_live_… (from Apex Settings → Integrations)"></div>'+
+   '<button class="btn" id="apexSaveToken">Save token</button></div>'+
+   '<p class="tiny muted" style="margin:8px 0 0">Create it in Apex → Settings → Integrations. The same token as SpecForge works. It stays in this browser; never paste it in chat.</p>';
+ }
+ if(c.projects&&c.projects.length){
+  h+='<div class="apexrow"><div class="field"><label class="vislabel" for="apexProject">Apex project</label><select id="apexProject">'+
+   c.projects.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===c.projectId?" selected":"")+'>'+esc(p.key+" — "+p.name)+'</option>';}).join("")+
+   '</select></div></div>';
+ }
+ var why=!c.token?"Save a token first":!(c.projects&&c.projects.length)?"Test the connection to load projects":!c.projectId?"Pick a project":open===0?"No open follow-ups to push":"";
+ h+='<div class="apexrow"><button class="btn primary" id="apexPush" '+((why||apexBusy)?"disabled":"")+'>'+
+  (apexBusy?"Pushing…":"Push "+open+" open follow-up"+(open===1?"":"s")+" to Apex")+'</button>'+
+  (why?'<span class="small muted">'+esc(why)+'</span>':"")+'</div>';
+ if(apexError)h+='<p class="apexerr" role="alert">'+esc(apexError)+'</p>';
+ return h+'</section>';
+}
+function apexErrMsg(status,data){
+ if(status===401)return "Apex refused the token (unknown). Create a fresh one in Apex Settings → Integrations.";
+ if(status===403)return "Apex refused the token ("+((data&&data.error)||"forbidden")+"). It may be revoked, expired, or for another workspace.";
+ if(status===429)return "Apex rate limit hit. Wait a bit and try again.";
+ if(status===422)return "Apex rejected the follow-up: "+(((data&&data.errors)||[]).join(", ")||"validation failed")+".";
+ if(status>=500)return "Apex had a server error ("+status+"). Nothing was changed here; try again.";
+ return "Apex request failed ("+status+").";
+}
+function apexFetch(path,opts){
+ var c=apexCfg();
+ return fetch(apexBase()+path,Object.assign({headers:{"authorization":"Bearer "+(c.token||""),"content-type":"application/json"}},opts||{}))
+  .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t);}catch(e){}
+    if(!r.ok)throw new Error(apexErrMsg(r.status,d));return d;});})
+  .catch(function(e){if(e instanceof TypeError)throw new Error("Could not reach Apex (offline or blocked). Check your connection and try again.");throw e;});
+}
+function bindApex(i){
+ var save=$("#apexSaveToken");
+ if(save)save.onclick=function(){var v=$("#apexToken").value.trim();
+  if(!v){apexError="Paste the token first.";render();return;}
+  var c=apexCfg();c.token=v;apexSave(c);apexError="";render();toast("Token saved in this browser");};
+ var rem=$("#apexRemove");
+ if(rem)rem.onclick=function(){var c=apexCfg();delete c.token;delete c.projects;delete c.projectId;delete c.workspace;
+  apexSave(c);apexError="";render();toast("Token removed from this browser");};
+ var test=$("#apexTest");
+ if(test)test.onclick=function(){apexBusy=true;apexError="";render();
+  apexFetch("/api/integrations/incidentops/projects").then(function(d){
+   var c=apexCfg();c.projects=d.projects||[];c.workspace=(d.workspace&&d.workspace.name)||"";
+   if(!c.projects.some(function(p){return p.id===c.projectId;}))c.projectId=c.projects.length?c.projects[0].id:"";
+   apexSave(c);apexBusy=false;render();
+   toast("Connected to Apex"+(c.workspace?" — "+c.workspace:""));
+  }).catch(function(e){apexBusy=false;apexError=e.message;render();});};
+ var proj=$("#apexProject");
+ if(proj)proj.onchange=function(){var c=apexCfg();c.projectId=proj.value;apexSave(c);render();};
+ var push=$("#apexPush");
+ if(push)push.onclick=function(){
+  var c=apexCfg(),open=i.followups.filter(function(f){return !f.done;});
+  apexBusy=true;apexError="";render();
+  var created=0,updated=0,failed=[];
+  var chain=Promise.resolve();
+  open.forEach(function(f){chain=chain.then(function(){
+   var due=new Date(Date.now()+f.due*86400000).toISOString().slice(0,10);
+   var payload={external_id:apexExtId(i,f),project_id:c.projectId,title:f.title,status:"open",
+    owner:person(f.owner).name,due_date:due,
+    incident:{id:i.id,title:i.title,severity:i.sev,status:i.status,service:i.service},
+    impact:i.impact,
+    postmortem_summary:i.pm?i.pm.summary:"",postmortem_cause:i.pm?i.pm.cause:""};
+   return apexFetch("/api/integrations/incidentops/push",{method:"POST",body:JSON.stringify(payload)})
+    .then(function(d){var cc=apexCfg();cc.results=cc.results||{};
+      cc.results[apexExtId(i,f)]={key:d.issue.key,url:d.issue.url,action:d.action};apexSave(cc);
+      if(d.action==="created")created++;else updated++;})
+    .catch(function(e){failed.push(f.title+": "+e.message);});
+  });});
+  chain.then(function(){apexBusy=false;
+   apexError=failed.length?failed.join(" "):"";
+   render();
+   toast("Apex push: "+created+" created, "+updated+" updated"+(failed.length?", "+failed.length+" failed":""));
+  });};
+}
+
 /* ---------------- persistence (browser only) ---------------- */
 var STORE_KEY="incidentops-command-v1";
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({incidents:incidents,runbooks:runbooks,theme:state.theme,rail:state.rail}));}catch(e){}}
