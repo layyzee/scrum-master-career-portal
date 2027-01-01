@@ -181,7 +181,7 @@ label.flabel,.flabel{display:block;font-size:11px;font-weight:700;letter-spacing
 .seg button .n{font-size:11px;opacity:.7;font-weight:700}
 .empty{padding:36px 20px;text-align:center;color:var(--muted)}
 .empty .big{font-size:26px;margin-bottom:8px;color:var(--faint)}
-.empty h3{margin:0 0 5px;color:var(--ink);font-size:15.5px}
+.empty h2,.empty h3{margin:0 0 5px;color:var(--ink);font-size:15.5px}
 .empty p{margin:0 auto 14px;max-width:44ch;font-size:13.5px}
 .add-details{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
 .add-details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--violet-ink);padding:8px 0;list-style:none}
@@ -246,7 +246,7 @@ label.flabel,.flabel{display:block;font-size:11px;font-weight:700;letter-spacing
 .stepper .val{flex:1;text-align:center;font-weight:700;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 0}
 .disclosure-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
 .ac-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:38px 0 4px}
-.ac-head h3{margin:0;font-size:15px}
+.ac-head h2{margin:0;font-size:15px}
 .ac-head .sp{flex:1}
 .ac-card{border-top:1px solid var(--line);padding:16px 0 10px}
 .ac-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -316,13 +316,13 @@ label.flabel,.flabel{display:block;font-size:11px;font-weight:700;letter-spacing
 .template-card{padding:22px;display:flex;flex-direction:column;gap:9px}
 .template-card .tic{width:38px;height:38px;border-radius:11px;background:var(--violet-soft);color:var(--violet-ink);
   display:grid;place-items:center;font-size:17px}
-.template-card h3{margin:0;font-size:16px}
+.template-card h2{margin:0;font-size:16px}
 .template-card p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
 .template-card ul{margin:0;padding-left:17px;font-size:13px;color:var(--muted);line-height:1.7}
 .list-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .list-item:last-child{border-bottom:0}
 .list-item .grow{flex:1;min-width:0;overflow-wrap:anywhere}
-.list-item h4{margin:0;font-size:14.5px}
+.list-item h3{margin:0;font-size:14.5px}
 .list-item p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
 .timeline{position:relative;padding-left:22px}
 .timeline:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
@@ -335,7 +335,7 @@ label.flabel,.flabel{display:block;font-size:11px;font-weight:700;letter-spacing
 .progress .fill{height:100%;background:var(--violet);width:0;transition:width .3s ease}
 .target-card{padding:20px;text-align:left;width:100%}
 .target-card.sel{border-color:var(--violet);background:var(--violet-soft)}
-.target-card h3{margin:0 0 4px;font-size:16px}
+.target-card h2{margin:0 0 4px;font-size:16px}
 .target-card p{margin:0;font-size:13px;color:var(--muted)}
 input[type="range"]{width:100%;accent-color:var(--violet);min-height:36px}
 .checkline{display:flex;gap:10px;align-items:center;font-size:13.5px;font-weight:550;padding:8px 0;cursor:pointer}
@@ -732,7 +732,7 @@ input:focus,textarea:focus,select.field:focus,.gwt textarea:focus{outline-color:
 .menu-item{min-height:40px}
 .seg button{min-height:40px}
 .collapse-btn{min-height:40px}
-.editor-title,.qcard .t,.list-item h4,.palette-item .t{overflow-wrap:anywhere}
+.editor-title,.qcard .t,.list-item h3,.palette-item .t{overflow-wrap:anywhere}
 @media (max-width:700px){
   input[type="text"],input[type="search"],textarea,select.field,.menu .selector select{font-size:16px}
   .brand-sub{display:none}
@@ -767,6 +767,18 @@ h1[tabindex="-1"]:focus{outline:none}
   input,textarea,select,.gwt textarea,.menu .selector select{font-size:16px}
   .editor-title{font-size:23px}
 }
+/* low-fix preview: toast corner + dismiss, tabular numbers */
+#toast{left:auto;right:18px;transform:translateY(16px);text-align:left;
+  display:flex;align-items:center;gap:10px;visibility:hidden;
+  transition:opacity var(--motion),transform var(--motion),visibility 0s var(--motion)}
+#toast.on{transform:translateY(0);visibility:visible;
+  transition:opacity var(--motion),transform var(--motion)}
+#toast .toast-undo{margin-left:2px}
+#toast .toast-dismiss{border:1px solid currentColor;background:transparent;color:inherit;
+  border-radius:8px;padding:3px 9px;font:inherit;font-weight:700;cursor:pointer;pointer-events:auto;line-height:1.2}
+@media (max-width:700px){#toast{left:12px;right:12px;max-width:none}}
+.invest-row .v,.ring-num b,.stat b,.seg button .n,.toggle-btn .n,.stepper .val,
+.score-line,.meta-line,.meta-text,.story-key,#inspFindHead{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -936,7 +948,7 @@ h1[tabindex="-1"]:focus{outline:none}
           <select class="field" id="epicPersona"></select>
           <div style="height:12px"></div>
           <label class="flabel" for="epicPoints">Estimated size — <span id="epicPointsVal">21</span> points</label>
-          <input type="range" id="epicPoints" min="2" max="34" step="1" value="21" aria-label="Epic size in points" />
+          <input type="range" id="epicPoints" min="2" max="34" step="1" value="21" aria-label="Epic size in points" aria-valuetext="21 points" />
           <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--faint)"><span>2 · one story</span><span>8 · split threshold</span><span>34 · programme</span></div>
           <div style="height:14px"></div>
           <button class="btn soft" id="splitBtn">⑂ Split this epic</button>
@@ -1056,7 +1068,7 @@ h1[tabindex="-1"]:focus{outline:none}
             <div class="score-line" style="color:var(--green)">INVEST 91 · ready for sprint planning</div>
           </div>
         </div>
-        <input type="range" class="ba-range" id="baRange" min="0" max="100" value="100" aria-label="Reveal after version" />
+        <input type="range" class="ba-range" id="baRange" min="0" max="100" value="100" aria-label="Reveal after version" aria-valuetext="100% after version revealed, 0% before version" />
         <div class="btn-row" style="margin-top:4px">
           <button class="btn small" data-ba="0">Before</button>
           <button class="btn small" data-ba="100">After</button>
@@ -1444,14 +1456,24 @@ function story(id){return stories.filter(function(s){return s.id===id;})[0];}
 function selected(){return story(state.selectedId)||stories[0];}
 function counts(){var c={all:stories.length,ready:0,fixable:0,blocked:0,approved:0};
   stories.forEach(function(s){c[s.st]++;if(s.approved)c.approved++;});return c;}
-var toastTimer=null;
-function toast(msg,undoFn){var t=$("toast");t.innerHTML="";
+var toastTimer=null,toastReturnFocus=null;
+function hideToast(){var t=$("toast");clearTimeout(toastTimer);t.classList.remove("on");
+  t.querySelectorAll("button").forEach(function(b){b.tabIndex=-1;});
+  if(t.contains(document.activeElement)&&toastReturnFocus&&document.contains(toastReturnFocus))
+    toastReturnFocus.focus({preventScroll:true});}
+function toast(msg,undoFn){var t=$("toast");
+  if(!t.contains(document.activeElement)&&document.activeElement!==document.body)
+    toastReturnFocus=document.activeElement;
+  t.innerHTML="";
   var span=document.createElement("span");span.textContent=msg;t.appendChild(span);
   if(undoFn){var b=document.createElement("button");b.type="button";b.className="toast-undo";b.textContent="Undo";
-    b.addEventListener("click",function(){clearTimeout(toastTimer);t.classList.remove("on");undoFn();});
+    b.addEventListener("click",function(){hideToast();undoFn();});
     t.appendChild(b);}
+  var d=document.createElement("button");d.type="button";d.className="toast-dismiss";
+  d.textContent="\u00d7";d.setAttribute("aria-label","Dismiss notification");
+  d.addEventListener("click",hideToast);t.appendChild(d);
   t.classList.add("on");clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){t.classList.remove("on");},undoFn?7000:3200);}
+  toastTimer=setTimeout(hideToast,undoFn?7000:3200);}
 function logRevision(text){var now=new Date();
   var hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0");
   revisions.unshift({when:"Today "+hh+":"+mm,text:text});renderRevisions();}
@@ -1613,7 +1635,7 @@ function filteredStories(){var q=state.railQuery.toLowerCase();
     if(q&&(s.t+" "+s.id+" "+s.epic+" "+OWNERS[s.owner]).toLowerCase().indexOf(q)===-1)return false;
     return true;});}
 function renderRail(){var list=filteredStories();var box=$("queueList");
-  if(!list.length){box.innerHTML='<div class="empty"><div class="big">⌕</div><h3>No stories match</h3>'+
+  if(!list.length){box.innerHTML='<div class="empty"><div class="big">⌕</div><h2>No stories match</h2>'+
     '<p>Nothing in this filter matches “'+esc(state.railQuery)+'”. Clear the search or pick another readiness.</p>'+
     '<button class="btn soft small" id="railClear">Clear search &amp; filter</button></div>';
     $("railClear").addEventListener("click",function(){state.railQuery="";$("railSearch").value="";setFilter("all");});
@@ -1650,7 +1672,7 @@ function renderEditorInner(){var s=selected();var box=$("editorCard");
     '<div><div class="kw t">Then</div><textarea rows="1" data-ac="'+i+':2" aria-label="Then, criterion '+(i+1)+'">'+esc(ac[2])+'</textarea></div>'+
     "</div></div>";}).join("")
    :'<div class="empty" style="border-top:1px solid var(--line)"><div class="big">✎</div>'+
-    '<h3>No acceptance criteria yet</h3><p>Without Given / When / Then, “done” is an opinion. Start with the happy path.</p>'+
+    '<h2>No acceptance criteria yet</h2><p>Without Given / When / Then, “done” is an opinion. Start with the happy path.</p>'+
     '<button class="btn soft small" id="acEmptyAdd">+ Add first criterion</button></div>';
   box.innerHTML=
    '<div class="editor-top"><span class="story-key">'+s.id+'</span>'+statusText(s)+
@@ -1700,7 +1722,7 @@ function renderEditorInner(){var s=selected();var box=$("editorCard");
    '<button class="text-btn" data-disclosure="narrativeFields" data-state="narrativeOpen" aria-expanded="'+state.narrativeOpen+'" aria-controls="narrativeFields">'+(state.narrativeOpen?"Done editing narrative":"Edit narrative")+'</button>'+
    '<button class="text-btn" data-disclosure="detailsFields" data-state="detailsOpen" aria-expanded="'+state.detailsOpen+'" aria-controls="detailsFields">'+(state.detailsOpen?"Hide details":"Details · owner, points, readiness")+'</button>'+
    "</div>"+
-   '<div class="ac-head"><h3>Acceptance criteria</h3><span class="meta-text">'+s.ac.length+'</span><span class="sp"></span>'+
+   '<div class="ac-head"><h2>Acceptance criteria</h2><span class="meta-text">'+s.ac.length+'</span><span class="sp"></span>'+
    '<button class="text-btn" id="acAddBtn">+ Add criterion</button></div>'+acHtml+
    '<div class="editor-actions">'+
    (s.approved?'<button class="btn green-soft" id="approveBtn"><span class="swap-ic">'+sfIcon("check")+'</span>Approved — undo</button>'
@@ -1939,13 +1961,13 @@ function renderValidator(){var groups={duplicate:[],vague:[],"missing-ac":[],ove
     other:["Shape problems","Generic personas, missing benefits, thin titles."]};
   var total=Object.keys(groups).reduce(function(n,k){return n+groups[k].length;},0);
   $("valRunNote").textContent=total+" findings across "+stories.length+" stories · rule-based, runs locally";
-  if(!total){$("validatorBody").innerHTML='<div class="card empty"><div class="big">✓</div><h3>Clean queue</h3><p>Every story passes the checks.</p><button class="btn soft small" id="valToReview">Open approval line</button></div>';
+  if(!total){$("validatorBody").innerHTML='<div class="card empty"><div class="big">✓</div><h2>Clean queue</h2><p>Every story passes the checks.</p><button class="btn soft small" id="valToReview">Open approval line</button></div>';
     $("valToReview").addEventListener("click",function(){switchView("review");});return;}
   $("validatorBody").innerHTML=Object.keys(groups).filter(function(k){return groups[k].length;}).map(function(k){
     return '<div class="card panel" style="margin-bottom:16px"><h2>'+meta[k][0]+' <span class="meta-text">· '+groups[k].length+'</span></h2>'+
     '<p class="sub">'+meta[k][1]+"</p>"+
     groups[k].map(function(row){return '<div class="list-item"><span class="dotst '+row.s.st+'" style="margin-top:7px"></span>'+
-      '<div class="grow"><h4>'+esc(row.s.t)+' <span class="story-key">'+row.s.id+'</span></h4><p>'+esc(row.it.msg)+"</p></div>"+
+      '<div class="grow"><h3>'+esc(row.s.t)+' <span class="story-key">'+row.s.id+'</span></h3><p>'+esc(row.it.msg)+"</p></div>"+
       '<button class="btn small" data-open="'+row.s.id+'">Fix in Studio</button></div>';}).join("")+"</div>";}).join("");
   $("validatorBody").querySelectorAll("[data-open]").forEach(function(el){el.addEventListener("click",function(){
     selectStory(el.getAttribute("data-open"),false);switchView("studio");});});}
@@ -1958,9 +1980,9 @@ $("rerunValBtn").addEventListener("click",function(){
 /* ================= templates ================= */
 function renderTemplates(){$("templateGrid").innerHTML=templates.map(function(t){
   return '<div class="card template-card"><div class="tic" aria-hidden="true">'+t.icon+"</div>"+
-  "<h3>"+t.name+"</h3><p>"+t.desc+"</p><ul>"+t.includes.map(function(i){return "<li>"+i+"</li>";}).join("")+"</ul>"+
+  "<h2>"+t.name+"</h2><p>"+t.desc+"</p><ul>"+t.includes.map(function(i){return "<li>"+i+"</li>";}).join("")+"</ul>"+
   '<p class="meta-line">≈'+t.points+' pts · '+t.ac.length+' starter criteria</p>'+
-  '<button class="btn soft" data-template="'+t.id+'">Use '+t.name.toLowerCase()+" template</button></div>";}).join("");
+  '<button class="btn soft" data-template="'+t.id+'">Use '+t.name+" template</button></div>";}).join("");
   $("templateGrid").querySelectorAll("[data-template]").forEach(function(b){b.addEventListener("click",function(){
     var t=templates.filter(function(x){return x.id===b.getAttribute("data-template");})[0];
     var s=S("SF-"+(state.nextId++),t.title,t.persona,t.goal,t.benefit,t.points,"fixable",
@@ -2003,7 +2025,7 @@ function runSplit(){var title=$("epicTitle").value.trim()||"Untitled epic";
   box.innerHTML="<h2>Proposed split · "+slices.length+" stories</h2>"+
    "<p class='sub'>"+pts+" points sliced by journey stage, not by technical layer — each slice is independently valuable.</p>"+
    slices.map(function(sl,i){return '<div class="list-item"><span class="ac-num">'+(i+1)+'</span>'+
-     '<div class="grow"><h4>'+esc(sl.t)+"</h4><p>As a "+esc(persona)+" — "+esc(sl.note)+"</p></div>"+
+     '<div class="grow"><h3>'+esc(sl.t)+"</h3><p>As a "+esc(persona)+" — "+esc(sl.note)+"</p></div>"+
      '<span class="meta-text">'+sl.pts+" pts</span></div>";}).join("")+
    '<div style="height:12px"></div><button class="btn soft" id="splitAddBtn">Add '+slices.length+' stories to queue</button> '+
    '<span style="font-size:12.5px;color:var(--muted)">They land as fixable drafts with starter criteria.</span>';
@@ -2021,7 +2043,7 @@ function runSplit(){var title=$("epicTitle").value.trim()||"Untitled epic";
     renderRail();renderEditor();renderInspector();renderCounts();switchView("studio");
     toast(created.length+" split stories added — queue now "+stories.length);
     logRevision("Epic “"+title+"” split into "+created.length+" stories ("+created.map(function(s){return s.id;}).join(", ")+").");});}
-$("epicPoints").addEventListener("input",function(){$("epicPointsVal").textContent=this.value;});
+$("epicPoints").addEventListener("input",function(){$("epicPointsVal").textContent=this.value;this.setAttribute("aria-valuetext",this.value+" points");});
 $("splitBtn").addEventListener("click",runSplit);
 
 /* ================= memory: personas & glossary ================= */
@@ -2031,11 +2053,11 @@ function renderMemory(){$("personaSub").textContent=personas.length+" remembered
     var used=stories.filter(function(s){return s.p===p.name;}).length;
     return '<div class="list-item"><div class="avatar" style="width:34px;height:34px;font-size:12px">'+
     esc(p.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase())+"</div>"+
-    '<div class="grow"><h4>'+esc(p.name)+'</h4><p>'+esc(p.goal)+"</p></div>"+
-    '<span class="meta-text">'+used+" stories</span>"+
+    '<div class="grow"><h3>'+esc(p.name)+'</h3><p>'+esc(p.goal)+"</p></div>"+
+    '<span class="meta-text">'+used+(used===1?" story":" stories")+"</span>"+
     '<button class="btn small" data-persona-del="'+i+'" title="Forget persona '+esc(p.name)+'">Forget</button></div>';}).join("");
   $("glossaryList").innerHTML=glossary.map(function(g,i){
-    return '<div class="list-item"><div class="grow"><h4>'+esc(g.term)+"</h4><p>"+esc(g.def)+"</p></div>"+
+    return '<div class="list-item"><div class="grow"><h3>'+esc(g.term)+"</h3><p>"+esc(g.def)+"</p></div>"+
     '<button class="btn small" data-term-del="'+i+'" title="Forget term '+esc(g.term)+'">Forget</button></div>';}).join("");
   document.querySelectorAll("[data-persona-del]").forEach(function(b){b.addEventListener("click",function(){
     var idx=+b.getAttribute("data-persona-del");var p=personas.splice(idx,1)[0];
@@ -2074,7 +2096,7 @@ function renderReview(){var s=selected();var c=counts();
   $("commentList").innerHTML=list.length?list.map(function(cm,i){
     return '<div class="list-item'+(window._aiLanded===s.id&&i===0?" ai-landed":"")+'"><div class="avatar" style="width:34px;height:34px;font-size:12px">'+
     esc(cm.who.split(" ").map(function(w){return w[0];}).join(""))+"</div>"+
-    '<div class="grow"><h4>'+esc(cm.who)+' <small style="color:var(--faint);font-weight:500">· '+esc(cm.when)+"</small></h4>"+
+    '<div class="grow"><h3>'+esc(cm.who)+' <small style="color:var(--faint);font-weight:500">· '+esc(cm.when)+"</small></h3>"+
     "<p"+(cm.resolved?' style="text-decoration:line-through;opacity:.65"':"")+">"+esc(cm.text)+"</p></div>"+
     '<button class="btn small" data-comment-toggle="'+i+'">'+(cm.resolved?"Reopen":"Resolve")+"</button></div>";}).join("")
    :'<div class="empty"><div class="big">✉</div><h3>No comments on '+s.id+' yet</h3><p>Refinement questions live here instead of evaporating in a call.</p><button class="btn soft small" id="commentEmptyBtn">Write the first comment</button></div>';
@@ -2083,10 +2105,10 @@ function renderReview(){var s=selected();var c=counts();
     var cm=list[+b.getAttribute("data-comment-toggle")];cm.resolved=!cm.resolved;renderReview();
     toast(cm.resolved?"Comment resolved":"Comment reopened");});});
   var ready=stories.filter(function(x){return x.st==="ready";});
-  $("approvalSub").textContent=c.approved+" of "+c.ready+" ready stories approved for Sprint 16.";
+  $("approvalSub").textContent=c.approved+" of "+c.ready+" ready "+(c.ready===1?"story":"stories")+" approved for Sprint 16.";
   $("approvalList").innerHTML=ready.length?ready.map(function(x){
     return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
-    '<div class="grow"><h4>'+esc(x.t)+' <span class="story-key">'+x.id+'</span></h4>'+
+    '<div class="grow"><h3>'+esc(x.t)+' <span class="story-key">'+x.id+'</span></h3>'+
     "<p>"+x.pts+" pts · INVEST "+invest(x)._score+" · "+esc(OWNERS[x.owner])+"</p>"+
     (!x.approved&&approvalBlockers(x).length?'<p class="gate-note">Gate: '+esc(approvalBlockers(x)[0])+"</p>"
      :approvalWarnings(x).length?'<p class="gate-note">Gate passes with '+approvalWarnings(x).length+' warning'+(approvalWarnings(x).length===1?"":"s")+' — warnings do not block approval</p>':"")+"</div>"+
@@ -2207,7 +2229,7 @@ function apexResultLine(s){
 function renderPush(){$("targetGrid").innerHTML=pushTargets.map(function(t){
   var badge=t.id==="apex"?'<span class="live-badge">Live when connected</span>':'<span class="mock-badge">Mock</span>';
   return '<button class="card target-card'+(state.pushTarget===t.id?" sel":"")+'" data-target="'+t.id+
-  '" aria-pressed="'+(state.pushTarget===t.id)+'"><h3>'+t.name+" "+badge+"</h3><p>"+t.desc+"</p></button>";}).join("");
+  '" aria-pressed="'+(state.pushTarget===t.id)+'"><h2>'+t.name+" "+badge+"</h2><p>"+t.desc+"</p></button>";}).join("");
   $("targetGrid").querySelectorAll("[data-target]").forEach(function(b){b.addEventListener("click",function(){
     state.pushTarget=b.getAttribute("data-target");renderPush();
     var t=pushTargets.filter(function(x){return x.id===state.pushTarget;})[0];
@@ -2222,7 +2244,7 @@ function renderPush(){$("targetGrid").innerHTML=pushTargets.map(function(t){
    '<p class="sub">'+eligible.length+" approved ready stor"+(eligible.length===1?"y":"ies")+" will be created in "+target.name+
    ". "+readyUnapproved.length+" ready but not approved through the gate, "+c.fixable+" fixable and "+c.blocked+" blocked stay behind the gate.</p>"+
    (eligible.length?eligible.map(function(s){return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
-     '<div class="grow"><h4>'+esc(s.t)+' <span class="story-key">'+s.id+'</span></h4><p>'+s.pts+" pts · "+s.ac.length+" criteria · "+esc(s.epic)+"</p></div>"+
+     '<div class="grow"><h3>'+esc(s.t)+' <span class="story-key">'+s.id+'</span></h3><p>'+s.pts+" pts · "+s.ac.length+" criteria · "+esc(s.epic)+"</p></div>"+
      '<span class="story-key">→ '+target.keyPrefix+"···</span></div>";}).join("")
     :'<div class="empty"><div class="big">⇪</div><h3>Nothing approved yet</h3><p>Approve ready stories in Review &amp; approval, then they appear here ready to push.</p>'+
      '<button class="btn soft small" id="pushToReview">Open approval line</button></div>')+
@@ -2262,7 +2284,7 @@ function renderApexPush(target,eligible,readyUnapproved,c,logHtml){
    " ready but not approved through the gate, "+c.fixable+" fixable and "+c.blocked+" blocked stay behind the gate. Warnings don't block.</p>"+
    (eligible.length?eligible.map(function(s){var w=approvalWarnings(s).length;
      return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
-     '<div class="grow"><h4>'+esc(s.t)+' <span class="story-key">'+s.id+'</span></h4><p>'+s.pts+" pts · "+s.ac.length+" criteria · "+esc(s.epic)+
+     '<div class="grow"><h3>'+esc(s.t)+' <span class="story-key">'+s.id+'</span></h3><p>'+s.pts+" pts · "+s.ac.length+" criteria · "+esc(s.epic)+
      (w?" · "+w+" warning"+(w===1?"":"s")+" (don't block)":"")+"</p></div>"+
      apexResultLine(s)+"</div>";}).join("")
     :'<div class="empty"><div class="big">⇪</div><h3>Nothing approved yet</h3><p>Approve ready stories in Review &amp; approval, then they appear here ready to push.</p>'+
@@ -2621,7 +2643,8 @@ $("badgeDownloadBtn").addEventListener("click",function(){
 /* ================= landing: before/after + hero ================= */
 function setBA(v){
   $("baAfter").style.clipPath="inset(0 0 0 "+(100-v)+"%)";
-  $("baRange").value=v;
+  var r=$("baRange");r.value=v;
+  r.setAttribute("aria-valuetext",v+"% after version revealed, "+(100-v)+"% before version");
 }
 $("baRange").addEventListener("input",function(){setBA(+this.value);});
 document.querySelectorAll("[data-ba]").forEach(function(b){
@@ -2646,7 +2669,7 @@ var jiraBacklog=[
 var jiraImported=false;
 function renderImport(){
   $("jiraImportList").innerHTML=jiraBacklog.map(function(j){
-    return '<div class="list-item"><div class="grow"><h4>'+esc(j.t)+'</h4><p>'+j.key+" · "+j.pts+" pts · backlog</p></div>"+
+    return '<div class="list-item"><div class="grow"><h3>'+esc(j.t)+'</h3><p>'+j.key+" · "+j.pts+" pts · backlog</p></div>"+
     (jiraImported?'<span class="status-text ready">✓ Imported</span>':"")+"</div>";}).join("");
   var btn=$("jiraImportBtn");
   btn.disabled=jiraImported;
@@ -2680,7 +2703,7 @@ function renderApexExport(){
     :"Nothing approved yet — approve ready stories in Approvals and they export from here.";
   $("apexExportList").innerHTML=p.stories.length?p.stories.slice(0,4).map(function(s){
     return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
-    '<div class="grow"><h4>'+esc(s.title)+'</h4><p>'+s.id+" · "+s.points+" pts · INVEST "+s.invest+"</p></div></div>";}).join("")+
+    '<div class="grow"><h3>'+esc(s.title)+'</h3><p>'+s.id+" · "+s.points+" pts · INVEST "+s.invest+"</p></div></div>";}).join("")+
     (p.stories.length>4?'<p class="sub" style="margin-top:8px">+ '+(p.stories.length-4)+" more in the export file.</p>":"")
     :'<div class="empty"><div class="big">⇪</div><h3>Export gate is closed</h3><p>Only approved, ready stories export — that is the point of the gate.</p>'+
      '<button class="btn soft small" id="apexApproveBtn">Approve all ready stories</button></div>';
