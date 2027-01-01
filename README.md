@@ -24,13 +24,14 @@ Most sprint pain starts before the sprint: vague tickets, missing acceptance cri
 
 ## 🗂️ Also in this repo
 
-The wider [Agile delivery tools portal](https://layyzee.github.io/scrum-master-career-portal/) hosts five live tools from my Scrum Master practice, all on GitHub Pages:
+The wider [Agile delivery tools portal](https://layyzee.github.io/scrum-master-career-portal/) hosts six live tools from my Scrum Master practice, all on GitHub Pages:
 
 - [SpecForge](https://layyzee.github.io/scrum-master-career-portal/specforge/) — sprint-readiness / INVEST scoring
 - [SprintFlight](https://layyzee.github.io/scrum-master-career-portal/sprintflight/) — Monte Carlo sprint forecasting
 - [Dependency Radar](https://layyzee.github.io/scrum-master-career-portal/dependency-radar/) — ROAM board, dependency chains, blast radius
 - [IncidentOps](https://layyzee.github.io/scrum-master-career-portal/incidentops/) — incident timelines, post-mortems, MTTR
 - [StandupCopilot](https://layyzee.github.io/scrum-master-career-portal/standupcopilot/) — async standups, blocker routing, digest
+- [Jira Setup Lab](https://layyzee.github.io/scrum-master-career-portal/jira-setup-lab/) — design a Jira setup with validator warnings, export a blueprint
 
 ## 🧭 Honest status
 
