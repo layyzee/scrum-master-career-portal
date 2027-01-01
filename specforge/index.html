@@ -47,6 +47,30 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--panel2
 .accent{color:var(--muted)}
 .mock-badge{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);white-space:nowrap}
 .mock-badge::before{content:"· "}
+.live-badge{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.live-badge::before{content:"· "}
+/* Apex live connection (SpecForge→Apex) */
+.apex-conn{border:1px solid var(--line);border-radius:var(--r-sm);padding:16px;margin:0 0 16px;background:var(--panel2)}
+.apex-conn h3{margin:0 0 4px;font-size:15px}
+.apex-conn .sub{margin:0 0 12px}
+.apex-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.apex-grid .full{grid-column:1/-1}
+.apex-conn input[type="url"],.apex-conn input[type="password"]{background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:9px 12px;font-size:14px;width:100%;min-height:40px}
+.apex-conn input:focus{outline:2px solid var(--violet);outline-offset:0;border-color:transparent}
+.apex-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.apex-status{font-size:13px;margin:10px 0 0;color:var(--muted)}
+.apex-status.ok{color:var(--green);font-weight:600}
+.apex-status.err{color:var(--red);font-weight:600}
+.apex-note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.apex-result-link{font-weight:650;color:var(--violet-ink)}
+#pushPanel .list-item>.story-key{flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere}
+@media (max-width:700px){
+  .apex-grid{grid-template-columns:minmax(0,1fr)}
+  .apex-conn input[type="url"],.apex-conn input[type="password"],.apex-conn select.field{font-size:16px}
+  #pushPanel .list-item{flex-wrap:wrap}
+  #pushPanel .list-item>.story-key{flex:1 1 100%;text-align:left;padding-left:20px}
+}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* header — three things only: brand, search, new */
@@ -991,7 +1015,7 @@ h1[tabindex="-1"]:focus{outline:none}
     <!-- ============ PUSH ============ -->
     <section class="view" id="view-push" aria-label="Push targets">
       <h1>Push ready work <span class="accent">where it lives.</span></h1>
-      <p class="lede">Approved, ready stories only — the validator gate runs first. <span class="mock-badge">Mock push</span> Nothing leaves this page; keys below are illustrative.</p>
+      <p class="lede">Approved, ready stories only — the validator gate runs first; warnings don't block, errors do. Apex Agile is <span class="live-badge">Live when connected</span> — connect with your Apex token below and pushes create or update real Apex issues. Jira and Azure DevOps are <span class="mock-badge">Mock push</span> — nothing leaves this page for those targets.</p>
       <div class="grid3" id="targetGrid" role="group" aria-label="Choose push target"></div>
       <div style="height:16px"></div>
       <div class="card panel" id="pushPanel"></div>
@@ -1052,7 +1076,7 @@ h1[tabindex="-1"]:focus{outline:none}
 
       <div class="sec">
         <h2>Import from Jira, export to Apex</h2>
-        <p class="sub">Your backlog already exists. SpecForge sits between where tickets are filed and where sprints are run. <span class="mock-badge">Mock connection</span></p>
+        <p class="sub">Your backlog already exists. SpecForge sits between where tickets are filed and where sprints are run. Jira import here is a <span class="mock-badge">Mock connection</span>; pushing to Apex Agile is <span class="live-badge">Live when connected</span> in Push targets — the JSON export below stays as an offline alternative.</p>
         <div class="flow" aria-hidden="true">
           <span class="node">Jira backlog</span><span class="arr">→</span>
           <span class="node mid">SpecForge · validate &amp; refine</span><span class="arr">→</span>
@@ -2091,18 +2115,109 @@ $("addCommentBtn").addEventListener("click",function(){
   $("newComment").value="";renderReview();renderEditor();
   toast("Comment posted on "+s.id);logRevision("Comment added on "+s.id+" by Balaji Palani.");});
 
-/* ================= push ================= */
+/* ================= push =================
+   Apex Agile is live when connected (real API, token in this browser only);
+   Jira and Azure DevOps remain mock exactly as before. */
+var APEX_DEFAULT_BASE="https://apex-agile.vercel.app";
+var apexConn={connected:false,testing:false,pushing:false,workspace:"",projects:[],
+  statusText:"",statusKind:"",lastResults:[],lastSummary:""};
+function apexBase(){var v="";try{v=localStorage.getItem("specforge.apexBase")||"";}catch(e){}
+  return (v||APEX_DEFAULT_BASE).replace(/\/+$/,"");}
+function apexToken(){try{return localStorage.getItem("specforge.apexToken")||"";}catch(e){return "";}}
+function apexProjectId(){try{return localStorage.getItem("specforge.apexProjectId")||"";}catch(e){return "";}}
+function apexResults(){try{return JSON.parse(localStorage.getItem("specforge.apexResults")||"{}")||{};}catch(e){return {};}}
+function saveApexResult(id,r){var all=apexResults();all[id]=r;
+  try{localStorage.setItem("specforge.apexResults",JSON.stringify(all));}catch(e){}}
+function apexWhen(iso){var d=new Date(iso);if(isNaN(d))return "";
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+", "+
+    d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});}
+function apexErrText(status,data){
+  var serverMsg=data&&(data.error||data.message);
+  if(typeof serverMsg==="object")serverMsg=serverMsg.message||"";
+  if(status===401)return "Apex rejected the token (401) — token invalid. Check you pasted the whole token, then test again.";
+  if(status===403)return "Apex refused this token (403) — it may be expired, revoked, or missing the SpecForge push scope. Create a fresh token in Apex and try again.";
+  if(status===429)return "Apex rate limit hit (429) — wait a bit, then retry. Nothing was lost.";
+  if(status===404)return "Apex endpoint not found (404) — check the API base URL points at your Apex deployment.";
+  if(status>=500)return "Apex server error ("+status+")"+(serverMsg?": "+serverMsg:"")+" — retry in a moment.";
+  return "Apex replied "+status+(serverMsg?": "+serverMsg:"")+".";}
+function apexFetch(path,opts){
+  opts=opts||{};
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):null;
+  var headers={"Authorization":"Bearer "+apexToken()};
+  if(opts.body)headers["Content-Type"]="application/json";
+  return fetch(apexBase()+path,{method:opts.method||"GET",headers:headers,
+    body:opts.body?JSON.stringify(opts.body):undefined,
+    signal:ctrl?ctrl.signal:undefined})
+  .then(function(res){return res.text().then(function(text){
+    if(timer)clearTimeout(timer);
+    var data=null;try{data=text?JSON.parse(text):null;}catch(e){}
+    if(text&&data===null)throw {apexMsg:"Apex replied with non-JSON (HTTP "+res.status+") — check the API base URL points at Apex, not a login or error page."};
+    if(!res.ok)throw {apexMsg:apexErrText(res.status,data),status:res.status};
+    return data||{};});})
+  .catch(function(err){
+    if(timer)clearTimeout(timer);
+    if(err&&err.apexMsg)throw err;
+    if(err&&err.name==="AbortError")throw {apexMsg:"Apex did not answer within 20 seconds — check the API base URL and your connection, then retry."};
+    throw {apexMsg:"Could not reach Apex — you may be offline, or the API base URL is wrong or blocked. Check both, then retry."};});}
+function apexGateReason(eligible){
+  if(!eligible.length)return "";
+  if(!apexToken())return "Save an Apex token and test the connection to enable push.";
+  if(!apexConn.connected)return "Test the connection to enable push.";
+  if(!apexProjectId())return "Choose an Apex project to enable push.";
+  return "";}
+function updateApexGate(eligible){
+  var btn=$("pushBtn"),reason=$("apexPushReason");if(!btn)return;
+  var r=apexGateReason(eligible||[]);
+  btn.disabled=!!r||apexConn.pushing;
+  if(reason){reason.textContent=r;reason.style.display=r?"":"none";}}
+function apexConnHtml(eligible){
+  var tok=apexToken();
+  var projOpts='<option value="">Choose a project…</option>'+apexConn.projects.map(function(pr){
+    return '<option value="'+esc(pr.id)+'"'+(String(pr.id)===apexProjectId()?" selected":"")+'>'+
+      esc((pr.key?pr.key+" · ":"")+pr.name)+"</option>";}).join("");
+  return '<div class="apex-conn" id="apexConnPanel">'+
+   '<h3>Connect to Apex Agile <span class="live-badge">Live when connected</span></h3>'+
+   '<p class="sub">Paste an Apex integration token, test the connection, pick a project — pushes then create or update real Apex issues. Re-pushing a story updates the same issue.</p>'+
+   '<div class="apex-grid">'+
+   '<div><label class="flabel" for="apexBase">Apex API base</label>'+
+   '<input type="url" id="apexBase" inputmode="url" autocomplete="off" spellcheck="false" value="'+esc(apexBase())+'" /></div>'+
+   '<div><label class="flabel" for="apexToken">Apex token</label>'+
+   '<input type="password" id="apexToken" autocomplete="off" spellcheck="false" placeholder="'+
+     (tok?"Saved ····"+esc(tok.slice(-4))+" — paste to replace":"Paste Apex integration token")+'" /></div>'+
+   '<div class="full"><label class="flabel" for="apexProject">Apex project'+
+     (apexConn.workspace?" · workspace "+esc(apexConn.workspace):"")+'</label>'+
+   '<select class="field" id="apexProject"'+(apexConn.connected?"":" disabled")+'>'+projOpts+"</select></div>"+
+   "</div>"+
+   '<div class="apex-row"><button class="btn soft" id="apexTestBtn"'+(apexConn.testing?" disabled":"")+">"+
+     (apexConn.testing?'<span class="spin"></span> Testing…':"Test connection")+"</button>"+
+   (tok?'<span class="meta-text">Token saved in this browser ····'+esc(tok.slice(-4))+"</span>"+
+     '<button class="btn small" id="apexRemoveTokenBtn">Remove token</button>':"")+
+   "</div>"+
+   '<p class="apex-status '+apexConn.statusKind+'" id="apexConnStatus" role="status" aria-live="polite">'+esc(apexConn.statusText)+"</p>"+
+   '<p class="apex-note">The token is stored only in this browser (localStorage) and is never included in any export or download.</p>'+
+   "</div>";}
+function apexResultLine(s){
+  var r=apexResults()[s.id];
+  if(!r)return '<span class="story-key">→ Apex · new</span>';
+  var keyHtml=r.url&&/^https?:\/\//.test(r.url)
+    ?'<a class="apex-result-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.key)+"</a>"
+    :esc(r.key);
+  return '<span class="story-key">In Apex as '+keyHtml+" · "+esc(r.action||"pushed")+" "+esc(apexWhen(r.time))+"</span>";}
 function renderPush(){$("targetGrid").innerHTML=pushTargets.map(function(t){
+  var badge=t.id==="apex"?'<span class="live-badge">Live when connected</span>':'<span class="mock-badge">Mock</span>';
   return '<button class="card target-card'+(state.pushTarget===t.id?" sel":"")+'" data-target="'+t.id+
-  '" aria-pressed="'+(state.pushTarget===t.id)+'"><h3>'+t.name+' <span class="mock-badge">Mock</span></h3><p>'+t.desc+"</p></button>";}).join("");
+  '" aria-pressed="'+(state.pushTarget===t.id)+'"><h3>'+t.name+" "+badge+"</h3><p>"+t.desc+"</p></button>";}).join("");
   $("targetGrid").querySelectorAll("[data-target]").forEach(function(b){b.addEventListener("click",function(){
     state.pushTarget=b.getAttribute("data-target");renderPush();
-    toast("Push target: "+pushTargets.filter(function(t){return t.id===state.pushTarget;})[0].name+" (mock)");});});
+    var t=pushTargets.filter(function(x){return x.id===state.pushTarget;})[0];
+    toast("Push target: "+t.name+(t.id==="apex"?" — live when connected":" (mock)"));});});
   var c=counts();var target=pushTargets.filter(function(t){return t.id===state.pushTarget;})[0];
   var eligible=stories.filter(function(s){return s.approved&&canApprove(s);});
   var readyUnapproved=stories.filter(function(s){return s.st==="ready"&&!(s.approved&&canApprove(s));});
   var logHtml=state.pushLog.length?'<h3 style="margin:18px 0 8px;font-size:15px">Push log (this session)</h3>'+
     state.pushLog.map(function(l){return '<div class="list-item"><span>'+(l.ok?"✓":"✕")+'</span><div class="grow"><p style="color:var(--ink)">'+esc(l.text)+"</p></div></div>";}).join(""):"";
+  if(target.id==="apex"){renderApexPush(target,eligible,readyUnapproved,c,logHtml);return;}
   $("pushPanel").innerHTML="<h2>Push to "+target.name+' <span class="mock-badge">Mock push</span></h2>'+
    '<p class="sub">'+eligible.length+" approved ready stor"+(eligible.length===1?"y":"ies")+" will be created in "+target.name+
    ". "+readyUnapproved.length+" ready but not approved through the gate, "+c.fixable+" fixable and "+c.blocked+" blocked stay behind the gate.</p>"+
@@ -2127,6 +2242,154 @@ function renderPush(){$("targetGrid").innerHTML=pushTargets.map(function(t){
     bulkApproveToast(r);
     logRevision("Bulk approval: "+r.approved+" approved"+(r.warnings?" ("+r.warnings+" warnings across "+r.withWarnings+" stories)":"")+", "+r.skipped+" skipped at the gate.");});
   if($("pushBtn"))$("pushBtn").addEventListener("click",function(){runPush(target,eligible);});}
+function renderApexPush(target,eligible,readyUnapproved,c,logHtml){
+  var results=apexResults();
+  var anyPushed=eligible.some(function(s){return !!results[s.id];});
+  var lastHtml="";
+  if(apexConn.lastResults.length||apexConn.lastSummary){
+    lastHtml='<h3 style="margin:18px 0 8px;font-size:15px">Last Apex push</h3>'+
+     (apexConn.lastSummary?'<p class="sub" id="apexSummary">'+esc(apexConn.lastSummary)+"</p>":"")+
+     apexConn.lastResults.map(function(r){
+       var keyHtml=r.url&&/^https?:\/\//.test(r.url)
+         ?'<a class="apex-result-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.key)+"</a>"
+         :esc(r.key||"");
+       return '<div class="list-item"><span>'+(r.ok?"✓":"✕")+'</span><div class="grow"><p style="color:var(--ink)">'+
+         esc(r.id)+" — "+(r.ok?esc(r.action||"pushed")+" as "+keyHtml:esc(r.error||"failed"))+"</p></div></div>";}).join("");}
+  $("pushPanel").innerHTML="<h2>Push to Apex Agile "+'<span class="live-badge">Live when connected</span></h2>'+
+   apexConnHtml(eligible)+
+   '<p class="sub">'+eligible.length+" approved ready stor"+(eligible.length===1?"y":"ies")+
+   " will be created in Apex Agile — or updated if already pushed. "+readyUnapproved.length+
+   " ready but not approved through the gate, "+c.fixable+" fixable and "+c.blocked+" blocked stay behind the gate. Warnings don't block.</p>"+
+   (eligible.length?eligible.map(function(s){var w=approvalWarnings(s).length;
+     return '<div class="list-item"><span class="dotst ready" style="margin-top:7px"></span>'+
+     '<div class="grow"><h4>'+esc(s.t)+' <span class="story-key">'+s.id+'</span></h4><p>'+s.pts+" pts · "+s.ac.length+" criteria · "+esc(s.epic)+
+     (w?" · "+w+" warning"+(w===1?"":"s")+" (don't block)":"")+"</p></div>"+
+     apexResultLine(s)+"</div>";}).join("")
+    :'<div class="empty"><div class="big">⇪</div><h3>Nothing approved yet</h3><p>Approve ready stories in Review &amp; approval, then they appear here ready to push.</p>'+
+     '<button class="btn soft small" id="pushToReview">Open approval line</button></div>')+
+   '<div class="progress" id="pushProgress" style="display:none"><div class="fill" id="pushFill"></div></div>'+
+   '<p id="pushStatus" style="font-size:13px;color:var(--muted);margin:0 0 10px" role="status" aria-live="polite"></p>'+
+   '<div id="apexLiveResults"></div>'+
+   (eligible.length?'<p class="apex-status err" id="apexPushReason" style="display:none"></p>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+
+   '<button class="btn soft" id="pushBtn" aria-describedby="apexPushReason">'+
+     (anyPushed?"↻ Re-push ":"⇪ Push ")+eligible.length+" to Apex Agile"+(anyPushed?" (updates same issues)":"")+"</button>"+
+   '<button class="btn" id="approveAllBtn">Approve all '+c.ready+" ready</button></div>":"")+
+   lastHtml+logHtml;
+  if($("pushToReview"))$("pushToReview").addEventListener("click",function(){switchView("review");});
+  if($("approveAllBtn"))$("approveAllBtn").addEventListener("click",function(){
+    var r=bulkApprove();
+    renderPush();renderCounts();renderRail();renderEditor();renderInspector();
+    bulkApproveToast(r);
+    logRevision("Bulk approval: "+r.approved+" approved"+(r.warnings?" ("+r.warnings+" warnings across "+r.withWarnings+" stories)":"")+", "+r.skipped+" skipped at the gate.");});
+  var invalidate=function(){if(apexConn.connected){apexConn.connected=false;apexConn.projects=[];
+    apexConn.statusText="Connection details changed — test the connection again.";
+    apexConn.statusKind="";var st=$("apexConnStatus");
+    if(st){st.textContent=apexConn.statusText;st.className="apex-status";}
+    var sel=$("apexProject");if(sel)sel.disabled=true;}
+    updateApexGate(eligible);};
+  if($("apexBase"))$("apexBase").addEventListener("input",invalidate);
+  if($("apexToken"))$("apexToken").addEventListener("input",invalidate);
+  if($("apexProject"))$("apexProject").addEventListener("change",function(){
+    try{localStorage.setItem("specforge.apexProjectId",this.value);}catch(e){}
+    updateApexGate(eligible);});
+  if($("apexTestBtn"))$("apexTestBtn").addEventListener("click",function(){testApexConnection(eligible);});
+  if($("apexRemoveTokenBtn"))$("apexRemoveTokenBtn").addEventListener("click",function(){
+    try{localStorage.removeItem("specforge.apexToken");}catch(e){}
+    apexConn.connected=false;apexConn.projects=[];apexConn.workspace="";
+    apexConn.statusText="Token removed from this browser.";apexConn.statusKind="";
+    renderPush();var t=$("apexToken");if(t)t.focus();toast("Apex token removed");});
+  if($("pushBtn"))$("pushBtn").addEventListener("click",function(){runApexPush(eligible);});
+  updateApexGate(eligible);}
+function testApexConnection(eligible){
+  var base=($("apexBase").value||"").trim().replace(/\/+$/,"")||APEX_DEFAULT_BASE;
+  var pasted=($("apexToken").value||"").trim();
+  try{localStorage.setItem("specforge.apexBase",base);
+      if(pasted)localStorage.setItem("specforge.apexToken",pasted);}catch(e){}
+  if(!apexToken()){apexConn.statusText="Paste an Apex token first, then test the connection.";
+    apexConn.statusKind="err";renderPush();var t=$("apexToken");if(t)t.focus();return;}
+  apexConn.testing=true;apexConn.statusText="";apexConn.statusKind="";renderPush();
+  apexFetch("/api/integrations/specforge/projects")
+  .then(function(data){
+    var ws=data.workspace;
+    apexConn.workspace=(ws&&typeof ws==="object")?(ws.name||""):(data.workspace_name||ws||"");
+    var list=data.projects||data.data||[];
+    apexConn.projects=(Array.isArray(list)?list:[]).map(function(pr){
+      return {id:String(pr.id!=null?pr.id:(pr.project_id!=null?pr.project_id:"")),
+              name:pr.name||pr.title||"Untitled project",key:pr.key||pr.prefix||""};})
+      .filter(function(pr){return pr.id;});
+    apexConn.connected=true;apexConn.testing=false;
+    if(apexProjectId()&&!apexConn.projects.some(function(pr){return pr.id===apexProjectId();})){
+      try{localStorage.removeItem("specforge.apexProjectId");}catch(e){}}
+    if(!apexProjectId()&&apexConn.projects.length===1){
+      try{localStorage.setItem("specforge.apexProjectId",apexConn.projects[0].id);}catch(e){}}
+    apexConn.statusKind="ok";
+    apexConn.statusText="Connected"+(apexConn.workspace?" to "+apexConn.workspace:"")+
+      " — "+apexConn.projects.length+" project"+(apexConn.projects.length===1?"":"s")+" available."+
+      (apexConn.projects.length?" Choose one, then push.":" This token can see no projects — check its scope in Apex.");
+    renderPush();var sel=$("apexProject");if(sel&&!apexProjectId())sel.focus();})
+  .catch(function(err){
+    apexConn.connected=false;apexConn.projects=[];apexConn.testing=false;
+    apexConn.statusKind="err";apexConn.statusText=err.apexMsg||"Connection test failed.";
+    renderPush();});}
+function apexPayloadFor(s){
+  return {external_id:s.id,project_id:apexProjectId(),title:s.t,persona:s.p,goal:s.g,
+    benefit:s.b,criteria:s.ac.map(function(ac){return {given:ac[0],when:ac[1],then:ac[2]};}),
+    points:s.pts,epic:s.epic,invest:invest(s)._score,approved:true,readiness:"ready",
+    warnings:approvalWarnings(s).length};}
+function runApexPush(eligible){
+  if(apexConn.pushing||apexGateReason(eligible))return;
+  apexConn.pushing=true;apexConn.lastResults=[];apexConn.lastSummary="";
+  var btn=$("pushBtn");if(btn)btn.disabled=true;
+  var testBtn=$("apexTestBtn");if(testBtn)testBtn.disabled=true;
+  var prog=$("pushProgress"),fill=$("pushFill"),status=$("pushStatus"),live=$("apexLiveResults");
+  if(prog)prog.style.display="block";
+  var counts2={created:0,updated:0,pushed:0,failed:0};
+  var i=0;
+  var finish=function(){
+    apexConn.pushing=false;
+    var parts=[];
+    if(counts2.created)parts.push(counts2.created+" created");
+    if(counts2.updated)parts.push(counts2.updated+" updated");
+    if(counts2.pushed)parts.push(counts2.pushed+" pushed");
+    if(counts2.failed)parts.push(counts2.failed+" failed");
+    apexConn.lastSummary="Done — "+(parts.join(", ")||"nothing pushed")+
+      (counts2.failed?". Failed stories stayed in SpecForge; fix the cause and re-push — successes update the same Apex issue.":" in Apex Agile.");
+    state.pushLog.unshift({ok:counts2.failed===0,
+      text:"Push to Apex Agile — "+(parts.join(", ")||"nothing pushed")+" of "+eligible.length+"."});
+    logRevision("Pushed to Apex Agile: "+(parts.join(", ")||"nothing")+" of "+eligible.length+" approved stories.");
+    renderPush();renderCounts();
+    var b=$("pushBtn");if(b)b.focus({preventScroll:true});};
+  var step=function(){
+    if(i>=eligible.length){finish();return;}
+    var s=eligible[i];i++;
+    if(fill)fill.style.transform="scaleX("+((i-1)/eligible.length)+")";
+    if(status)status.innerHTML='<span class="spin"></span> Pushing '+i+" of "+eligible.length+" — "+s.id+" "+esc(s.t)+"…";
+    apexFetch("/api/integrations/specforge/push",{method:"POST",body:apexPayloadFor(s)})
+    .then(function(data){
+      var issue=data.issue||data;
+      var key=issue.key||issue.id||"";
+      var url=issue.url||data.url||"";
+      var action=data.action||issue.action||(data.created===true?"created":data.created===false?"updated":"pushed");
+      if(action!=="created"&&action!=="updated")action="pushed";
+      counts2[action]++;
+      var rec={id:s.id,ok:true,key:String(key),url:url,action:action};
+      apexConn.lastResults.push(rec);
+      saveApexResult(s.id,{key:String(key),url:url,action:action,time:new Date().toISOString()});
+      if(live)live.innerHTML+='<div class="list-item"><span>✓</span><div class="grow"><p style="color:var(--ink)">'+
+        s.id+" — "+action+" as "+(url&&/^https?:\/\//.test(url)
+          ?'<a class="apex-result-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(key)+"</a>"
+          :esc(key))+"</p></div></div>";})
+    .catch(function(err){
+      counts2.failed++;
+      var msg=err.apexMsg||"Push failed.";
+      apexConn.lastResults.push({id:s.id,ok:false,error:msg});
+      if(live)live.innerHTML+='<div class="list-item"><span>✕</span><div class="grow"><p style="color:var(--ink)">'+
+        s.id+" — failed: "+esc(msg)+"</p></div></div>";})
+    .then(function(){
+      if(fill)fill.style.transform="scaleX("+(i/eligible.length)+")";
+      step();});};
+  step();}
 function runPush(target,eligible){var btn=$("pushBtn");btn.disabled=true;
   $("pushProgress").style.display="block";
   var i=0;var failFirst=state.pushFailArmed;
