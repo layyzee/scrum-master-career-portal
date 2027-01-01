@@ -1,0 +1,2957 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b5cad'/%3E%3Cpath d='M18 22h18M18 42h18M36 22v20' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='22' r='6' fill='white'/%3E%3Ccircle cx='46' cy='42' r='6' fill='%237ee2b8'/%3E%3Ccircle cx='18' cy='42' r='6' fill='white' fill-opacity='.65'/%3E%3C/svg%3E" />
+<title>Jira Setup Lab — design your Jira setup before you configure it</title>
+<meta name="description" content="Free, no-login design tool for a Jira project setup: workflow, board, fields, permissions, notifications, JQL and automation, with best-practice validator warnings and an exportable implementation blueprint. Does not connect to your Jira; not affiliated with Atlassian." />
+<link rel="canonical" href="https://layyzee.github.io/scrum-master-career-portal/jira-setup-lab/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://layyzee.github.io/scrum-master-career-portal/jira-setup-lab/" />
+<meta property="og:title" content="Jira Setup Lab" />
+<meta property="og:description" content="Design a Jira project setup — workflow, board, fields, permissions, automation — with validator warnings before you configure anything in real Jira." />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#fafafa; --surface:#ffffff; --surface2:#f4f4f2; --surface3:#ececea;
+  --ink:#1a1d21; --muted:#545b63; --faint:#646b73;
+  --line:#e3e3df; --line2:#d2d2cc;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e8f1fa;
+  --todo:#e9ebee; --todo-ink:#42526e;
+  --prog:#deebff; --prog-ink:#0747a6;
+  --done:#e3fcef; --done-ink:#006644;
+  --warn:#8f4a02; --warn-bg:#fff4e5; --warn-line:#f0d3a8;
+  --bad:#ae2e24; --bad-bg:#ffebe6;
+  --good:#216e4e; --good-bg:#dcfff1;
+  --shadow:0 1px 2px rgba(20,24,28,.06),0 4px 16px rgba(20,24,28,.05);
+  --radius:10px;
+  --font:"General Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#000000; --surface:#101010; --surface2:#171717; --surface3:#1f1f1f;
+  --ink:#f2f2f0; --muted:#b4bac1; --faint:#9aa1a9;
+  --line:#262626; --line2:#383838;
+  --accent:#4c9aff; --accent-ink:#04101f; --accent-soft:#12283f;
+  --todo:#2c333a; --todo-ink:#c7d1e0;
+  --prog:#12325e; --prog-ink:#b3d4ff;
+  --done:#0d3b2a; --done-ink:#7ee2b8;
+  --warn:#f5b26b; --warn-bg:#2b1d0c; --warn-line:#5c3d17;
+  --bad:#ff9c8f; --bad-bg:#33120e;
+  --good:#7ee2b8; --good-bg:#0d2b1e;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:44px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.mono{font-family:var(--mono);font-size:.92em}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+
+/* ---------- toolbar ---------- */
+.toolbar{
+  position:sticky;top:0;z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.toolbar-in{
+  max-width:1480px;margin:0 auto;padding:10px 20px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;margin-right:2px}
+.brand .mark{
+  width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;
+}
+.brand .tag{font-size:11.5px;font-weight:550;color:var(--faint);letter-spacing:.01em}
+.toolbar .spacer{flex:1}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{
+  border:0;background:transparent;border-radius:7px;padding:5px 12px;min-height:32px;
+  font-size:13px;font-weight:550;color:var(--muted);white-space:nowrap;min-height:40px;
+}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);
+  background:var(--surface);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:550;
+  min-height:44px;white-space:nowrap;
+}
+.btn:hover{background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);border-radius:999px;padding:6px 16px}
+.btn.primary:hover{filter:brightness(1.07);background:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--line2)}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn.icon{padding:6px 9px}
+.btn svg{flex:none}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1480px;margin:0 auto;padding:16px 20px 40px}
+.spacebar{
+  display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;
+}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
+.field input,.field select,.field textarea{
+  background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;
+}
+.field textarea{resize:vertical;min-height:64px;line-height:1.4}
+.spacebar .name input{font-size:17px;font-weight:600;padding:6px 10px;min-width:min(320px,72vw)}
+.spacebar .key input{width:84px;text-transform:uppercase;font-family:var(--mono)}
+.spacebar .team input{width:205px}
+.spacebar .managed select{width:190px}
+.example-note{font-size:12.5px;color:var(--faint);padding-bottom:9px}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  border:0;background:none;padding:9px 14px;font-size:14px;font-weight:550;color:var(--muted);
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;min-height:44px;
+}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:18px;align-items:start;margin-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-size:15px}
+.panel-h .spacer{flex:1}
+.panel-b{padding:16px}
+
+/* ---------- workflow canvas ---------- */
+.wf-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0}
+.canvas-col{padding:14px 16px 16px;min-width:0}
+.canvas{
+  position:relative;height:520px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface2);overflow:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.canvas-inner{
+  position:relative;min-width:640px;height:520px;
+  background:radial-gradient(circle,var(--line2) 1px,transparent 1px) 0 0/22px 22px;
+}
+.canvas-inner svg.arrows,.canvas-inner svg.labels{position:absolute;inset:0;width:100%;height:100%}
+.canvas-inner svg.arrows{z-index:1}
+.canvas-inner svg.labels{z-index:3;pointer-events:none}
+.canvas-inner svg.labels .tlabel{pointer-events:all}
+.canvas-inner svg .hit{stroke:transparent;stroke-width:18;fill:none;cursor:pointer;pointer-events:stroke}
+.canvas-inner svg .line{stroke:var(--faint);stroke-width:1.6;fill:none;pointer-events:none}
+.canvas-inner svg .line.sel{stroke:var(--accent);stroke-width:2.4}
+.canvas-inner svg .line.risk{stroke:var(--warn)}
+.canvas-inner svg marker path{fill:var(--faint)}
+.canvas-inner svg .tlabel{cursor:pointer}
+.canvas-inner svg .tlabel rect{fill:var(--surface);stroke:var(--line2);rx:9}
+.canvas-inner svg .tlabel text{font-size:15px;fill:var(--muted);font-family:var(--font);font-weight:550}
+.canvas-inner svg .tlabel.sel rect{stroke:var(--accent);fill:var(--accent-soft)}
+.canvas-inner svg .tlabel.sel text{fill:var(--ink)}
+.canvas-inner svg .tlabel.risk rect{stroke:var(--warn-line);fill:var(--warn-bg)}
+.node{
+  position:absolute;width:146px;transform:translate(-50%,-50%);
+  background:var(--surface);border:1.5px solid var(--line2);border-radius:11px;
+  padding:9px 11px 10px;text-align:left;box-shadow:var(--shadow);cursor:grab;user-select:none;
+  min-height:0;z-index:2;
+}
+.node:hover{border-color:var(--faint)}
+.node .exit-hint{display:block;margin-top:6px;font-size:11.5px;line-height:1.35;color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.node .exit-hint.none{color:var(--faint);font-style:italic}
+.node:active{cursor:grabbing}
+.node .nm{font-weight:600;font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.node .cat{margin-top:5px}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.node.flash,.flash{animation:flash 1.6s ease}
+.demo-hl{outline:3px solid var(--warn);outline-offset:3px;border-radius:10px}
+.zoomctl{display:inline-flex;align-items:center;gap:2px;margin-left:auto}
+.zoomctl button{width:44px;padding:0;justify-content:center}
+.zoomctl .zval{font-family:var(--mono);font-size:12.5px;min-width:46px;text-align:center;color:var(--muted)}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--warn-line)}100%{box-shadow:var(--shadow)}}
+.pill{display:inline-block;font-size:10.5px;font-weight:650;letter-spacing:.03em;text-transform:uppercase;
+  border-radius:999px;padding:2px 8px;line-height:1.5}
+.pill.todo{background:var(--todo);color:var(--todo-ink)}
+.pill.progress{background:var(--prog);color:var(--prog-ink)}
+.pill.done{background:var(--done);color:var(--done-ink)}
+.canvas-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.canvas-tools select{background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;max-width:170px}
+.canvas-hint{font-size:12.5px;color:var(--faint);margin-top:8px}
+.empty{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:32px 18px;text-align:center;color:var(--muted);background:var(--surface2)}
+.empty b{color:var(--ink);display:block;margin-bottom:4px}
+
+/* text view */
+.textview table{width:100%;border-collapse:collapse;font-size:13.5px}
+.textview th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.textview td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.textview tr.rowbtn{cursor:pointer}
+.textview tr.rowbtn:hover td{background:var(--surface2)}
+.textview tr.sel td{background:var(--accent-soft)}
+
+/* ---------- inspector ---------- */
+.inspector{border-left:1px solid var(--line);padding:18px;min-width:0;background:var(--surface)}
+.inspector h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:12px}
+.inspector .field{margin-bottom:12px}
+.inspector .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.switchrow .lab{font-size:13.5px;font-weight:550}
+.switchrow .sub{font-size:12.5px;color:var(--muted)}
+.switch{
+  width:42px;height:24px;min-height:24px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--surface3);position:relative;flex:none;padding:0;
+}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:var(--surface);box-shadow:var(--shadow);transition:left .15s ease}
+.switch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.switch[aria-pressed="true"]::after{left:20px}
+.nudge{display:flex;gap:6px;align-items:center}
+.nudge button{width:44px;padding:0;justify-content:center}
+.inspector .danger-zone{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.kv{font-size:13px;color:var(--muted);margin-bottom:10px}
+.kv b{color:var(--ink);font-weight:600}
+
+/* ---------- validator rail ---------- */
+.validator{position:sticky;top:66px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.val-head{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;
+  padding:14px 16px;text-align:left;min-height:64px}
+.score-num{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.score-num.ok{color:var(--good)} .score-num.mid{color:var(--warn)} .score-num.low{color:var(--bad)}
+.val-head .meta{font-size:12.5px;color:var(--muted);line-height:1.35}
+.val-head .meta b{color:var(--ink);font-size:13.5px}
+.val-head .chev{margin-left:auto;color:var(--faint);display:none}
+.val-body{border-top:1px solid var(--line);padding:12px 14px 14px;max-height:calc(100vh - 190px);overflow:auto}
+.breakdown{font-size:12.5px;color:var(--muted);font-family:var(--mono);margin-bottom:10px}
+.warn-item{
+  display:block;width:100%;text-align:left;background:var(--warn-bg);border:1px solid var(--warn-line);
+  border-radius:9px;padding:10px 12px;margin-bottom:8px;min-height:44px;
+}
+.warn-item:hover{filter:brightness(.99)}
+.warn-item .t{font-weight:600;font-size:13.5px;display:flex;gap:8px;align-items:flex-start}
+.warn-item .wt{flex:1;min-width:0}
+.warn-item .pts{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--warn);flex:none}
+.warn-item .sev{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);flex:none}
+.warn-item.sev-high{border-color:var(--warn)}
+.warn-item .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.warn-item .go{font-size:12px;font-weight:600;color:var(--accent);margin-top:5px}
+.allgood{background:var(--good-bg);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:13.5px}
+.allgood b{color:var(--good)}
+details.passed{margin-top:10px;font-size:13px}
+details.passed summary{cursor:pointer;color:var(--muted);font-weight:550;padding:6px 0;min-height:32px}
+details.passed ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+details.passed li{margin:3px 0}
+.val-foot{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.45}
+
+/* ---------- board ---------- */
+.board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.column{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.column.over{border-color:var(--warn-line);background:var(--warn-bg)}
+.column .col-h{display:flex;align-items:center;gap:6px}
+.column .col-h input{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;
+  font-weight:600;font-size:14px;padding:4px 6px;min-height:32px}
+.column .col-h input:hover,.column .col-h input:focus{background:var(--surface);border-color:var(--line2)}
+.wip{display:flex;align-items:center;gap:6px;margin:10px 0;font-size:12.5px;color:var(--muted)}
+.wip .stepper{display:flex;align-items:center;gap:2px;margin-left:auto}
+.wip .stepper button{width:40px;height:44px;min-height:44px;border:1px solid var(--line2);background:var(--surface);
+  border-radius:7px;font-size:15px;line-height:1;padding:0}
+.wip .val{font-family:var(--mono);font-size:13px;min-width:44px;text-align:center;color:var(--ink)}
+.wip .val.none{color:var(--warn);font-weight:650}
+.wip .clear{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:4px 2px;min-height:30px;white-space:nowrap}
+.wip .stepper{flex:none}
+[data-hl]{scroll-margin-top:84px;scroll-margin-bottom:130px}
+.mapped{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--line2);
+  border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;font-weight:550}
+.chip button{border:0;background:none;color:var(--faint);width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;font-size:13px;line-height:1}
+.chip button:hover{color:var(--bad);background:var(--bad-bg)}
+.column select{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:13px}
+.cards{margin-top:12px;display:grid;gap:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;box-shadow:var(--shadow)}
+.card .t{font-size:13px;font-weight:550;line-height:1.35}
+.card .k{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:5px;display:flex;gap:7px;align-items:center}
+.dot-type{width:8px;height:8px;border-radius:2px;flex:none}
+.count-note{font-size:12px;color:var(--muted);margin-top:10px}
+.count-note.over{color:var(--warn);font-weight:600}
+.banner{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:9px;padding:11px 14px;
+  font-size:13.5px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.banner b{font-weight:650}
+
+/* ---------- fields ---------- */
+.types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.type-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--surface);
+  border-radius:9px;padding:7px 8px 7px 12px;font-weight:600;font-size:13.5px}
+.type-chip.off{opacity:.5}
+.type-chip .sq{width:10px;height:10px;border-radius:3px}
+.frow{display:grid;grid-template-columns:minmax(150px,1.4fr) 130px minmax(120px,1fr) 128px 40px;
+  gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.frow.head{font-size:11.5px;font-weight:600;color:var(--muted);padding-bottom:6px}
+.frow input,.frow select{background:var(--surface);border:1px solid transparent;border-radius:7px;padding:6px 8px;width:100%;min-height:34px}
+.frow input:hover,.frow input:focus,.frow select:hover,.frow select:focus{border-color:var(--line2)}
+.frow .req{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.iconbtn{border:0;background:none;color:var(--faint);width:44px;height:44px;min-height:44px;border-radius:8px;font-size:16px;padding:0}
+.iconbtn:hover{color:var(--bad);background:var(--bad-bg)}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.addrow input,.addrow select{background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:7px 10px}
+.meter{height:8px;background:var(--surface3);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.meter i.hot{background:var(--warn)}
+
+/* ---------- permissions ---------- */
+.perm-grid{display:grid;grid-template-columns:minmax(160px,1.3fr) repeat(6,minmax(74px,1fr));gap:4px;align-items:stretch}
+.perm-grid .ph{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;padding:8px 2px;align-self:end}
+.perm-grid .ph:first-child{text-align:left}
+.role-cell{padding:10px 8px 10px 2px;border-top:1px solid var(--line);min-width:0}
+.role-cell .rn{font-weight:600;font-size:14px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.role-cell .rk{font-size:12px;color:var(--muted)}
+.kind-tag{font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.03em;border-radius:999px;padding:1px 7px}
+.kind-tag.individual,.kind-tag.everyone{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.kind-tag.viewer{background:var(--surface3);color:var(--muted)}
+.cell{border-top:1px solid var(--line);display:grid;place-items:center;padding:6px 2px}
+.cell button{width:48px;height:44px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--faint);font-size:15px;padding:0}
+.cell button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.cell .clab{display:none}
+
+/* ---------- automation ---------- */
+.rule{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;background:var(--surface)}
+.rule.off{opacity:.62}
+.rule-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rule-h input{flex:1;min-width:180px;font-weight:600;font-size:14.5px;border:1px solid transparent;
+  border-radius:7px;padding:6px 8px;background:transparent}
+.rule-h input:hover,.rule-h input:focus{border-color:var(--line2);background:var(--surface)}
+.rule-h .owner{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.rule-h .owner input{flex:none;width:150px;font-weight:550;font-size:13px;border:1px solid var(--line2);background:var(--surface)}
+.rule-h .owner input.missing{border-color:var(--warn-line);background:var(--warn-bg)}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:stretch}
+.chain .step{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+.chain .step .k{font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:5px}
+.chain .step select{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:7px;padding:6px 7px;font-size:13px}
+.chain .arr{align-self:center;color:var(--faint);font-size:17px}
+
+/* ---------- modal / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,12,14,.48);z-index:60;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);
+  width:min(760px,100%);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden}
+.modal-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-h h2{font-size:16.5px}
+.modal-b{padding:16px 20px;overflow:auto}
+.modal-f{display:flex;gap:9px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);align-items:center}
+.modal pre{
+  margin:0;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+  max-height:52dvh;overflow:auto;
+}
+.modal .prose p{margin-bottom:11px;color:var(--muted)}
+.modal .prose p b{color:var(--ink)}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:70;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;
+  display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;
+  max-width:calc(100vw - 28px);
+}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;padding:4px 2px;min-height:32px}
+.acp-tag{font-size:11.5px;font-weight:550;color:var(--faint);white-space:nowrap}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13.5px}
+.demo-banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);
+  border:1px solid var(--line2);border-radius:12px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.demo-banner .t{font-weight:650}
+.demo-card{position:fixed;left:20px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:55;width:min(380px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line2);
+  border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.24);padding:16px 18px}
+.demo-card h3{font-size:15.5px;margin:4px 0 6px}
+.demo-card p{color:var(--muted);font-size:13.5px}
+.demo-card .step-k{font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.demo-card .row{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.demo-dots{display:flex;gap:5px;margin-right:auto}
+.demo-dots i{width:8px;height:8px;border-radius:50%;background:var(--surface3);border:1px solid var(--line2)}
+.demo-dots i.on{background:var(--accent);border-color:var(--accent)}
+.demo-card .done-note{color:var(--good);font-weight:600}
+.notif-grid{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(6,minmax(72px,1fr));gap:4px;align-items:stretch}
+.notif-grid .ph{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;padding:8px 2px;align-self:end}
+.notif-grid .ph:first-child{text-align:left}
+.event-cell{padding:12px 8px 12px 2px;border-top:1px solid var(--line)}
+.event-cell .en{font-weight:600;font-size:14px}
+.event-cell .ek{font-size:12px;color:var(--muted)}
+.filter-card{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.filter-card .fh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.filter-card .fh input{flex:1;min-width:180px;font-weight:600;border:1px solid transparent;border-radius:7px;padding:8px;background:transparent}
+.filter-card .fh input:hover,.filter-card .fh input:focus{border-color:var(--line2)}
+.filter-card .fh select{background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:7px 9px}
+.filter-card textarea{width:100%;font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--surface2);
+  border:1px solid var(--line2);border-radius:9px;padding:10px 12px;resize:vertical;min-height:58px}
+.jql-plain{margin-top:9px;font-size:13.5px;color:var(--muted)}
+.jql-plain b{color:var(--ink)}
+.jql-warn{margin-top:8px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;
+  padding:8px 11px;font-size:13px}
+.brand .mark svg{display:block}
+#printRoot{display:none}
+@media print{
+  @page{size:A4;margin:16mm}
+  body>*{display:none !important}
+  body>#printRoot{display:block !important;color:#111;background:#fff}
+  #printRoot h1{font-size:20px;margin-bottom:4px}
+  #printRoot .sub{color:#444;font-size:12px;margin-bottom:16px}
+  #printRoot pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:11px;line-height:1.55}
+}
+.node{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.node.sel{transform:translate(-50%,-50%) scale(1.025)}
+.node::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--line2)}
+.node.cat-todo::before{background:var(--todo-ink)}
+.node.cat-progress::before{background:var(--prog-ink)}
+.node.cat-done::before{background:var(--done-ink)}
+[data-hl]{position:relative}
+.node[data-hl]{position:absolute}
+.fault-pin{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;
+  background:var(--warn);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;
+  z-index:6;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;
+  animation:pinIn .3s cubic-bezier(.2,1.4,.4,1)}
+html[data-theme="dark"] .fault-pin{color:#1a1005}
+@keyframes pinIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.warn-item .pin-num{width:20px;height:20px;border-radius:50%;background:var(--warn);color:#fff;
+  font-size:11px;font-weight:700;display:grid;place-items:center;flex:none;align-self:center}
+html[data-theme="dark"] .warn-item .pin-num{color:#1a1005}
+.score-num{display:inline-block}
+.score-num.pop{animation:scorePop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes scorePop{40%{transform:scale(1.18)}}
+.tab-enter{animation:tabIn .22s ease}
+@keyframes tabIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stamp{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;border:2px solid currentColor;border-radius:6px;padding:3px 9px;
+  transform:rotate(-3deg);white-space:nowrap}
+.stamp.ready{color:var(--good)} .stamp.open{color:var(--warn)}
+.canvas-inner svg .fault-dot{fill:var(--warn);stroke:var(--surface);stroke-width:2}
+.canvas-inner svg .fault-dot-t{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle}
+#spaceToggle{display:none}
+footer.disclaimer{max-width:1480px;margin:0 auto;padding:0 20px 34px;color:var(--faint);font-size:12.5px;line-height:1.55}
+footer.disclaimer a{color:var(--muted);font-weight:600}
+[hidden]{display:none !important}
+
+/* ---------- responsive ---------- */
+@media (max-width:1240px){
+  .wf-grid{grid-template-columns:1fr}
+  .inspector{border-left:0;border-top:1px solid var(--line)}
+  .inspector .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+}
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .validator{
+    position:fixed;left:10px;right:10px;z-index:45;top:auto;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .val-head{padding:10px 14px}
+  .score-num{font-size:26px}
+  .val-head .chev{display:block}
+  .val-body{display:none;max-height:56dvh}
+  .validator.open .val-body{display:block}
+  body{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:640px){
+  .wrap{padding:12px 12px 30px}
+  .toolbar-in{padding:9px 12px;gap:7px}
+  .brand .tag{display:none}
+  .seg{order:3;width:100%}
+  .seg button{flex:1;padding:5px 4px;font-size:12.5px}
+  .spacebar{gap:10px}
+  .spacebar .team input{width:140px}
+  .spacebar .managed select{width:192px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabs button{padding:8px 11px;font-size:13.5px;flex:none}
+  .spacebar{display:grid;grid-template-columns:76px 1fr 1fr;gap:8px;margin-bottom:10px}
+  .spacebar .name{grid-column:1/-1}
+  .spacebar .name input{min-width:0;width:100%;font-size:16px}
+  .spacebar .key input,.spacebar .team input,.spacebar .managed select{width:100%;min-width:0}
+  .example-note{display:none}
+  .demo-banner{padding:10px 12px;margin-bottom:10px}
+  .demo-banner .muted{display:none}
+  .toolbar .btn{padding:6px 9px;font-size:13px}
+  .toolbar .btn.primary{padding:6px 13px}
+  #helpBtn{display:none}
+  .spacebar .team,.spacebar .managed{display:none}
+  .spacebar.expanded .team,.spacebar.expanded .managed{display:block}
+  .spacebar{grid-template-columns:76px 1fr auto}
+  .spacebar .name{grid-column:1/3}
+  #spaceToggle{display:inline-flex;align-self:end}
+  .demo-banner{flex-wrap:nowrap}
+  .demo-banner .t{display:none}
+  .demo-banner #demoStart{flex:1}
+  .acp-tag{display:none}
+  .panel-h .muted.small{display:none}
+  .canvas{height:440px}
+  .canvas-inner{min-width:620px}
+  .spacebar{grid-template-columns:1fr 72px auto;align-items:end}
+  .spacebar .name{grid-column:auto}
+  .spacebar .field label{font-size:11px}
+  .demo-banner>span:nth-child(3){display:none}
+  .demo-banner{padding:8px 10px}
+  .toolbar-in{gap:6px;padding:8px 12px}
+  .toolbar .btn{min-height:40px}
+  .seg button{min-height:38px}
+  .panel-h{flex-wrap:nowrap;padding:10px 14px}
+  .panel-h .seg{margin-left:auto}
+  .panel-h .seg button{padding:5px 12px}
+  .demo-card{left:12px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .notif-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .notif-grid .ph{display:none}
+  .event-cell{grid-column:1/-1;padding-bottom:2px}
+  .inspector .cols{grid-template-columns:1fr}
+  .nudge-wrap{display:none}
+  .frow{grid-template-columns:1fr 40px;grid-template-areas:"name del" "type req" "applies applies"}
+  .frow.head{display:none}
+  .frow .f-name{grid-area:name}.frow .f-type{grid-area:type}.frow .f-applies{grid-area:applies}
+  .frow .req{grid-area:req}.frow .iconbtn{grid-area:del}
+  .perm-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .perm-grid .ph{display:none}
+  .role-cell{grid-column:1/-1;border-top:1px solid var(--line);padding-bottom:2px}
+  .cell{border-top:0;padding:0}
+  .cell button{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px}
+  .cell .clab{display:inline;color:var(--muted);font-weight:550}
+  .cell button[aria-pressed="true"] .clab{color:var(--accent)}
+  .chain{grid-template-columns:1fr}
+  .chain .arr{transform:rotate(90deg);justify-self:center}
+  .textview .hide-m{display:none}
+  .panel-b{padding:13px}
+  .canvas-col{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="toolbar-in">
+    <div class="brand"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 64 64"><path d="M18 22h18M18 42h18M36 22v20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="22" r="7" fill="currentColor"/><circle cx="46" cy="42" r="7" fill="#7ee2b8"/><circle cx="18" cy="42" r="7" fill="currentColor" opacity=".65"/></svg></span>Jira Setup Lab</div>
+    <div class="seg" role="group" aria-label="Template" id="templateSeg"></div>
+    <div class="spacer"></div>
+    <button class="btn icon" id="undoBtn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+    </button>
+    <button class="btn" id="resetBtn" type="button">Reset</button>
+    <button class="btn icon" id="helpBtn" type="button" aria-label="Help and terminology">?</button>
+    <button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark</button>
+    <button class="btn" id="shareBtn" type="button">Share setup</button>
+    <button class="btn primary" id="exportBtn" type="button">Export blueprint</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="spacebar">
+    <div class="field name"><label for="spaceName">Space name</label><input id="spaceName" maxlength="60" autocomplete="off" /></div>
+    <div class="field key"><label for="spaceKey">Key</label><input id="spaceKey" maxlength="10" autocomplete="off" /></div>
+    <div class="field team"><label for="teamInfo">Team</label><input id="teamInfo" maxlength="40" autocomplete="off" /></div>
+    <div class="field managed"><label for="managedSel">Space type</label>
+      <select id="managedSel">
+        <option value="company">Company-managed</option>
+        <option value="team">Team-managed</option>
+      </select>
+    </div>
+    <button type="button" class="btn" id="spaceToggle" aria-expanded="false">Details</button>
+    <p class="example-note">Example data — edit anything, then export the blueprint.</p>
+  </div>
+
+  <div id="noticeRoot"></div>
+  <div id="demoBannerRoot"></div>
+  <nav class="tabs" role="tablist" aria-label="Setup areas" id="tabs"></nav>
+
+  <div class="main">
+    <section id="tabPanel" aria-live="off"></section>
+
+    <aside class="validator" id="validator" aria-label="Setup validator">
+      <button class="val-head" id="valHead" type="button" aria-expanded="false">
+        <span class="score-num" id="scoreNum">–</span>
+        <span class="meta"><b id="scoreTitle">Setup health</b><br /><span id="scoreMeta"></span></span>
+        <span class="chev" aria-hidden="true">▴</span>
+      </button>
+      <div class="val-body" id="valBody"></div>
+    </aside>
+  </div>
+</div>
+
+<footer class="disclaimer">
+  Design tool — it does not connect to or change your Jira. Not affiliated with Atlassian.
+  Validator rules are guidance from published Jira admin practice, not gospel: a regulated
+  10-status workflow can be right. Your setup saves in this browser; share or export it to keep a copy.
+  <br />Built by <a href="https://layyzee.github.io" target="_blank" rel="noopener">Balaji Palani</a>
+</footer>
+<div id="printRoot" aria-hidden="true"></div>
+<div id="demoRoot"></div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================== helpers ============================== */
+var uidC = 100;
+function uid(p){ return p + (++uidC); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(s, r){ return (r || document).querySelector(s); }
+function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+var CATS = { todo:"To Do", progress:"In Progress", done:"Done" };
+var WHO = {
+  team:"Project team (roles)",
+  assignee:"Assignee only",
+  stakeholder:"Stakeholder / viewer",
+  anyone:"Anyone with browse access"
+};
+var PERMS = [
+  ["browse","Browse space"],["create","Create work items"],["edit","Edit work items"],
+  ["transition","Transition"],["close","Close / resolve"],["admin","Administer space"]
+];
+var FIELD_TYPES = ["Short text","Paragraph","Number","Date","Select","Multi-select","User picker","Labels"];
+var TRIGGERS = ["Work item created","Transitioned to In Review","Transitioned to Blocked","Transitioned to Done",
+  "Transitioned to Escalated","Scheduled — daily 9:00","Field value changed","SLA about to breach","Comment added"];
+var CONDITIONS = ["Always","Assignee is empty","Reviewer is empty","Priority is High or Highest",
+  "Work type is Bug","No update in 3 days","Resolution is empty","Request type is Incident"];
+var ACTIONS = ["Notify assignee","Notify Scrum Master","Notify QA lead","Notify support lead",
+  "Assign to reporter","Set resolution to Done","Add label: escalated","Comment with checklist","Set priority to High"];
+var TYPE_COLORS = ["#0b5cad","#ae2e24","#216e4e","#7a4fa3","#b65c02","#0e7c86"];
+
+/* ============================== templates ============================== */
+function st(id,name,cat,x,y,exit){ return {id:id,name:name,cat:cat,x:x,y:y,exit:exit||""}; }
+function tr(id,from,to,label,who,res){ return {id:id,from:from,to:to,label:label,who:who||"team",resolution:!!res,global:false}; }
+function col(id,name,wip,statusIds,cards){ return {id:id,name:name,wip:wip,statusIds:statusIds,cards:cards||[]}; }
+function card(key,title,type){ return {key:key,title:title,type:type}; }
+function fld(id,name,type,required,applies){ return {id:id,name:name,type:type,required:!!required,applies:applies||"All work types"}; }
+function role(id,name,kind,viewer,perms){
+  var p = {}; PERMS.forEach(function(x){ p[x[0]] = perms.indexOf(x[0]) >= 0; });
+  return {id:id,name:name,kind:kind||"role",viewer:!!viewer,perms:p};
+}
+function rule(id,name,trigger,condition,action,owner){
+  return {id:id,name:name,trigger:trigger,condition:condition,action:action,owner:owner,enabled:true};
+}
+var NOTIF_EVENTS = [
+  ["created","Work item created","Someone raises new work"],
+  ["assigned","Assigned","Ownership changes hands"],
+  ["commented","Commented","Discussion on the work item"],
+  ["transitioned","Transitioned","Status changes"],
+  ["resolved","Resolved","Work reaches Done"]
+];
+var NOTIF_ROLES = ["Assignee","Reporter","Watchers","Project team","Stakeholder","Everyone"];
+function notifDefaults(){
+  var m = {};
+  var seed = {created:["Project team"],assigned:["Assignee"],
+    commented:["Assignee","Reporter","Watchers"],
+    transitioned:["Assignee","Watchers"],
+    resolved:["Reporter","Watchers","Stakeholder"]};
+  NOTIF_EVENTS.forEach(function(e){
+    m[e[0]] = {};
+    NOTIF_ROLES.forEach(function(r){ m[e[0]][r] = seed[e[0]].indexOf(r) >= 0; });
+  });
+  return m;
+}
+function filterDefaults(key){
+  return [
+    {id:"flt-mine",name:"My open work",shared:"Team",
+     jql:"project = "+key+" AND assignee = currentUser() AND statusCategory != Done ORDER BY priority DESC"},
+    {id:"flt-blocked",name:"Blocked & urgent",shared:"Team",
+     jql:"project = "+key+" AND status = Blocked AND priority IN (High, Highest) ORDER BY created ASC"},
+    {id:"flt-done",name:"Done in the last 7 days",shared:"Organisation",
+     jql:"project = "+key+" AND statusCategory = Done AND resolved >= -7d ORDER BY resolved DESC"}
+  ];
+}
+function ensureModules(st){
+  if (!st.notifications) st.notifications = notifDefaults();
+  if (!st.filters) st.filters = filterDefaults(st.spaceKey || "SPACE");
+  return st;
+}
+
+function scrumTemplate(){ return {
+  templateId:"scrum", spaceName:"Northwind Payments", spaceKey:"NWP", team:"7 people · 2-week sprints",
+  managed:"company",
+  statuses:[
+    st("s-backlog","Backlog","todo",13,20,"Refined, estimated, acceptance criteria written."),
+    st("s-selected","Selected for Sprint","todo",38,20,"Pulled into the sprint at planning; capacity checked."),
+    st("s-progress","In Progress","progress",63,20,"Code complete, self-tested, PR raised."),
+    st("s-review","In Review","progress",88,20,"One approval, CI green, no open threads."),
+    st("s-qa","QA","progress",88,70,"Test cases passed on staging; evidence attached."),
+    st("s-done","Done","done",63,70,"Meets Definition of Done; release note written."),
+    st("s-blocked","Blocked","progress",38,70,"Blocker named with an owner and a date to revisit.")
+  ],
+  transitions:[
+    tr("t1","s-backlog","s-selected","Select"),
+    tr("t2","s-selected","s-progress","Start"),
+    tr("t3","s-progress","s-review","Submit"),
+    tr("t4","s-review","s-qa","Approve"),
+    tr("t5","s-review","s-progress","Changes"),
+    tr("t6","s-qa","s-done","Pass QA","stakeholder",true),
+    tr("t7","s-qa","s-progress","Fail QA"),
+    tr("t8","s-progress","s-blocked","Block"),
+    tr("t9","s-blocked","s-progress","Unblock"),
+    tr("t10","s-blocked","s-selected","Return")
+  ],
+  columns:[
+    col("c-backlog","Backlog",null,["s-backlog"],[
+      card("NWP-151","Refund retry for failed UPI collect","Story"),
+      card("NWP-158","Ledger export times out over 10k rows","Bug")]),
+    col("c-sprint","Sprint",null,["s-selected"],[
+      card("NWP-142","Idempotency key on payout API","Story")]),
+    col("c-doing","In Progress",5,["s-progress","s-blocked"],[
+      card("NWP-139","Webhook signature rotation","Story"),
+      card("NWP-144","Settlement file parser — HDFC format","Task"),
+      card("NWP-147","Blocked: waiting on bank sandbox creds","Task")]),
+    col("c-review","In Review",3,["s-review"],[
+      card("NWP-136","Rate-limit payout endpoints","Story")]),
+    col("c-qa","QA",null,["s-qa"],[
+      card("NWP-131","Partial refund flow","Story"),
+      card("NWP-133","Duplicate charge on retry","Bug")]),
+    col("c-done","Done",null,["s-done"],[
+      card("NWP-128","Payout status page","Story")])
+  ],
+  workTypes:[
+    {id:"w-story",name:"Story",enabled:true},{id:"w-bug",name:"Bug",enabled:true},
+    {id:"w-task",name:"Task",enabled:true},{id:"w-epic",name:"Epic",enabled:true}
+  ],
+  fields:[
+    fld("f-summary","Summary","Short text",true),
+    fld("f-desc","Description","Paragraph",false),
+    fld("f-ac","Acceptance criteria","Paragraph",true,"Story"),
+    fld("f-assignee","Assignee","User picker",false),
+    fld("f-priority","Priority","Select",true),
+    fld("f-points","Story points","Number",false,"Story, Task"),
+    fld("f-sprint","Sprint","Select",false),
+    fld("f-component","Component","Select",false),
+    fld("f-labels","Labels","Labels",false),
+    fld("f-due","Due date","Date",false),
+    fld("f-env","Environment","Select",false,"Bug")
+  ],
+  roles:[
+    role("r-admin","Project Admin","role",false,["browse","create","edit","transition","close","admin"]),
+    role("r-sm","Scrum Master","role",false,["browse","create","edit","transition","close"]),
+    role("r-dev","Developer","role",false,["browse","create","edit","transition"]),
+    role("r-qa","QA","role",false,["browse","create","edit","transition","close"]),
+    role("r-po","Product Owner","role",false,["browse","create","edit","transition"]),
+    role("r-stake","Stakeholder","role",true,["browse","create"])
+  ],
+  automations:[
+    rule("a1","Review needs a reviewer","Transitioned to In Review","Reviewer is empty","Notify QA lead","QA Lead"),
+    rule("a2","Blocked and urgent — escalate","Transitioned to Blocked","Priority is High or Highest","Notify Scrum Master","Scrum Master"),
+    rule("a3","Done means resolution set","Transitioned to Done","Resolution is empty","Set resolution to Done","Project Admin")
+  ],
+  notifications:notifDefaults(), filters:filterDefaults("NWP")
+};}
+
+function kanbanTemplate(){ return {
+  templateId:"kanban", spaceName:"Northwind Support", spaceKey:"SUP", team:"5 people · follow-the-sun",
+  managed:"company",
+  statuses:[
+    st("s-new","New","todo",13,20,"Acknowledged to the customer within SLA."),
+    st("s-triaged","Triaged","todo",38,20,"Category, priority and owner set."),
+    st("s-progress","In Progress","progress",63,20,"Fix or answer drafted."),
+    st("s-waiting","Waiting on Customer","progress",88,20,"Customer replied, or 5 days passed."),
+    st("s-escalated","Escalated","progress",38,70,"Engineering accepted the escalation."),
+    st("s-resolved","Resolved","done",88,70,"Solution sent; customer can reopen for 7 days."),
+    st("s-closed","Closed","done",63,70,"No reopen in 7 days; CSAT survey sent.")
+  ],
+  transitions:[
+    tr("t1","s-new","s-triaged","Triage"),
+    tr("t2","s-triaged","s-progress","Start"),
+    tr("t3","s-progress","s-waiting","Ask"),
+    tr("t4","s-waiting","s-progress","Replied"),
+    tr("t5","s-progress","s-escalated","Escalate"),
+    tr("t6","s-escalated","s-progress","Hand back"),
+    tr("t7","s-progress","s-resolved","Resolve","team",true),
+    tr("t8","s-resolved","s-closed","Auto-close","team",true),
+    tr("t9","s-resolved","s-progress","Reopen")
+  ],
+  columns:[
+    col("c-intake","Intake",null,["s-new","s-triaged"],[
+      card("SUP-904","Payout stuck in processing since Monday","Incident"),
+      card("SUP-907","How do I rotate API keys?","Question")]),
+    col("c-doing","Doing",6,["s-progress","s-escalated"],[
+      card("SUP-891","Duplicate webhook deliveries","Incident"),
+      card("SUP-899","Escalated: settlement mismatch ₹4,120","Incident")]),
+    col("c-waiting","Waiting",null,["s-waiting"],[
+      card("SUP-885","Waiting: bank statement screenshot","Question")]),
+    col("c-done","Done",null,["s-resolved","s-closed"],[
+      card("SUP-870","Refund timeline explained","Question")])
+  ],
+  workTypes:[
+    {id:"w-inc",name:"Incident",enabled:true},{id:"w-q",name:"Question",enabled:true},
+    {id:"w-task",name:"Task",enabled:true},{id:"w-change",name:"Change",enabled:true}
+  ],
+  fields:[
+    fld("f-summary","Summary","Short text",true),
+    fld("f-requester","Requester","User picker",true),
+    fld("f-priority","Priority","Select",true),
+    fld("f-category","Category","Select",true),
+    fld("f-impact","Customer impact","Select",false,"Incident"),
+    fld("f-first","First response due","Date",false),
+    fld("f-labels","Labels","Labels",false)
+  ],
+  roles:[
+    role("r-admin","Project Admin","role",false,["browse","create","edit","transition","close","admin"]),
+    role("r-lead","Support Lead","role",false,["browse","create","edit","transition","close"]),
+    role("r-agent","Support Agent","role",false,["browse","create","edit","transition","close"]),
+    role("r-eng","Engineering (escalations)","role",false,["browse","edit","transition"]),
+    role("r-stake","Stakeholder","role",true,["browse"])
+  ],
+  automations:[
+    rule("a1","SLA breach warning","SLA about to breach","Always","Notify support lead","Support Lead"),
+    rule("a2","Escalation gets a label","Transitioned to Escalated","Always","Add label: escalated","Support Lead"),
+    rule("a3","Stale waiting tickets","Scheduled — daily 9:00","No update in 3 days","Notify assignee","Project Admin")
+  ],
+  notifications:notifDefaults(), filters:filterDefaults("SUP")
+};}
+
+function serviceTemplate(){ return {
+  templateId:"service", spaceName:"IT Service Desk", spaceKey:"ITSD", team:"9 agents · internal IT",
+  managed:"company",
+  statuses:[
+    st("s-new","New","todo",13,20,"Request type and impact captured."),
+    st("s-triaged","Triaged","todo",38,20,"Queue and priority set."),
+    st("s-progress","In Progress","progress",63,20,"Work complete or workaround in place."),
+    st("s-approval","Pending Approval","progress",88,20,"Approver approved or rejected with a note."),
+    st("s-waiting","Waiting on Customer","progress",38,70,"Requester replied."),
+    st("s-resolved","Resolved","done",88,70,"Requester confirms, or 3 days pass."),
+    st("s-closed","Closed","done",63,70,"Survey sent; record locked.")
+  ],
+  transitions:[
+    tr("t1","s-new","s-triaged","Triage"),
+    tr("t2","s-triaged","s-progress","Start"),
+    tr("t3","s-progress","s-approval","Approval"),
+    tr("t4","s-approval","s-progress","Approved"),
+    tr("t5","s-progress","s-waiting","Ask"),
+    tr("t6","s-waiting","s-progress","Replied"),
+    tr("t7","s-progress","s-resolved","Resolve","team",true),
+    tr("t8","s-resolved","s-closed","Close","team",true),
+    tr("t9","s-resolved","s-progress","Reopen")
+  ],
+  columns:[
+    col("c-intake","Intake",null,["s-new","s-triaged"],[
+      card("ITSD-412","Laptop replacement — screen flicker","Service Request"),
+      card("ITSD-415","VPN drops every hour","Incident")]),
+    col("c-doing","Doing",8,["s-progress","s-waiting"],[
+      card("ITSD-398","New joiner access bundle","Service Request")]),
+    col("c-approval","Approval",4,["s-approval"],[
+      card("ITSD-390","Production DB access — read only","Change")]),
+    col("c-done","Done",null,["s-resolved","s-closed"],[
+      card("ITSD-377","Password reset policy FAQ","Service Request")])
+  ],
+  workTypes:[
+    {id:"w-sr",name:"Service Request",enabled:true},{id:"w-inc",name:"Incident",enabled:true},
+    {id:"w-prob",name:"Problem",enabled:true},{id:"w-change",name:"Change",enabled:true}
+  ],
+  fields:[
+    fld("f-summary","Summary","Short text",true),
+    fld("f-reqtype","Request type","Select",true),
+    fld("f-impact","Impact","Select",true),
+    fld("f-urgency","Urgency","Select",true),
+    fld("f-priority","Priority","Select",false),
+    fld("f-service","Affected service","Select",false,"Incident, Problem"),
+    fld("f-approver","Approver","User picker",false,"Change")
+  ],
+  roles:[
+    role("r-admin","Project Admin","role",false,["browse","create","edit","transition","close","admin"]),
+    role("r-lead","Service Desk Lead","role",false,["browse","create","edit","transition","close"]),
+    role("r-agent","Agent","role",false,["browse","create","edit","transition","close"]),
+    role("r-approver","Approver","role",false,["browse","transition"]),
+    role("r-stake","Requester / Stakeholder","role",true,["browse","create"])
+  ],
+  automations:[
+    rule("a1","Incident pages the lead","Work item created","Request type is Incident","Notify support lead","Service Desk Lead"),
+    rule("a2","Approval reminder","Scheduled — daily 9:00","No update in 3 days","Notify assignee",""),
+    rule("a3","Resolved hygiene","Transitioned to Done","Resolution is empty","Set resolution to Done","Project Admin")
+  ],
+  notifications:notifDefaults(), filters:filterDefaults("ITSD")
+};}
+
+var TEMPLATES = [
+  {id:"scrum", label:"Scrum", make:scrumTemplate},
+  {id:"kanban", label:"Kanban support", make:kanbanTemplate},
+  {id:"service", label:"Service desk", make:serviceTemplate}
+];
+
+/* ============================== state ============================== */
+var state = scrumTemplate();
+var tab = "workflow";
+var viewMode = "diagram";
+var selection = {kind:"status", id:"s-qa"};
+var undoStack = [];
+var highlightId = null;
+var zoom = 1;
+
+function statusById(id){ return state.statuses.filter(function(s){return s.id===id;})[0]; }
+function transById(id){ return state.transitions.filter(function(t){return t.id===id;})[0]; }
+function columnOf(statusId){
+  return state.columns.filter(function(c){ return c.statusIds.indexOf(statusId) >= 0; })[0];
+}
+function pushHistory(){
+  undoStack.push(JSON.stringify(state));
+  if (undoStack.length > 40) undoStack.shift();
+  syncUndo();
+}
+function syncUndo(){ $("#undoBtn").disabled = undoStack.length === 0; }
+function undo(){
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop());
+  if (selection.kind === "status" && !statusById(selection.id)) selection = {kind:null,id:null};
+  if (selection.kind === "transition" && !transById(selection.id)) selection = {kind:null,id:null};
+  syncUndo(); renderAll();
+  toast("Undone.");
+}
+/* ============================== JQL ============================== */
+function jqlBounded(jql){
+  return /\b(project|status|statusCategory)\s*(=|!=|in\b|not\s+in\b)/i.test(jql || "");
+}
+function jqlPlain(jql){
+  var q = (jql || "").trim();
+  if (!q) return "Empty query — matches everything, which is exactly the problem.";
+  var order = "";
+  var om = q.match(/\border\s+by\s+(.+)$/i);
+  if (om){ order = om[1].trim(); q = q.slice(0, om.index).trim(); }
+  var parts = q.split(/\s+AND\s+/i).map(function(clause){
+    var c = clause.trim();
+    var m;
+    if ((m = c.match(/^project\s*=\s*(\S+)$/i))) return "in space " + m[1];
+    if (/^assignee\s*=\s*currentUser\(\)$/i.test(c)) return "assigned to me";
+    if ((m = c.match(/^assignee\s*=\s*(.+)$/i))) return "assigned to " + m[1];
+    if (/^statusCategory\s*!=\s*Done$/i.test(c)) return "not yet Done";
+    if (/^statusCategory\s*=\s*Done$/i.test(c)) return "in a Done status";
+    if ((m = c.match(/^status\s*=\s*"?([^"]+)"?$/i))) return "in status " + m[1];
+    if ((m = c.match(/^priority\s+in\s*\(([^)]+)\)$/i))) return "priority " + m[1].replace(/,\s*/g, " or ");
+    if ((m = c.match(/^priority\s*=\s*(\S+)$/i))) return "priority " + m[1];
+    if ((m = c.match(/^resolved\s*>=\s*-?(\d+)d$/i))) return "resolved in the last " + m[1] + " days";
+    if ((m = c.match(/^created\s*>=\s*-?(\d+)d$/i))) return "created in the last " + m[1] + " days";
+    if ((m = c.match(/^type\s*=\s*(.+)$/i))) return "work type " + m[1];
+    return "where " + c;
+  });
+  var out = "Work items " + parts.join(", ");
+  if (order) out += ", sorted by " + order.replace(/\s+DESC$/i, " (highest first)").replace(/\s+ASC$/i, " (oldest first)");
+  return out + ".";
+}
+
+/* ============================== validator ============================== */
+var CHECKS = [
+  ["size","Workflow size & naming"],
+  ["orphan","No orphan statuses"],
+  ["path","Every status can reach Done"],
+  ["authority","Only the team can close work"],
+  ["resolution","Resolution set on Done"],
+  ["wip","WIP limits on active columns"],
+  ["mapping","Every status visible on the board"],
+  ["required","Create screen stays light"],
+  ["dupfields","No duplicate-looking fields"],
+  ["grants","Permissions via roles, not people"],
+  ["admins","Admin kept scarce"],
+  ["automation","Automation rules have owners"],
+  ["notifications","Notifications without the noise"],
+  ["filters","Saved filters are bounded"]
+];
+var SYNONYMS = [
+  ["due date","target date","deadline","eta"],
+  ["assignee","owner","assigned to"],
+  ["story points","points","estimate","effort"],
+  ["priority","urgency level"],
+  ["acceptance criteria","acceptance","definition of done"]
+];
+function validate(){
+  var warnings = [];
+  function warn(cat,points,title,detail,target){
+    warnings.push({cat:cat,points:points,title:title,detail:detail,target:target});
+  }
+  var doneIds = state.statuses.filter(function(s){return s.cat==="done";}).map(function(s){return s.id;});
+
+  /* size + duplicate status names */
+  if (state.statuses.length > 8)
+    warn("size",12,state.statuses.length+" statuses — subway map",
+      "Past 8 statuses, nobody remembers the flow. If a status doesn't change someone's next action, merge it.",
+      {tab:"workflow"});
+  var seenName = {};
+  state.statuses.forEach(function(s){
+    var k = s.name.trim().toLowerCase();
+    if (k && seenName[k])
+      warn("size",6,"Two statuses called “"+s.name+"”",
+        "Duplicate status names split reports and confuse transitions. Rename one.",
+        {tab:"workflow",kind:"status",id:s.id});
+    seenName[k] = true;
+  });
+
+  /* orphan + path to done */
+  var incoming = {}, outgoing = {};
+  state.transitions.forEach(function(t){
+    outgoing[t.from] = true; incoming[t.to] = true;
+    if (t.global) state.statuses.forEach(function(s){ outgoing[s.id] = true; });
+  });
+  state.statuses.forEach(function(s){
+    if (!incoming[s.id] && !outgoing[s.id] && state.statuses.length > 1)
+      warn("orphan",10,"“"+s.name+"” is an orphan status",
+        "No transition leads in or out, so work items can strand here and never appear in flow reports.",
+        {tab:"workflow",kind:"status",id:s.id});
+  });
+  if (!doneIds.length){
+    warn("path",15,"No Done-category status",
+      "Without a Done status nothing can finish, and resolution reporting has nowhere to land.",
+      {tab:"workflow"});
+  } else {
+    /* reverse BFS from done statuses */
+    var canReach = {}; doneIds.forEach(function(id){ canReach[id] = true; });
+    var changed = true;
+    while (changed){
+      changed = false;
+      state.transitions.forEach(function(t){
+        if (canReach[t.to] && !canReach[t.from]){ canReach[t.from] = true; changed = true; }
+        if (t.global && canReach[t.to])
+          state.statuses.forEach(function(s){ if (!canReach[s.id]){ canReach[s.id]=true; changed=true; } });
+      });
+    }
+    state.statuses.forEach(function(s){
+      if (!canReach[s.id])
+        warn("path",10,"No path from “"+s.name+"” to Done",
+          "Work that enters this status can never finish through the workflow. Add an outgoing transition.",
+          {tab:"workflow",kind:"status",id:s.id});
+    });
+  }
+
+  /* done authority + resolution */
+  state.transitions.forEach(function(t){
+    var to = statusById(t.to);
+    if (!to || to.cat !== "done") return;
+    if (t.who === "anyone" || t.global)
+      warn("authority",12,"Anyone can move work to “"+to.name+"”",
+        "A global / open transition to Done lets work skip review and QA. Restrict it to the team that owns Done.",
+        {tab:"workflow",kind:"transition",id:t.id});
+    else if (t.who === "stakeholder")
+      warn("authority",12,"Stakeholder can move work to “"+to.name+"”",
+        "Viewers closing work undermines the team's Definition of Done. Keep the final transition with the team.",
+        {tab:"workflow",kind:"transition",id:t.id});
+    if (!t.resolution)
+      warn("resolution",8,"Resolution not set on “"+t.label+"”",
+        "Work items will show as Done with an empty resolution, so done-vs-cancelled reports quietly lie.",
+        {tab:"workflow",kind:"transition",id:t.id});
+  });
+  state.roles.forEach(function(r){
+    if ((r.viewer || r.kind === "everyone") && r.perms.close)
+      warn("authority",12,"“"+r.name+"” can close work items",
+        "Close permission is wider than the team that owns Done. Remove it from viewers.",
+        {tab:"permissions",kind:"role",id:r.id});
+  });
+
+  /* board: WIP + mapping */
+  state.columns.forEach(function(c){
+    var hasProgress = c.statusIds.some(function(id){
+      var s = statusById(id); return s && s.cat === "progress";
+    });
+    if (hasProgress && !c.wip)
+      warn("wip",8,"“"+c.name+"” column has no WIP limit",
+        "The bottleneck column nobody capped. A limit forces finishing over starting — try team size minus one.",
+        {tab:"board",kind:"column",id:c.id});
+  });
+  if (state.columns.length > 7)
+    warn("mapping",6,state.columns.length+" board columns",
+      "Past 7 columns the board stops being a glance and becomes a scroll. Combine waiting states.",
+      {tab:"board"});
+  state.statuses.forEach(function(s){
+    if (!columnOf(s.id))
+      warn("mapping",10,"“"+s.name+"” is not on the board",
+        "This status maps to no column, so work items in it are invisible on the board.",
+        {tab:"board",kind:"unmapped",id:s.id});
+  });
+
+  /* fields */
+  var required = state.fields.filter(function(f){return f.required;});
+  if (required.length > 12)
+    warn("required",10,required.length+" required fields on create",
+      "Every required field taxes every reporter, every time. Keep create light; require the rest on transition screens.",
+      {tab:"fields"});
+  var fieldNames = state.fields.map(function(f){ return f.name.trim().toLowerCase(); });
+  var dupSeen = {};
+  state.fields.forEach(function(f,i){
+    var k = fieldNames[i];
+    if (k && fieldNames.indexOf(k) !== i && !dupSeen[k]){
+      dupSeen[k] = true;
+      warn("dupfields",6,"Duplicate field “"+f.name+"”",
+        "Two fields with one name split search, filters and reports. Keep one, retire the other.",
+        {tab:"fields",kind:"field",id:f.id});
+    }
+  });
+  SYNONYMS.forEach(function(group){
+    var present = state.fields.filter(function(f){
+      return group.indexOf(f.name.trim().toLowerCase()) >= 0;
+    });
+    var distinct = {};
+    present.forEach(function(f){ distinct[f.name.trim().toLowerCase()] = f; });
+    var keys = Object.keys(distinct);
+    if (keys.length > 1)
+      warn("dupfields",6,"“"+distinct[keys[0]].name+"” vs “"+distinct[keys[1]].name+"”",
+        "Duplicate-looking fields split search and reports. Before adding a field, check an existing one can't do it.",
+        {tab:"fields",kind:"field",id:distinct[keys[1]].id});
+  });
+
+  /* permissions */
+  state.roles.forEach(function(r){
+    if (r.kind === "individual" &&
+        ["create","edit","transition","admin"].some(function(p){ return r.perms[p]; }))
+      warn("grants",8,"Permissions granted to individual “"+r.name+"”",
+        "Grant to groups or roles, not people — individual access survives after someone leaves the team.",
+        {tab:"permissions",kind:"role",id:r.id});
+    if (r.kind === "everyone" &&
+        ["edit","transition","admin"].some(function(p){ return r.perms[p]; }))
+      warn("grants",10,"“Everyone” has write access",
+        "Anyone in the organisation can change this space's work. Scope it to project roles.",
+        {tab:"permissions",kind:"role",id:r.id});
+  });
+  var admins = state.roles.filter(function(r){ return r.perms.admin; });
+  if (admins.length > 2)
+    warn("admins",8,admins.length+" roles can administer the space",
+      "Project admin handed out to avoid thinking about least privilege. One admin role plus a deputy is enough.",
+      {tab:"permissions"});
+
+  /* automation */
+  state.automations.forEach(function(a){
+    if (a.enabled && !a.owner.trim())
+      warn("automation",6,"Rule “"+a.name+"” has no owner",
+        "Ownerless rules are the ones nobody dares switch off later. Name who maintains it.",
+        {tab:"automation",kind:"rule",id:a.id});
+  });
+
+  /* notifications */
+  ensureModules(state);
+  var everyoneAll = NOTIF_EVENTS.every(function(e){ return state.notifications[e[0]]["Everyone"]; });
+  if (everyoneAll)
+    warn("notifications",6,"Everyone is notified on every event",
+      "That is how notification schemes become noise people filter to trash. Notify the people who act on each event.",
+      {tab:"notifications"});
+  var resolvedAny = NOTIF_ROLES.some(function(r){ return state.notifications.resolved[r]; });
+  if (!resolvedAny)
+    warn("notifications",6,"Nobody is notified when work resolves",
+      "Reporters and stakeholders never hear the outcome, so they chase in chat instead. Notify at least the reporter.",
+      {tab:"notifications"});
+
+  /* filters / JQL */
+  state.filters.forEach(function(f){
+    if (!jqlBounded(f.jql))
+      warn("filters",8,"Filter “"+f.name+"” has unbounded JQL",
+        "No project or status constraint means Jira scans everything — slow for everyone, and dashboards built on it crawl. Add project = "+state.spaceKey+".",
+        {tab:"filters",kind:"filter",id:f.id});
+  });
+
+  var lost = warnings.reduce(function(n,w){ return n + w.points; }, 0);
+  var score = Math.max(0, 100 - lost);
+  var failedCats = {};
+  warnings.forEach(function(w){ failedCats[w.cat] = true; });
+  var passed = CHECKS.filter(function(c){ return !failedCats[c[0]]; });
+  return {warnings:warnings, score:score, lost:lost, passed:passed};
+}
+
+var prevScore = null;
+function renderValidator(){
+  var v = validate();
+  var num = $("#scoreNum");
+  if (prevScore !== null && prevScore !== v.score &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    var from = prevScore, to = v.score, t0 = performance.now();
+    num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+    (function tick(now){
+      var k = Math.min(1, (now - t0) / 450);
+      num.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && prevScore === to) requestAnimationFrame(tick);
+      else num.textContent = to;
+    })(t0);
+  } else {
+    num.textContent = v.score;
+  }
+  prevScore = v.score;
+  num.className = "score-num " + (v.score >= 90 ? "ok" : v.score >= 70 ? "mid" : "low");
+  $("#scoreTitle").textContent = "Setup health · " + v.score + "/100";
+  $("#scoreMeta").textContent = v.warnings.length
+    ? v.warnings.length + (v.warnings.length === 1 ? " warning" : " warnings") +
+      " · " + v.passed.length + "/" + CHECKS.length + " checks passing"
+    : "No warnings · " + CHECKS.length + "/" + CHECKS.length + " checks passing";
+
+  var html = "";
+  if (v.warnings.length){
+    html += '<p class="breakdown">100' +
+      v.warnings.map(function(w){ return " − " + w.points; }).join("") +
+      " = " + v.score + "</p>";
+    html += v.warnings.map(function(w,i){
+      var sev = w.points >= 10 ? "High" : w.points >= 8 ? "Medium" : "Low";
+      return '<button type="button" class="warn-item' + (sev === "High" ? " sev-high" : "") + '" data-warn="' + i + '">' +
+        '<span class="t"><span class="pin-num" aria-hidden="true">' + (i + 1) + '</span><span class="sev">' + sev + '</span><span class="wt">' + esc(w.title) + '</span>' + '<span class="pts">−' + w.points + '</span></span>' +
+        '<span class="d" style="display:block">' + esc(w.detail) + '</span>' +
+        '<span class="go" style="display:block">Show me →</span></button>';
+    }).join("");
+  } else {
+    html += '<div class="allgood"><b>No warnings.</b> This setup would survive its first quarter. ' +
+      'Export the blueprint and build it in Jira in that order.</div>';
+  }
+  html += '<details class="passed"><summary>' + v.passed.length + " of " + CHECKS.length +
+    ' checks passing</summary><ul>' +
+    v.passed.map(function(c){ return "<li>" + esc(c[1]) + "</li>"; }).join("") +
+    "</ul></details>";
+  html += '<p class="val-foot">Warnings fire where the mistake is — tap one to jump to it. ' +
+    "Fixing the cause clears the warning and the score recovers.</p>";
+  $("#valBody").innerHTML = html;
+  $all("[data-warn]", $("#valBody")).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      jumpTo(v.warnings[+btn.getAttribute("data-warn")].target);
+    });
+  });
+  renderTabDots(v);
+  $all(".fault-pin").forEach(function(el){ el.remove(); });
+  v.warnings.forEach(function(w, i){
+    if (!w.target || !w.target.id || w.target.kind === "transition") return;
+    var host = document.querySelector('[data-hl="' + w.target.id + '"]');
+    if (!host || host.querySelector(".fault-pin")) return;
+    var pin = document.createElement("span");
+    pin.className = "fault-pin"; pin.textContent = i + 1;
+    pin.setAttribute("aria-hidden", "true");
+    host.appendChild(pin);
+  });
+  persist();
+  demoCheck();
+}
+
+function jumpTo(target){
+  if (!target) return;
+  tab = target.tab;
+  if (target.kind === "status" || target.kind === "transition")
+    selection = {kind:target.kind, id:target.id};
+  if (target.tab === "workflow") viewMode = "diagram";
+  highlightId = target.id || null;
+  $("#validator").classList.remove("open");
+  $("#valHead").setAttribute("aria-expanded","false");
+  renderAll();
+  if (highlightId){
+    var el = document.querySelector('[data-hl="' + highlightId + '"]');
+    if (el){
+      el.scrollIntoView({block:"center", behavior:"smooth"});
+      el.classList.add("flash");
+      setTimeout(function(){ el.classList.remove("flash"); }, 1700);
+    }
+    highlightId = null;
+  }
+}
+
+/* ============================== tabs ============================== */
+var TABS = [
+  ["workflow","Workflow"],["board","Board"],["fields","Work types & fields"],
+  ["permissions","Permissions"],["notifications","Notifications"],
+  ["filters","Filters & JQL"],["automation","Automation"]
+];
+var ACP = {
+  workflow:"ACP-120 · Workflow configuration — high-weight domain",
+  board:"ACP-120 · Boards & reporting — core domain",
+  fields:"ACP-120 · Issue / work-item configuration — high-weight domain",
+  permissions:"ACP-120 · Permissions & security — high-weight domain",
+  notifications:"ACP-120 · Notification schemes — core domain",
+  filters:"ACP-120 · JQL & saved filters — core domain",
+  automation:"ACP-120 · Automation — core domain"
+};
+var TAB_CATS = {
+  workflow:["size","orphan","path","authority","resolution"],
+  board:["wip","mapping"], fields:["required","dupfields"],
+  permissions:["grants","admins","authority"], automation:["automation"],
+  notifications:["notifications"], filters:["filters"]
+};
+function renderTabs(){
+  $("#tabs").innerHTML = TABS.map(function(t){
+    return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' +
+      (tab === t[0]) + '">' + t[1] + '<span class="dot" data-dot="' + t[0] + '" hidden></span></button>';
+  }).join("");
+  $all("#tabs [data-tab]").forEach(function(b){
+    b.addEventListener("click", function(){ tab = b.getAttribute("data-tab"); renderAll(); });
+    b.addEventListener("keydown", function(e){
+      var idx = TABS.map(function(t){return t[0];}).indexOf(tab);
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft"){
+        e.preventDefault();
+        idx = (idx + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+        tab = TABS[idx][0]; renderAll();
+        var nb = $('#tabs [data-tab="' + tab + '"]'); if (nb) nb.focus();
+      }
+    });
+  });
+}
+function renderTabDots(v){
+  TABS.forEach(function(t){
+    var dot = document.querySelector('[data-dot="' + t[0] + '"]');
+    if (!dot) return;
+    var has = v.warnings.some(function(w){ return TAB_CATS[t[0]].indexOf(w.cat) >= 0; });
+    dot.hidden = !has;
+  });
+}
+
+/* ============================== workflow tab ============================== */
+function riskTransitionIds(){
+  var v = validate(), ids = {};
+  v.warnings.forEach(function(w, i){
+    if (w.target && w.target.kind === "transition") ids[w.target.id] = i + 1;
+  });
+  return ids;
+}
+function arrowPath(a, b, bend, labelT){
+  var x1 = a.x * 10, y1 = a.y * 5.2, x2 = b.x * 10, y2 = b.y * 5.2;
+  var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx*dx + dy*dy) || 1;
+  var ux = dx / len, uy = dy / len;
+  var sx = x1 + ux * 78, sy = y1 + uy * 34, ex = x2 - ux * 82, ey = y2 - uy * 36;
+  var mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+  var lt = labelT == null ? 0.5 : labelT, mt = 1 - lt;
+  return {d:"M" + sx + " " + sy + " Q" + mx + " " + my + " " + ex + " " + ey,
+          lx:mt*mt*sx + 2*mt*lt*mx + lt*lt*ex,
+          ly:mt*mt*sy + 2*mt*lt*my + lt*lt*ey};
+}
+function arrowsSVG(){
+  var risks = riskTransitionIds();
+  var pairCount = {};
+  state.transitions.forEach(function(t){
+    var k = [t.from,t.to].sort().join("|"); pairCount[k] = (pairCount[k] || 0) + 1;
+  });
+  var seen = {};
+  var lines = "", labels = "";
+  state.transitions.forEach(function(t){
+    var a = statusById(t.from), b = statusById(t.to);
+    if (!a || !b) return;
+    var k = [t.from,t.to].sort().join("|");
+    var bend = 0, labelT = 0.5;
+    if (pairCount[k] > 1){
+      var dirSign = t.from < t.to ? 1 : -1;
+      bend = (seen[k] ? -58 : 58) * dirSign;
+      labelT = seen[k] ? 0.62 : 0.38;
+      seen[k] = true;
+    }
+    if (t.from === t.to) bend = 80;
+    var p = arrowPath(a, b, bend, labelT);
+    var sel = selection.kind === "transition" && selection.id === t.id;
+    var w = Math.max(52, t.label.length * 7.8 + 18);
+    lines += '<path class="hit" data-trans="' + t.id + '" d="' + p.d + '"><title>' +
+        esc(a.name + " \u2192 " + b.name + ": " + t.label) + '</title></path>' +
+      '<path class="line' + (sel ? " sel" : risks[t.id] ? " risk" : "") +
+        '" d="' + p.d + '" marker-end="url(#arrowHead)"/>';
+    labels += '<g class="tlabel' + (sel ? " sel" : risks[t.id] ? " risk" : "") +
+        '" data-trans="' + t.id + '" data-hl="' + t.id + '" tabindex="0" role="button" aria-pressed="' + sel + '" aria-label="Transition ' +
+        esc(t.label) + ", " + esc(a.name) + " to " + esc(b.name) + '">' +
+        '<rect x="' + (p.lx - w/2) + '" y="' + (p.ly - 14) + '" width="' + w + '" height="28" rx="14"/>' +
+        '<text x="' + p.lx + '" y="' + (p.ly + 5) + '" text-anchor="middle">' + esc(t.label) + "</text>" +
+        (risks[t.id] ? '<ellipse class="fault-dot" cx="' + (p.lx - w/2) + '" cy="' + (p.ly - 14) + '" rx="14" ry="11"/>' +
+          '<text class="fault-dot-t" x="' + (p.lx - w/2) + '" y="' + (p.ly - 9.5) + '">' + risks[t.id] + "</text>" : "") +
+        "</g>";
+  });
+  return '<svg class="arrows" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">' +
+    '<defs><marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+    '<path d="M0 0L10 5L0 10z"/></marker></defs>' + lines + "</svg>" +
+    '<svg class="labels" viewBox="0 0 1000 520" preserveAspectRatio="none">' + labels + "</svg>";
+}
+function nodesHTML(){
+  var sorted = state.statuses.slice().sort(function(a,b){
+    return (a.y < 45 ? 0 : 1) - (b.y < 45 ? 0 : 1) || a.x - b.x;
+  });
+  return sorted.map(function(s){
+    var sel = selection.kind === "status" && selection.id === s.id;
+    return '<button type="button" class="node cat-' + s.cat + (sel ? " sel" : "") + '" data-node="' + s.id +
+      '" data-hl="' + s.id + '" aria-pressed="' + sel + '" style="left:' + s.x + '%;top:' + s.y + '%" title="' + esc(s.name) +
+      '" aria-label="Status ' + esc(s.name) + ", " + CATS[s.cat] + '. Drag to move, arrow keys nudge.">' +
+      '<span class="nm">' + esc(s.name) + '</span>' +
+      '<span class="cat pill ' + s.cat + '">' + CATS[s.cat] + "</span>" +
+      (s.exit ? '<span class="exit-hint">Exit: ' + esc(s.exit) + "</span>"
+              : '<span class="exit-hint none">No exit criteria yet</span>') + "</button>";
+  }).join("");
+}
+function statusOptions(selectedId){
+  return state.statuses.map(function(s){
+    return '<option value="' + s.id + '"' + (s.id === selectedId ? " selected" : "") + ">" +
+      esc(s.name) + "</option>";
+  }).join("");
+}
+function workflowHTML(){
+  var body;
+  if (!state.statuses.length){
+    body = '<div class="empty"><b>No statuses yet</b>Add the first status to start the workflow.</div>';
+  } else if (viewMode === "diagram"){
+    body = '<div class="canvas" id="canvas"><div class="canvas-inner" id="canvasInner" style="width:' +
+      Math.round(zoom*100) + '%;height:' + Math.round(520*zoom) + 'px">' +
+      arrowsSVG() + nodesHTML() + "</div></div>" +
+      '<p class="canvas-hint">Drag statuses to rearrange · scroll to pan. Click a status or transition to edit it.</p>';
+  } else {
+    body = '<div class="textview"><table><thead><tr><th>Transition</th><th>From</th><th>To</th>' +
+      '<th class="hide-m">Who can transition</th><th class="hide-m">Resolution</th></tr></thead><tbody>' +
+      state.transitions.map(function(t){
+        var a = statusById(t.from), b = statusById(t.to);
+        if (!a || !b) return "";
+        var sel = selection.kind === "transition" && selection.id === t.id;
+        return '<tr class="rowbtn' + (sel ? " sel" : "") + '" data-trans-row="' + t.id + '" tabindex="0">' +
+          "<td><b>" + esc(t.label) + "</b>" + (t.global ? ' <span class="muted">(global)</span>' : "") + "</td>" +
+          "<td>" + esc(a.name) + "</td><td>" + esc(b.name) + "</td>" +
+          '<td class="hide-m">' + esc(WHO[t.who]) + "</td>" +
+          '<td class="hide-m">' + (b.cat === "done" ? (t.resolution ? "Set to Done" : "Not set") : "—") + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      '<p class="canvas-hint">Statuses: ' + state.statuses.map(function(s){
+        return esc(s.name) + " (" + CATS[s.cat] + ")";
+      }).join(" · ") + "</p></div>";
+  }
+  return '<div class="panel"><div class="panel-h"><h2>Workflow</h2>' +
+    '<span class="muted small">' + state.statuses.length + " statuses · " +
+    state.transitions.length + " transitions</span><span class=\"spacer\"></span>" +
+    '<div class="seg" role="group" aria-label="Workflow view">' +
+      '<button type="button" data-view="diagram" aria-pressed="' + (viewMode==="diagram") + '">Diagram</button>' +
+      '<button type="button" data-view="text" aria-pressed="' + (viewMode==="text") + '">Text</button></div>' +
+    '</div><div class="wf-grid"><div class="canvas-col">' + body +
+    '<div class="canvas-tools">' +
+      '<button type="button" class="btn" id="addStatus">+ Add status</button>' +
+      '<label class="small muted" for="transFrom">Transition</label>' +
+      '<select id="transFrom" aria-label="Transition from">' + statusOptions(state.statuses[0] && state.statuses[0].id) + "</select>" +
+      '<span aria-hidden="true">→</span>' +
+      '<select id="transTo" aria-label="Transition to">' +
+        statusOptions(state.statuses[1] ? state.statuses[1].id : state.statuses[0] && state.statuses[0].id) + "</select>" +
+      '<button type="button" class="btn" id="addTrans">+ Add</button>' +
+      '<span class="zoomctl"><button type="button" class="btn" id="zoomOut" aria-label="Zoom out">−</button>' +
+      '<span class="zval">' + Math.round(zoom*100) + '%</span>' +
+      '<button type="button" class="btn" id="zoomIn" aria-label="Zoom in">+</button></span>' +
+    "</div></div>" + inspectorHTML() + "</div></div>";
+}
+function inspectorHTML(){
+  var inner = "";
+  if (selection.kind === "status" && statusById(selection.id)){
+    var s = statusById(selection.id);
+    var colm = columnOf(s.id);
+    inner = "<h3>Status</h3><div class=\"cols\"><div>" +
+      '<div class="field"><label for="insName">Name</label>' +
+        '<input id="insName" maxlength="48" value="' + esc(s.name) + '" autocomplete="off" /></div>' +
+      '<div class="field"><label for="insCat">Category</label><select id="insCat">' +
+        Object.keys(CATS).map(function(c){
+          return '<option value="' + c + '"' + (s.cat === c ? " selected" : "") + ">" + CATS[c] + "</option>";
+        }).join("") + "</select></div>" +
+      '<p class="kv">Board column: <b>' + (colm ? esc(colm.name) : "Not mapped") + "</b>" +
+        (colm ? "" : ' — <button type="button" class="clear" id="insGoBoard" style="border:0;background:none;color:var(--accent);font-weight:600;padding:2px;min-height:30px">map it</button>') + "</p>" +
+      "</div><div>" +
+      '<div class="field"><label for="insExit">Exit criteria</label>' +
+        '<textarea id="insExit" maxlength="220" placeholder="What must be true before work leaves this status?">' +
+        esc(s.exit) + "</textarea></div>" +
+      '<div class="field nudge-wrap"><label>Position</label><div class="nudge">' +
+        '<button type="button" class="btn" data-nudge="-3,0" aria-label="Move left">←</button>' +
+        '<button type="button" class="btn" data-nudge="3,0" aria-label="Move right">→</button>' +
+        '<button type="button" class="btn" data-nudge="0,-4" aria-label="Move up">↑</button>' +
+        '<button type="button" class="btn" data-nudge="0,4" aria-label="Move down">↓</button>' +
+      "</div></div>" +
+      '<div class="danger-zone"><button type="button" class="btn danger" id="insDelete">Delete status</button></div>' +
+      "</div></div>";
+  } else if (selection.kind === "transition" && transById(selection.id)){
+    var t = transById(selection.id);
+    var to = statusById(t.to);
+    inner = "<h3>Transition</h3><div class=\"cols\"><div>" +
+      '<div class="field"><label for="insLabel">Name</label>' +
+        '<input id="insLabel" maxlength="48" value="' + esc(t.label) + '" autocomplete="off" /></div>' +
+      '<div class="row2"><div class="field"><label for="insFrom">From</label>' +
+        '<select id="insFrom">' + statusOptions(t.from) + "</select></div>" +
+      '<div class="field"><label for="insTo">To</label>' +
+        '<select id="insTo">' + statusOptions(t.to) + "</select></div></div>" +
+      '<div class="field"><label for="insWho">Who can transition</label><select id="insWho">' +
+        Object.keys(WHO).map(function(w){
+          return '<option value="' + w + '"' + (t.who === w ? " selected" : "") + ">" + WHO[w] + "</option>";
+        }).join("") + "</select></div>" +
+      "</div><div>" +
+      (to && to.cat === "done"
+        ? '<div class="switchrow"><div><div class="lab">Set resolution to Done</div>' +
+          '<div class="sub">Post-function on this transition</div></div>' +
+          '<button type="button" class="switch" id="insRes" aria-pressed="' + t.resolution +
+          '" aria-label="Set resolution to Done"></button></div>'
+        : '<p class="kv">Resolution post-function appears when the target status is Done-category.</p>') +
+      '<div class="switchrow"><div><div class="lab">Global transition</div>' +
+        '<div class="sub">Available from every status</div></div>' +
+        '<button type="button" class="switch" id="insGlobal" aria-pressed="' + t.global +
+        '" aria-label="Global transition"></button></div>' +
+      '<div class="danger-zone"><button type="button" class="btn danger" id="insDelete">Delete transition</button></div>' +
+      "</div></div>";
+  } else {
+    inner = "<h3>Inspector</h3><p class=\"muted\">Select a status or transition on the canvas to edit its rules here.</p>";
+  }
+  return '<aside class="inspector" aria-label="Inspector">' + inner + "</aside>";
+}
+
+function bindWorkflow(){
+  var zo = $("#zoomOut"), zi = $("#zoomIn");
+  if (zo) zo.addEventListener("click", function(){ zoom = Math.max(.6, +(zoom-.2).toFixed(2)); renderTab(); });
+  if (zi) zi.addEventListener("click", function(){ zoom = Math.min(1.8, +(zoom+.2).toFixed(2)); renderTab(); });
+  $all("[data-view]").forEach(function(b){
+    b.addEventListener("click", function(){ viewMode = b.getAttribute("data-view"); renderTab(); });
+  });
+  var addStatus = $("#addStatus");
+  if (addStatus) addStatus.addEventListener("click", function(){
+    pushHistory();
+    var n = state.statuses.length + 1, name = "New status";
+    while (state.statuses.some(function(s){ return s.name === name; })) name = "New status " + (++n);
+    var s = st(uid("s-"), name, "progress", 30 + (state.statuses.length % 4) * 14, 84, "");
+    state.statuses.push(s);
+    selection = {kind:"status", id:s.id};
+    renderAll();
+    var inp = $("#insName"); if (inp){ inp.focus(); inp.select(); }
+    toast("Status added — rename it, connect it, map it to a column.");
+  });
+  var addTrans = $("#addTrans");
+  if (addTrans) addTrans.addEventListener("click", function(){
+    var from = $("#transFrom").value, to = $("#transTo").value;
+    if (from === to){ toast("Pick two different statuses for a transition."); return; }
+    if (state.transitions.some(function(t){ return t.from === from && t.to === to; })){
+      toast("That transition already exists."); return;
+    }
+    pushHistory();
+    var t = tr(uid("t-"), from, to, "Move to " + statusById(to).name, "team",
+      statusById(to).cat === "done");
+    state.transitions.push(t);
+    selection = {kind:"transition", id:t.id};
+    renderAll();
+    toast("Transition added.");
+  });
+
+  /* node select + drag */
+  $all("[data-node]").forEach(function(node){
+    var id = node.getAttribute("data-node");
+    node.addEventListener("click", function(){
+      if (node.dataset.dragged){ delete node.dataset.dragged; return; }
+      selection = {kind:"status", id:id}; renderTab();
+    });
+    node.addEventListener("keydown", function(e){
+      var s = statusById(id); if (!s) return;
+      var step = e.shiftKey ? 6 : 2, moved = true;
+      if (e.key === "ArrowLeft") s.x -= step;
+      else if (e.key === "ArrowRight") s.x += step;
+      else if (e.key === "ArrowUp") s.y -= step;
+      else if (e.key === "ArrowDown") s.y += step;
+      else moved = false;
+      if (moved){
+        e.preventDefault();
+        s.x = Math.max(7, Math.min(93, s.x)); s.y = Math.max(9, Math.min(91, s.y));
+        selection = {kind:"status", id:id};
+        renderTab();
+        var nn = document.querySelector('[data-node="' + id + '"]'); if (nn) nn.focus();
+      }
+    });
+    node.addEventListener("pointerdown", function(e){
+      if (e.button > 0) return;
+      var canvas = $("#canvasInner") || $("#canvas"); if (!canvas) return;
+      var s = statusById(id); if (!s) return;
+      var rect = canvas.getBoundingClientRect();
+      var snapshot = JSON.stringify(state);
+      var startX = e.clientX, startY = e.clientY, origX = s.x, origY = s.y, dragging = false;
+      node.setPointerCapture(e.pointerId);
+      function move(ev){
+        var dx = (ev.clientX - startX) / rect.width * 100;
+        var dy = (ev.clientY - startY) / rect.height * 100;
+        if (!dragging && Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
+        dragging = true;
+        s.x = Math.max(7, Math.min(93, origX + dx));
+        s.y = Math.max(9, Math.min(91, origY + dy));
+        node.style.left = s.x + "%"; node.style.top = s.y + "%";
+        $all("svg", canvas).forEach(function(el){ el.remove(); });
+        canvas.insertAdjacentHTML("afterbegin", arrowsSVG());
+        bindTransitions(canvas);
+      }
+      function up(){
+        node.removeEventListener("pointermove", move);
+        node.removeEventListener("pointerup", up);
+        if (dragging){
+          node.dataset.dragged = "1";
+          undoStack.push(snapshot); if (undoStack.length > 40) undoStack.shift(); syncUndo();
+          selection = {kind:"status", id:id};
+          renderTab();
+        }
+      }
+      node.addEventListener("pointermove", move);
+      node.addEventListener("pointerup", up);
+    });
+  });
+  bindTransitions(document);
+  $all("[data-trans-row]").forEach(function(row){
+    function pick(){ selection = {kind:"transition", id:row.getAttribute("data-trans-row")}; renderTab(); }
+    row.addEventListener("click", pick);
+    row.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); } });
+  });
+  bindInspector();
+}
+function bindTransitions(root){
+  $all("[data-trans]", root).forEach(function(el){
+    if (el.dataset.bound) return; el.dataset.bound = "1";
+    function pick(){ selection = {kind:"transition", id:el.getAttribute("data-trans")}; renderTab(); }
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); }
+    });
+  });
+}
+function bindInspector(){
+  var nameInp = $("#insName"), exitInp = $("#insExit"), labelInp = $("#insLabel");
+  if (nameInp){
+    var s = statusById(selection.id), snap = null;
+    nameInp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    nameInp.addEventListener("input", function(){
+      s.name = nameInp.value;
+      var node = document.querySelector('[data-node="' + s.id + '"] .nm');
+      if (node) node.textContent = s.name || "Untitled";
+      renderValidator();
+    });
+    nameInp.addEventListener("change", function(){
+      if (!s.name.trim()) s.name = "Untitled status";
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  }
+  if (exitInp){
+    var s2 = statusById(selection.id), snap2 = null;
+    exitInp.addEventListener("focus", function(){ snap2 = JSON.stringify(state); });
+    exitInp.addEventListener("input", function(){ s2.exit = exitInp.value; });
+    exitInp.addEventListener("change", function(){
+      if (snap2 && snap2 !== JSON.stringify(state)){ undoStack.push(snap2); syncUndo(); }
+    });
+  }
+  var catSel = $("#insCat");
+  if (catSel) catSel.addEventListener("change", function(){
+    pushHistory(); statusById(selection.id).cat = catSel.value; renderAll();
+  });
+  $all("[data-nudge]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var s3 = statusById(selection.id), parts = b.getAttribute("data-nudge").split(",");
+      s3.x = Math.max(7, Math.min(93, s3.x + (+parts[0])));
+      s3.y = Math.max(9, Math.min(91, s3.y + (+parts[1])));
+      renderTab();
+    });
+  });
+  var goBoard = $("#insGoBoard");
+  if (goBoard) goBoard.addEventListener("click", function(){ tab = "board"; renderAll(); });
+
+  if (labelInp){
+    var t = transById(selection.id), snap3 = null;
+    labelInp.addEventListener("focus", function(){ snap3 = JSON.stringify(state); });
+    labelInp.addEventListener("input", function(){ t.label = labelInp.value; });
+    labelInp.addEventListener("change", function(){
+      if (!t.label.trim()) t.label = "Transition";
+      if (snap3 && snap3 !== JSON.stringify(state)){ undoStack.push(snap3); syncUndo(); }
+      renderAll();
+    });
+  }
+  [["insFrom","from"],["insTo","to"],["insWho","who"]].forEach(function(pair){
+    var sel = $("#" + pair[0]);
+    if (sel) sel.addEventListener("change", function(){
+      pushHistory(); transById(selection.id)[pair[1]] = sel.value; renderAll();
+    });
+  });
+  var resBtn = $("#insRes");
+  if (resBtn) resBtn.addEventListener("click", function(){
+    pushHistory();
+    var t2 = transById(selection.id); t2.resolution = !t2.resolution; renderAll();
+  });
+  var globBtn = $("#insGlobal");
+  if (globBtn) globBtn.addEventListener("click", function(){
+    pushHistory();
+    var t3 = transById(selection.id); t3.global = !t3.global; renderAll();
+  });
+  var del = $("#insDelete");
+  if (del) del.addEventListener("click", function(){
+    if (selection.kind === "status"){
+      var s4 = statusById(selection.id);
+      confirmModal("Delete status “" + s4.name + "”?",
+        "Its transitions are removed too, and it leaves its board column. You can undo this.",
+        "Delete status", function(){
+          pushHistory();
+          state.statuses = state.statuses.filter(function(x){ return x.id !== s4.id; });
+          state.transitions = state.transitions.filter(function(x){
+            return x.from !== s4.id && x.to !== s4.id;
+          });
+          state.columns.forEach(function(c){
+            c.statusIds = c.statusIds.filter(function(id){ return id !== s4.id; });
+          });
+          selection = {kind:null,id:null};
+          renderAll(); toast("Status deleted.", true);
+        });
+    } else if (selection.kind === "transition"){
+      var t4 = transById(selection.id);
+      confirmModal("Delete transition “" + t4.label + "”?",
+        "Work will no longer move this way through the workflow. You can undo this.",
+        "Delete transition", function(){
+          pushHistory();
+          state.transitions = state.transitions.filter(function(x){ return x.id !== t4.id; });
+          selection = {kind:null,id:null};
+          renderAll(); toast("Transition deleted.", true);
+        });
+    }
+  });
+}
+
+/* ============================== board tab ============================== */
+function typeColor(type){
+  var idx = state.workTypes.map(function(w){return w.name;}).indexOf(type);
+  return TYPE_COLORS[(idx >= 0 ? idx : type.length) % TYPE_COLORS.length];
+}
+function boardHTML(){
+  var unmapped = state.statuses.filter(function(s){ return !columnOf(s.id); });
+  var banner = unmapped.length
+    ? '<div class="banner"><b>' + unmapped.length + " status" + (unmapped.length > 1 ? "es" : "") +
+      " not on the board:</b> " + unmapped.map(function(s){ return esc(s.name); }).join(", ") +
+      '<span class="muted">Work items there are invisible. Map each one into a column below.</span></div>'
+    : "";
+  var cols = state.columns.map(function(c){
+    var over = c.wip && c.cards.length > c.wip;
+    var available = state.statuses.filter(function(s){ return c.statusIds.indexOf(s.id) < 0; });
+    return '<div class="column' + (over ? " over" : "") + '" data-hl="' + c.id + '">' +
+      '<div class="col-h"><input data-col-name="' + c.id + '" value="' + esc(c.name) +
+        '" maxlength="40" aria-label="Column name" autocomplete="off" />' +
+        '<button type="button" class="iconbtn" data-col-del="' + c.id +
+        '" aria-label="Delete column ' + esc(c.name) + '">×</button></div>' +
+      '<div class="wip"><span>WIP limit</span><span class="stepper">' +
+        '<button type="button" data-wip-dec="' + c.id + '" aria-label="Decrease WIP limit for ' + esc(c.name) + '">−</button>' +
+        '<span class="val' + (c.wip ? "" : " none") + '">' + (c.wip ? c.wip : "none") + "</span>" +
+        '<button type="button" data-wip-inc="' + c.id + '" aria-label="Increase WIP limit for ' + esc(c.name) + '">+</button>' +
+        (c.wip ? '<button type="button" class="clear" data-wip-clear="' + c.id + '">clear</button>' : "") +
+      "</span></div>" +
+      '<div class="mapped">' + (c.statusIds.length
+        ? c.statusIds.map(function(id){
+            var s = statusById(id); if (!s) return "";
+            return '<span class="chip">' + esc(s.name) +
+              '<button type="button" data-unmap="' + c.id + "|" + id +
+              '" aria-label="Remove ' + esc(s.name) + " from " + esc(c.name) + '">×</button></span>';
+          }).join("")
+        : '<span class="small muted">No statuses mapped</span>') + "</div>" +
+      (available.length
+        ? '<select data-map="' + c.id + '" aria-label="Map a status into ' + esc(c.name) + '">' +
+          '<option value="">+ Map a status…</option>' +
+          available.map(function(s){
+            return '<option value="' + s.id + '">' + esc(s.name) +
+              (columnOf(s.id) ? " (move from " + esc(columnOf(s.id).name) + ")" : "") + "</option>";
+          }).join("") + "</select>"
+        : "") +
+      '<div class="cards">' + c.cards.map(function(k){
+          return '<div class="card"><div class="t">' + esc(k.title) + '</div>' +
+            '<div class="k"><span class="dot-type" style="background:' + typeColor(k.type) + '"></span>' +
+            esc(k.key) + " · " + esc(k.type) + "</div></div>";
+        }).join("") + "</div>" +
+      '<p class="count-note' + (over ? " over" : "") + '">' + c.cards.length +
+        " example work item" + (c.cards.length === 1 ? "" : "s") +
+        (c.wip ? " · limit " + c.wip + (over ? " — over the limit" : "") : " · no limit") + "</p>" +
+      "</div>";
+  }).join("");
+  var unmappedAnchors = unmapped.map(function(s){
+    return '<span data-hl="' + s.id + '" hidden></span>';
+  }).join("");
+  return '<div class="panel"><div class="panel-h"><h2>Board</h2>' +
+    '<span class="muted small">' + state.columns.length + " columns · sample cards are examples</span>" +
+    '<span class="spacer"></span><button type="button" class="btn" id="addColumn">+ Add column</button></div>' +
+    '<div class="panel-b">' + banner + unmappedAnchors +
+    (state.columns.length
+      ? '<div class="board-grid">' + cols + "</div>"
+      : '<div class="empty"><b>No columns yet</b>Add a column, then map statuses into it.</div>') +
+    '<p class="canvas-hint">A column can hold several statuses (for example In Progress + Blocked). ' +
+    "WIP limits matter most on active columns — that is where work piles up.</p>" +
+    "</div></div>";
+}
+function bindBoard(){
+  var add = $("#addColumn");
+  if (add) add.addEventListener("click", function(){
+    pushHistory();
+    state.columns.push(col(uid("c-"), "New column", null, [], []));
+    renderAll(); toast("Column added — map a status into it.");
+  });
+  $all("[data-col-name]").forEach(function(inp){
+    var c = state.columns.filter(function(x){ return x.id === inp.getAttribute("data-col-name"); })[0];
+    var snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){ c.name = inp.value; });
+    inp.addEventListener("change", function(){
+      if (!c.name.trim()) c.name = "Untitled column";
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  });
+  $all("[data-col-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var c = state.columns.filter(function(x){ return x.id === b.getAttribute("data-col-del"); })[0];
+      confirmModal("Delete column “" + c.name + "”?",
+        "Its statuses become unmapped and invisible on the board until you map them elsewhere. You can undo this.",
+        "Delete column", function(){
+          pushHistory();
+          state.columns = state.columns.filter(function(x){ return x.id !== c.id; });
+          renderAll(); toast("Column deleted.", true);
+        });
+    });
+  });
+  function wipBtn(attr, fn){
+    $all("[" + attr + "]").forEach(function(b){
+      b.addEventListener("click", function(){
+        pushHistory();
+        var c = state.columns.filter(function(x){ return x.id === b.getAttribute(attr); })[0];
+        fn(c); renderAll();
+      });
+    });
+  }
+  wipBtn("data-wip-inc", function(c){ c.wip = Math.min(99, (c.wip || 0) + 1); });
+  wipBtn("data-wip-dec", function(c){ c.wip = c.wip && c.wip > 1 ? c.wip - 1 : null; });
+  wipBtn("data-wip-clear", function(c){ c.wip = null; });
+  $all("[data-unmap]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var parts = b.getAttribute("data-unmap").split("|");
+      var c = state.columns.filter(function(x){ return x.id === parts[0]; })[0];
+      c.statusIds = c.statusIds.filter(function(id){ return id !== parts[1]; });
+      renderAll();
+    });
+  });
+  $all("[data-map]").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      if (!sel.value) return;
+      pushHistory();
+      var target = state.columns.filter(function(x){ return x.id === sel.getAttribute("data-map"); })[0];
+      state.columns.forEach(function(c){
+        c.statusIds = c.statusIds.filter(function(id){ return id !== sel.value; });
+      });
+      target.statusIds.push(sel.value);
+      renderAll();
+      toast("“" + statusById(sel.value).name + "” mapped to " + target.name + ".");
+    });
+  });
+}
+
+/* ============================== fields tab ============================== */
+function fieldsHTML(){
+  var required = state.fields.filter(function(f){ return f.required; }).length;
+  var pct = Math.min(100, required / 12 * 100);
+  var types = state.workTypes.map(function(w, i){
+    return '<span class="type-chip' + (w.enabled ? "" : " off") + '">' +
+      '<span class="sq" style="background:' + TYPE_COLORS[i % TYPE_COLORS.length] + '"></span>' +
+      esc(w.name) +
+      '<button type="button" class="switch" data-type-toggle="' + w.id + '" aria-pressed="' + w.enabled +
+      '" aria-label="Enable work type ' + esc(w.name) + '"></button></span>';
+  }).join("");
+  var rows = state.fields.map(function(f){
+    return '<div class="frow" data-hl="' + f.id + '">' +
+      '<input class="f-name" data-field-name="' + f.id + '" value="' + esc(f.name) +
+        '" maxlength="48" aria-label="Field name" autocomplete="off" />' +
+      '<select class="f-type" data-field-type="' + f.id + '" aria-label="Field type for ' + esc(f.name) + '">' +
+        FIELD_TYPES.map(function(t){
+          return '<option' + (f.type === t ? " selected" : "") + ">" + t + "</option>";
+        }).join("") + "</select>" +
+      '<input class="f-applies" data-field-applies="' + f.id + '" value="' + esc(f.applies) +
+        '" maxlength="48" aria-label="Applies to" autocomplete="off" />' +
+      '<span class="req"><button type="button" class="switch" data-field-req="' + f.id +
+        '" aria-pressed="' + f.required + '" aria-label="Required on create: ' + esc(f.name) + '"></button>' +
+        (f.required ? "Required" : "Optional") + "</span>" +
+      '<button type="button" class="iconbtn" data-field-del="' + f.id +
+        '" aria-label="Delete field ' + esc(f.name) + '">×</button></div>';
+  }).join("");
+  return '<div class="panel"><div class="panel-h"><h2>Work types &amp; fields</h2>' +
+    '<span class="muted small">' + state.fields.length + " fields · " + required + " required on create</span></div>" +
+    '<div class="panel-b">' +
+    '<h3 class="small" style="color:var(--muted);margin-bottom:9px">WORK TYPES</h3>' +
+    '<div class="types">' + types + "</div>" +
+    '<div class="addrow" style="margin:0 0 20px"><input id="newType" placeholder="New work type, e.g. Spike" maxlength="32" />' +
+    '<button type="button" class="btn" id="addType">+ Add work type</button></div>' +
+    '<h3 class="small" style="color:var(--muted)">CREATE SCREEN</h3>' +
+    '<div class="meter"><i class="' + (required > 12 ? "hot" : "") + '" style="width:' + pct + '%"></i></div>' +
+    '<p class="small muted">' + required + " of 12 recommended required fields. " +
+    "Require on transition screens instead of create where you can.</p>" +
+    '<div style="margin-top:14px"><div class="frow head"><span>Field</span><span>Type</span>' +
+    "<span>Applies to</span><span>On create</span><span></span></div>" +
+    (rows || '<div class="empty"><b>No fields yet</b>Add the first field below.</div>') + "</div>" +
+    '<div class="addrow"><input id="newField" placeholder="New field, e.g. Customer tier" maxlength="48" />' +
+    '<select id="newFieldType" aria-label="New field type">' +
+      FIELD_TYPES.map(function(t){ return "<option>" + t + "</option>"; }).join("") + "</select>" +
+    '<button type="button" class="btn" id="addField">+ Add field</button></div>' +
+    '<p class="canvas-hint">Before adding a custom field, ask: can an existing field, label or component do this? ' +
+    "Field sprawl is the most common Jira cleanup bill.</p>" +
+    "</div></div>";
+}
+function bindFields(){
+  $all("[data-type-toggle]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var w = state.workTypes.filter(function(x){ return x.id === b.getAttribute("data-type-toggle"); })[0];
+      w.enabled = !w.enabled; renderAll();
+    });
+  });
+  var addType = $("#addType");
+  if (addType) addType.addEventListener("click", function(){
+    var name = $("#newType").value.trim();
+    if (!name){ toast("Name the work type first."); $("#newType").focus(); return; }
+    if (state.workTypes.some(function(w){ return w.name.toLowerCase() === name.toLowerCase(); })){
+      toast("That work type already exists."); return;
+    }
+    pushHistory();
+    state.workTypes.push({id:uid("w-"), name:name, enabled:true});
+    renderAll(); toast("Work type added.");
+  });
+  function fieldOf(el, attr){
+    return state.fields.filter(function(x){ return x.id === el.getAttribute(attr); })[0];
+  }
+  $all("[data-field-name]").forEach(function(inp){
+    var f = fieldOf(inp, "data-field-name"), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){ f.name = inp.value; renderValidator(); });
+    inp.addEventListener("change", function(){
+      if (!f.name.trim()) f.name = "Untitled field";
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  });
+  $all("[data-field-applies]").forEach(function(inp){
+    var f = fieldOf(inp, "data-field-applies"), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){ f.applies = inp.value; });
+    inp.addEventListener("change", function(){
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+    });
+  });
+  $all("[data-field-type]").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      pushHistory(); fieldOf(sel, "data-field-type").type = sel.value; renderAll();
+    });
+  });
+  $all("[data-field-req]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var f = fieldOf(b, "data-field-req"); f.required = !f.required; renderAll();
+    });
+  });
+  $all("[data-field-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var f = fieldOf(b, "data-field-del");
+      confirmModal("Delete field “" + f.name + "”?",
+        "In real Jira, deleting a field deletes its data everywhere. Here you can undo.",
+        "Delete field", function(){
+          pushHistory();
+          state.fields = state.fields.filter(function(x){ return x.id !== f.id; });
+          renderAll(); toast("Field deleted.", true);
+        });
+    });
+  });
+  var addField = $("#addField");
+  if (addField) addField.addEventListener("click", function(){
+    var name = $("#newField").value.trim();
+    if (!name){ toast("Name the field first."); $("#newField").focus(); return; }
+    pushHistory();
+    state.fields.push(fld(uid("f-"), name, $("#newFieldType").value, false));
+    renderAll();
+    toast("Field added — the validator checks it against the existing set.");
+  });
+}
+
+/* ============================== permissions tab ============================== */
+function permissionsHTML(){
+  var head = '<div class="ph">Role</div>' + PERMS.map(function(p){
+    return '<div class="ph">' + p[1] + "</div>";
+  }).join("");
+  var rows = state.roles.map(function(r){
+    var tag = r.kind !== "role"
+      ? '<span class="kind-tag ' + r.kind + '">' + (r.kind === "individual" ? "Individual" : "Everyone") + "</span>"
+      : (r.viewer ? '<span class="kind-tag viewer">Viewer</span>' : "");
+    var granted = PERMS.filter(function(p){ return r.perms[p[0]]; }).length;
+    var cells = PERMS.map(function(p){
+      var on = r.perms[p[0]];
+      return '<div class="cell"><button type="button" data-perm="' + r.id + "|" + p[0] +
+        '" aria-pressed="' + on + '" aria-label="' + esc(r.name) + ": " + p[1] + '">' +
+        '<span class="clab">' + p[1] + "</span><span>" + (on ? "✓" : "—") + "</span></button></div>";
+    }).join("");
+    return '<div class="role-cell" data-hl="' + r.id + '"><div class="rn">' + esc(r.name) + tag +
+      (r.kind !== "role"
+        ? '<button type="button" class="iconbtn" data-role-del="' + r.id +
+          '" aria-label="Remove ' + esc(r.name) + '">×</button>' : "") +
+      '</div><div class="rk">' + granted + " of " + PERMS.length + " permissions</div></div>" + cells;
+  }).join("");
+  return '<div class="panel"><div class="panel-h"><h2>Permissions</h2>' +
+    '<span class="muted small">Tap a cell to grant or revoke · least privilege wins</span></div>' +
+    '<div class="panel-b"><div class="perm-grid">' + head + rows + "</div>" +
+    '<div class="addrow"><input id="newRole" placeholder="Add a role, person, or Everyone" maxlength="40" />' +
+    '<select id="newRoleKind" aria-label="Grant type">' +
+      '<option value="role">Project role (recommended)</option>' +
+      '<option value="individual">Individual person</option>' +
+      '<option value="everyone">Everyone in the org</option></select>' +
+    '<button type="button" class="btn" id="addRole">+ Add</button></div>' +
+    '<p class="canvas-hint">Grant to roles and groups, never to individuals — individual access ' +
+    "survives after people leave. Keep Administer space to one role plus a deputy.</p>" +
+    "</div></div>";
+}
+function bindPermissions(){
+  $all("[data-perm]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var parts = b.getAttribute("data-perm").split("|");
+      var r = state.roles.filter(function(x){ return x.id === parts[0]; })[0];
+      r.perms[parts[1]] = !r.perms[parts[1]];
+      renderAll();
+    });
+  });
+  $all("[data-role-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      state.roles = state.roles.filter(function(x){ return x.id !== b.getAttribute("data-role-del"); });
+      renderAll(); toast("Removed.", true);
+    });
+  });
+  var add = $("#addRole");
+  if (add) add.addEventListener("click", function(){
+    var name = $("#newRole").value.trim();
+    var kind = $("#newRoleKind").value;
+    if (kind === "everyone" && !name) name = "Everyone";
+    if (!name){ toast("Name it first."); $("#newRole").focus(); return; }
+    if (state.roles.some(function(r){ return r.name.toLowerCase() === name.toLowerCase(); })){
+      toast("That already exists in the matrix."); return;
+    }
+    pushHistory();
+    state.roles.push(role(uid("r-"), name, kind, false, ["browse"]));
+    renderAll();
+    toast(kind === "role" ? "Role added with Browse only — grant the rest deliberately."
+      : "Added — now grant a permission and watch the validator.");
+  });
+}
+
+/* ============================== automation tab ============================== */
+var RULE_TEMPLATES = [
+  {name:"Stale work nudge", trigger:"Scheduled — daily 9:00", condition:"No update in 3 days", action:"Notify assignee"},
+  {name:"Bug triage alert", trigger:"Work item created", condition:"Work type is Bug", action:"Notify QA lead"},
+  {name:"Blocked escalation", trigger:"Transitioned to Blocked", condition:"Priority is High or Highest", action:"Notify Scrum Master"},
+  {name:"Done hygiene", trigger:"Transitioned to Done", condition:"Resolution is empty", action:"Set resolution to Done"}
+];
+function chainSelect(attr, options, value, label){
+  var opts = options.slice();
+  if (opts.indexOf(value) < 0) opts.unshift(value);
+  return '<select ' + attr + ' aria-label="' + label + '">' + opts.map(function(o){
+    return '<option' + (o === value ? " selected" : "") + ">" + esc(o) + "</option>";
+  }).join("") + "</select>";
+}
+function automationHTML(){
+  var rules = state.automations.map(function(a){
+    return '<div class="rule' + (a.enabled ? "" : " off") + '" data-hl="' + a.id + '">' +
+      '<div class="rule-h"><input data-rule-name="' + a.id + '" value="' + esc(a.name) +
+        '" maxlength="56" aria-label="Rule name" autocomplete="off" />' +
+        '<span class="owner">Owner <input data-rule-owner="' + a.id + '" value="' + esc(a.owner) +
+        '" placeholder="Who maintains this?" maxlength="40" aria-label="Rule owner"' +
+        (a.enabled && !a.owner.trim() ? ' class="missing"' : "") + ' autocomplete="off" /></span>' +
+        '<button type="button" class="switch" data-rule-toggle="' + a.id + '" aria-pressed="' + a.enabled +
+        '" aria-label="Enable rule ' + esc(a.name) + '"></button>' +
+        '<button type="button" class="iconbtn" data-rule-del="' + a.id +
+        '" aria-label="Delete rule ' + esc(a.name) + '">×</button></div>' +
+      '<div class="chain">' +
+        '<div class="step"><div class="k">When</div>' +
+          chainSelect('data-rule-trigger="' + a.id + '"', TRIGGERS, a.trigger, "Trigger") + "</div>" +
+        '<div class="arr" aria-hidden="true">→</div>' +
+        '<div class="step"><div class="k">If</div>' +
+          chainSelect('data-rule-condition="' + a.id + '"', CONDITIONS, a.condition, "Condition") + "</div>" +
+        '<div class="arr" aria-hidden="true">→</div>' +
+        '<div class="step"><div class="k">Then</div>' +
+          chainSelect('data-rule-action="' + a.id + '"', ACTIONS, a.action, "Action") + "</div>" +
+      "</div></div>";
+  }).join("");
+  return '<div class="panel"><div class="panel-h"><h2>Automation</h2>' +
+    '<span class="muted small">' + state.automations.filter(function(a){return a.enabled;}).length +
+    " of " + state.automations.length + " rules on</span></div>" +
+    '<div class="panel-b">' +
+    (rules || '<div class="empty"><b>No rules yet</b>Add one from a template below.</div>') +
+    '<div class="addrow"><select id="ruleTemplate" aria-label="Rule template">' +
+      RULE_TEMPLATES.map(function(t,i){ return '<option value="' + i + '">' + esc(t.name) + "</option>"; }).join("") +
+    '</select><button type="button" class="btn" id="addRule">+ Add rule</button></div>' +
+    '<p class="canvas-hint">Name every rule like a sentence and give it an owner. ' +
+    "An ownerless rule is one nobody dares switch off.</p>" +
+    "</div></div>";
+}
+function bindAutomation(){
+  function ruleOf(el, attr){
+    return state.automations.filter(function(x){ return x.id === el.getAttribute(attr); })[0];
+  }
+  $all("[data-rule-name]").forEach(function(inp){
+    var a = ruleOf(inp, "data-rule-name"), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){ a.name = inp.value; });
+    inp.addEventListener("change", function(){
+      if (!a.name.trim()) a.name = "Untitled rule";
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  });
+  $all("[data-rule-owner]").forEach(function(inp){
+    var a = ruleOf(inp, "data-rule-owner"), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){
+      a.owner = inp.value;
+      inp.classList.toggle("missing", a.enabled && !a.owner.trim());
+      renderValidator();
+    });
+    inp.addEventListener("change", function(){
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  });
+  [["data-rule-trigger","trigger"],["data-rule-condition","condition"],["data-rule-action","action"]]
+  .forEach(function(pair){
+    $all("[" + pair[0] + "]").forEach(function(sel){
+      sel.addEventListener("change", function(){
+        pushHistory(); ruleOf(sel, pair[0])[pair[1]] = sel.value; renderAll();
+      });
+    });
+  });
+  $all("[data-rule-toggle]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var a = ruleOf(b, "data-rule-toggle"); a.enabled = !a.enabled; renderAll();
+    });
+  });
+  $all("[data-rule-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var a = ruleOf(b, "data-rule-del");
+      confirmModal("Delete rule “" + a.name + "”?",
+        "Automation you delete in real Jira stops silently. Here you can undo.",
+        "Delete rule", function(){
+          pushHistory();
+          state.automations = state.automations.filter(function(x){ return x.id !== a.id; });
+          renderAll(); toast("Rule deleted.", true);
+        });
+    });
+  });
+  var add = $("#addRule");
+  if (add) add.addEventListener("click", function(){
+    var t = RULE_TEMPLATES[+$("#ruleTemplate").value];
+    pushHistory();
+    state.automations.push(rule(uid("a-"), t.name, t.trigger, t.condition, t.action, ""));
+    renderAll();
+    toast("Rule added — give it an owner to clear the validator.");
+  });
+}
+
+/* ============================== notifications tab ============================== */
+function notificationsHTML(){
+  ensureModules(state);
+  var head = '<div class="ph">Event</div>' + NOTIF_ROLES.map(function(r){
+    return '<div class="ph">' + r + "</div>";
+  }).join("");
+  var rows = NOTIF_EVENTS.map(function(e){
+    var cells = NOTIF_ROLES.map(function(r){
+      var on = !!state.notifications[e[0]][r];
+      return '<div class="cell"><button type="button" data-notif="' + e[0] + "|" + r +
+        '" aria-pressed="' + on + '" aria-label="Notify ' + r + " when: " + e[1] + '">' +
+        '<span class="clab">' + r + "</span><span>" + (on ? "✓" : "—") + "</span></button></div>";
+    }).join("");
+    var count = NOTIF_ROLES.filter(function(r){ return state.notifications[e[0]][r]; }).length;
+    return '<div class="event-cell"><div class="en">' + e[1] + '</div><div class="ek">' + e[2] +
+      " · " + count + " notified</div></div>" + cells;
+  }).join("");
+  return '<div class="panel"><div class="panel-h"><h2>Notifications</h2>' +
+    '<span class="muted small">Who hears about what · tap a cell to toggle</span></div>' +
+    '<div class="panel-b"><div class="notif-grid">' + head + rows + "</div>" +
+    '<p class="canvas-hint">Notify the people who act on each event — assignee on assignment, ' +
+    "reporter on resolution. “Everyone on everything” is how schemes become noise people filter away.</p>" +
+    "</div></div>";
+}
+function bindNotifications(){
+  $all("[data-notif]").forEach(function(b){
+    b.addEventListener("click", function(){
+      pushHistory();
+      var parts = b.getAttribute("data-notif").split("|");
+      state.notifications[parts[0]][parts[1]] = !state.notifications[parts[0]][parts[1]];
+      renderAll();
+    });
+  });
+}
+
+/* ============================== filters tab ============================== */
+function filtersHTML(){
+  ensureModules(state);
+  var cards = state.filters.map(function(f){
+    var bounded = jqlBounded(f.jql);
+    return '<div class="filter-card" data-hl="' + f.id + '">' +
+      '<div class="fh"><input data-filter-name="' + f.id + '" value="' + esc(f.name) +
+        '" maxlength="56" aria-label="Filter name" autocomplete="off" />' +
+        '<select data-filter-shared="' + f.id + '" aria-label="Shared with">' +
+        ["Private","Team","Organisation"].map(function(o){
+          return "<option" + (f.shared === o ? " selected" : "") + ">" + o + "</option>";
+        }).join("") + "</select>" +
+        '<button type="button" class="iconbtn" data-filter-del="' + f.id +
+        '" aria-label="Delete filter ' + esc(f.name) + '">×</button></div>' +
+      '<textarea data-filter-jql="' + f.id + '" aria-label="JQL for ' + esc(f.name) +
+        '" spellcheck="false">' + esc(f.jql) + "</textarea>" +
+      '<p class="jql-plain"><b>In plain English:</b> ' + esc(jqlPlain(f.jql)) + "</p>" +
+      (bounded ? "" : '<p class="jql-warn"><b>Unbounded JQL.</b> No project or status constraint — ' +
+        "this scans everything and slows dashboards down. Add <span class=\"mono\">project = " +
+        esc(state.spaceKey) + "</span>.</p>") +
+      "</div>";
+  }).join("");
+  return '<div class="panel"><div class="panel-h"><h2>Filters &amp; JQL</h2>' +
+    '<span class="muted small">' + state.filters.length + " saved filters · edit the JQL, read it back in plain English</span>" +
+    '<span class="spacer"></span><button type="button" class="btn" id="addFilter">+ Add filter</button></div>' +
+    '<div class="panel-b">' +
+    (cards || '<div class="empty"><b>No saved filters yet</b>Add one — start bounded, with a project constraint.</div>') +
+    '<p class="canvas-hint">A saved filter is a promise other people build dashboards on. ' +
+    "Name it for the question it answers, bound it to a space, and share it deliberately.</p>" +
+    "</div></div>";
+}
+function bindFilters(){
+  function filterOf(el, attr){
+    return state.filters.filter(function(x){ return x.id === el.getAttribute(attr); })[0];
+  }
+  $all("[data-filter-name]").forEach(function(inp){
+    var f = filterOf(inp, "data-filter-name"), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){ f.name = inp.value; });
+    inp.addEventListener("change", function(){
+      if (!f.name.trim()) f.name = "Untitled filter";
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  });
+  $all("[data-filter-jql]").forEach(function(inp){
+    var f = filterOf(inp, "data-filter-jql"), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){
+      f.jql = inp.value;
+      var card = inp.closest(".filter-card");
+      var plain = card && card.querySelector(".jql-plain");
+      if (plain) plain.innerHTML = "<b>In plain English:</b> " + esc(jqlPlain(f.jql));
+      var warnEl = card && card.querySelector(".jql-warn");
+      if (!jqlBounded(f.jql) && !warnEl && plain){
+        warnEl = document.createElement("p"); warnEl.className = "jql-warn";
+        warnEl.innerHTML = "<b>Unbounded JQL.</b> No project or status constraint — add " +
+          '<span class="mono">project = ' + esc(state.spaceKey) + "</span>.";
+        plain.after(warnEl);
+      } else if (jqlBounded(f.jql) && warnEl) warnEl.remove();
+      renderValidator();
+    });
+    inp.addEventListener("change", function(){
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderAll();
+    });
+  });
+  $all("[data-filter-shared]").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      pushHistory(); filterOf(sel, "data-filter-shared").shared = sel.value; renderAll();
+    });
+  });
+  $all("[data-filter-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var f = filterOf(b, "data-filter-del");
+      confirmModal("Delete filter “" + f.name + "”?",
+        "Dashboards built on it would break in real Jira. Here you can undo.",
+        "Delete filter", function(){
+          pushHistory();
+          state.filters = state.filters.filter(function(x){ return x.id !== f.id; });
+          renderAll(); toast("Filter deleted.", true);
+        });
+    });
+  });
+  var add = $("#addFilter");
+  if (add) add.addEventListener("click", function(){
+    pushHistory();
+    state.filters.push({id:uid("flt-"), name:"New filter", shared:"Private",
+      jql:"project = " + state.spaceKey + " AND statusCategory != Done ORDER BY updated DESC"});
+    renderAll(); toast("Filter added — bounded from the start.");
+  });
+}
+
+/* ============================== blueprint ============================== */
+function blueprintMD(){
+  var v = validate();
+  var L = [];
+  L.push("# " + state.spaceName + " (" + state.spaceKey + ") — Jira setup blueprint");
+  L.push("");
+  L.push("Team: " + state.team + " · " + (state.managed === "company" ? "Company-managed" : "Team-managed") +
+    " space · Setup health " + v.score + "/100");
+  L.push("");
+  L.push("Build in this order. Each step assumes the ones above it exist.");
+  L.push("");
+  L.push("## 1. Space & naming");
+  L.push("- [ ] Create the space: **" + state.spaceName + "** with key `" + state.spaceKey + "` (" +
+    (state.managed === "company" ? "company-managed" : "team-managed") + ")");
+  L.push("- [ ] Naming convention: schemes prefixed `" + state.spaceKey + " — ` " +
+    "(e.g. `" + state.spaceKey + " — Workflow`, `" + state.spaceKey + " — Permission scheme`)");
+  L.push("- [ ] Reuse standard schemes where possible; one-off schemes per space are how instances bloat");
+  L.push("");
+  L.push("## 2. Work types");
+  state.workTypes.forEach(function(w){
+    L.push("- [ ] " + w.name + (w.enabled ? "" : " (leave disabled for now)"));
+  });
+  L.push("");
+  L.push("## 3. Workflow — `" + state.spaceKey + " — Workflow`");
+  L.push("");
+  L.push("Statuses:");
+  state.statuses.forEach(function(s){
+    L.push("- **" + s.name + "** (" + CATS[s.cat] + ")" + (s.exit ? " — exit when: " + s.exit : ""));
+  });
+  L.push("");
+  L.push("Transitions:");
+  state.transitions.forEach(function(t){
+    var a = statusById(t.from), b = statusById(t.to);
+    if (!a || !b) return;
+    L.push("- [ ] **" + t.label + "**: " + a.name + " → " + b.name +
+      " · who: " + WHO[t.who] +
+      (t.global ? " · global (from every status)" : "") +
+      (b.cat === "done" ? " · resolution: " + (t.resolution ? "set to Done" : "NOT SET — fix before building") : ""));
+  });
+  L.push("");
+  L.push("## 4. Board");
+  state.columns.forEach(function(c){
+    L.push("- [ ] Column **" + c.name + "** ← " +
+      (c.statusIds.map(function(id){ var s = statusById(id); return s ? s.name : "?"; }).join(", ") || "no statuses mapped") +
+      " · WIP limit: " + (c.wip ? c.wip : "none"));
+  });
+  var unmapped = state.statuses.filter(function(s){ return !columnOf(s.id); });
+  if (unmapped.length)
+    L.push("- ⚠️ Unmapped statuses (invisible on the board): " +
+      unmapped.map(function(s){ return s.name; }).join(", "));
+  L.push("");
+  L.push("## 5. Fields & screens");
+  L.push("");
+  L.push("| Field | Type | Applies to | Required on create |");
+  L.push("|---|---|---|---|");
+  state.fields.forEach(function(f){
+    L.push("| " + f.name + " | " + f.type + " | " + f.applies + " | " + (f.required ? "Yes" : "No") + " |");
+  });
+  L.push("");
+  L.push("- [ ] Create screen keeps only the required fields above; the rest live on edit/transition screens");
+  L.push("");
+  L.push("## 6. Permission scheme");
+  L.push("");
+  L.push("| Role | " + PERMS.map(function(p){ return p[1]; }).join(" | ") + " |");
+  L.push("|---|" + PERMS.map(function(){ return "---"; }).join("|") + "|");
+  state.roles.forEach(function(r){
+    L.push("| " + r.name + (r.kind !== "role" ? " (" + r.kind + ")" : "") + " | " +
+      PERMS.map(function(p){ return r.perms[p[0]] ? "✓" : "—"; }).join(" | ") + " |");
+  });
+  L.push("");
+  L.push("- [ ] Grant to roles/groups only, never to individuals");
+  L.push("");
+  L.push("## 7. Automation");
+  state.automations.forEach(function(a){
+    L.push("- [ ] **" + a.name + "**" + (a.enabled ? "" : " (disabled)") +
+      " — when: " + a.trigger + " · if: " + a.condition + " · then: " + a.action +
+      " · owner: " + (a.owner.trim() || "⚠️ unassigned"));
+  });
+  L.push("");
+  L.push("## 8. Notification scheme");
+  NOTIF_EVENTS.forEach(function(e){
+    var who = NOTIF_ROLES.filter(function(r){ return state.notifications[e[0]][r]; });
+    L.push("- [ ] " + e[1] + " → " + (who.length ? who.join(", ") : "nobody"));
+  });
+  L.push("");
+  L.push("## 9. Saved filters & JQL");
+  state.filters.forEach(function(f){
+    L.push("- [ ] **" + f.name + "** (shared: " + f.shared + ")");
+    L.push("  - `" + f.jql + "`");
+    L.push("  - " + jqlPlain(f.jql) + (jqlBounded(f.jql) ? "" : " ⚠️ Unbounded — add a project/status constraint."));
+  });
+  L.push("");
+  L.push("## ACP-120 domain coverage");
+  TABS.forEach(function(t){
+    L.push("- [x] " + t[1] + " — " + ACP[t[0]].replace("ACP-120 · ", ""));
+  });
+  L.push("");
+  L.push("## Validator");
+  if (v.warnings.length){
+    L.push("");
+    L.push("Open warnings at export (" + v.score + "/100):");
+    v.warnings.forEach(function(w){ L.push("- ⚠️ " + w.title + " (−" + w.points + ") — " + w.detail); });
+  } else {
+    L.push("");
+    L.push("No warnings — " + CHECKS.length + "/" + CHECKS.length + " checks passing at export.");
+  }
+  L.push("");
+  L.push("---");
+  L.push("Generated with Jira Setup Lab. Design tool only — it does not connect to or " +
+    "change your Jira. Not affiliated with Atlassian.");
+  return L.join("\n");
+}
+
+/* ============================== modal & toast ============================== */
+var lastFocus = null;
+function openModal(html){
+  lastFocus = document.activeElement;
+  $("#modalRoot").innerHTML =
+    '<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true">' +
+    html + "</div></div>";
+  var overlay = $("#overlay");
+  overlay.addEventListener("mousedown", function(e){ if (e.target === overlay) closeModal(); });
+  var first = overlay.querySelector("[data-autofocus]") || overlay.querySelector("button");
+  if (first) first.focus();
+}
+function closeModal(){
+  $("#modalRoot").innerHTML = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && $("#overlay")) closeModal();
+  if (e.key === "Tab" && $("#overlay")){
+    var focusables = $all("button, input, select, textarea, [tabindex]", $("#overlay"))
+      .filter(function(el){ return !el.disabled && el.offsetParent !== null; });
+    if (focusables.length){
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" &&
+      !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); undo();
+  }
+});
+function confirmModal(title, body, actionLabel, onConfirm){
+  openModal(
+    '<div class="modal-h"><h2>' + esc(title) + "</h2></div>" +
+    '<div class="modal-b"><p class="muted">' + esc(body) + "</p></div>" +
+    '<div class="modal-f"><span style="flex:1"></span>' +
+    '<button type="button" class="btn" id="mCancel" data-autofocus>Cancel</button>' +
+    '<button type="button" class="btn danger" id="mConfirm">' + esc(actionLabel) + "</button></div>");
+  $("#mCancel").addEventListener("click", closeModal);
+  $("#mConfirm").addEventListener("click", function(){ closeModal(); onConfirm(); });
+}
+var toastTimer = null;
+function toast(msg, withUndo){
+  clearTimeout(toastTimer);
+  $("#toastRoot").innerHTML = '<div class="toast"><span>' + esc(msg) + "</span>" +
+    (withUndo ? '<button type="button" id="toastUndo">Undo</button>' : "") + "</div>";
+  var u = $("#toastUndo");
+  if (u) u.addEventListener("click", function(){ undo(); $("#toastRoot").innerHTML = ""; });
+  toastTimer = setTimeout(function(){ $("#toastRoot").innerHTML = ""; }, 4200);
+}
+function exportModal(){
+  var md = blueprintMD();
+  openModal(
+    '<div class="modal-h"><h2>Implementation blueprint</h2>' +
+    (validate().warnings.length
+      ? '<span class="stamp open">' + validate().warnings.length + " faults open</span>"
+      : '<span class="stamp ready">Ready to build</span>') +
+    '<span class="muted small">' + esc(state.spaceName) + " · Markdown checklist</span>" +
+    '<span style="flex:1"></span><button type="button" class="iconbtn" id="mClose" aria-label="Close">×</button></div>' +
+    '<div class="modal-b"><pre id="bpText">' + esc(md) + "</pre></div>" +
+    '<div class="modal-f"><span class="small muted" id="copyState" role="status"></span><span style="flex:1"></span>' +
+    '<button type="button" class="btn" id="bpPrint">Print view</button>' +
+    '<button type="button" class="btn" id="bpImport">Import JSON</button>' +
+    '<input type="file" id="bpImportFile" accept="application/json,.json" hidden />' +
+    '<button type="button" class="btn" id="bpJson">Download JSON</button>' +
+    '<button type="button" class="btn" id="bpDownload">Download .md</button>' +
+    '<button type="button" class="btn primary" id="bpCopy" data-autofocus>Copy Markdown</button></div>');
+  populatePrintRoot(md);
+  $("#bpPrint").addEventListener("click", function(){
+    populatePrintRoot(md);
+    $(".modal-b").innerHTML = '<p class="small muted" style="margin-bottom:12px">Clean A4 layout is ready — ' +
+      'use your browser\'s Print (Ctrl/Cmd+P); only the blueprint prints. ' +
+      '<button type="button" class="btn" id="bpBack" style="min-height:36px;padding:2px 10px">Back to Markdown</button></p>' +
+      '<pre id="bpText" style="background:#fff;color:#111;max-height:56dvh">' + esc(md) + "</pre>";
+    $("#bpBack").addEventListener("click", exportModal);
+    $("#copyState").textContent = "Print-ready.";
+  });
+  $("#bpJson").addEventListener("click", function(){
+    downloadBlob(JSON.stringify(setupEnvelope(), null, 2), "application/json",
+      state.spaceKey.toLowerCase() + "-jira-setup.json");
+    $("#copyState").textContent = "Setup JSON downloaded — import it here any time.";
+  });
+  $("#bpImport").addEventListener("click", function(){ $("#bpImportFile").click(); });
+  $("#bpImportFile").addEventListener("change", function(){
+    if (this.files && this.files[0]) importSetupFile(this.files[0]);
+  });
+  $("#mClose").addEventListener("click", closeModal);
+  $("#bpCopy").addEventListener("click", function(){
+    function done(){ $("#copyState").textContent = "Copied — paste it anywhere."; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(md).then(done, function(){ fallbackCopy(md, done); });
+    } else fallbackCopy(md, done);
+  });
+  $("#bpDownload").addEventListener("click", function(){
+    downloadBlob(md, "text/markdown", state.spaceKey.toLowerCase() + "-jira-setup-blueprint.md");
+    $("#copyState").textContent = "Downloaded.";
+  });
+}
+function fallbackCopy(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); }
+  catch (e){ $("#copyState").textContent = "Copy blocked — select the text above manually."; }
+  ta.remove();
+}
+function helpModal(){
+  openModal(
+    '<div class="modal-h"><h2>How the Lab works</h2><span style="flex:1"></span>' +
+    '<button type="button" class="iconbtn" id="mClose" aria-label="Close">×</button></div>' +
+    '<div class="modal-b prose">' +
+    "<p><b>Design before you configure.</b> Pick a template, shape the workflow, board, fields, " +
+    "permissions and automation, and let the validator catch the classic admin mistakes — " +
+    "then export a blueprint and build it in real Jira in that order.</p>" +
+    "<p><b>Try breaking it:</b> add statuses past 8, remove a WIP limit, grant Close to the " +
+    "Stakeholder, or add an individual to the permission matrix. Warnings fire where the mistake is; " +
+    "tap one to jump to it.</p>" +
+    "<p><b>Terminology:</b> Atlassian now says <b>spaces</b> and <b>work items</b> " +
+    "(older docs and the ACP-120 exam still say projects and issues). The Lab uses the current terms.</p>" +
+    "<p><b>Keeping a setup:</b> edits save in this browser automatically. <b>Share setup</b> gives you a link that carries the whole design, " +
+    "that opens your exact design; the blueprint modal also exports Markdown, print view, and JSON backup.</p>" +
+    "<p><b>Honest limits:</b> this is a design tool — it does not connect to or change your Jira, " +
+    "and it is not affiliated with Atlassian. Validator rules are guidance from published admin " +
+    "practice, not gospel.</p>" +
+    "</div>" +
+    '<div class="modal-f"><button type="button" class="btn" id="mDemo">Start 60-second demo</button>' +
+    '<span style="flex:1"></span>' +
+    '<button type="button" class="btn primary" id="mOk" data-autofocus>Start designing</button></div>');
+  $("#mDemo").addEventListener("click", function(){ closeModal(); startDemo(); });
+  $("#mClose").addEventListener("click", closeModal);
+  $("#mOk").addEventListener("click", closeModal);
+}
+
+/* ============================== persistence & share ============================== */
+var LS_STATE = "jsl:v2:state", LS_UI = "jsl:v2:ui", LS_DEMO = "jsl:v2:demoDismissed";
+function persist(){
+  try {
+    localStorage.setItem(LS_STATE, JSON.stringify(state));
+    localStorage.setItem(LS_UI, JSON.stringify({tab:tab, viewMode:viewMode, zoom:zoom,
+      theme:document.documentElement.getAttribute("data-theme") || "light"}));
+  } catch (e) { /* storage unavailable — session still works */ }
+}
+function setupEnvelope(){
+  return {app:"jira-setup-lab", version:2, exportedAt:new Date().toISOString(), setup:state};
+}
+function downloadBlob(text, type, filename){
+  var blob = new Blob([text], {type:type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+}
+function sanitizeSetup(o){
+  function str(v, max){ return String(v == null ? "" : v).slice(0, max || 200); }
+  function num(v, lo, hi, dflt){ var n = +v; return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt; }
+  var idMap = {}, seq = 0;
+  function safeId(old, prefix){
+    var key = String(old == null ? "" : old);
+    if (idMap[key]) return idMap[key];
+    var clean = key.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+    if (!clean || /^[0-9]/.test(clean)) clean = prefix + "-" + (++seq);
+    while (Object.keys(idMap).some(function(k){ return idMap[k] === clean; })) clean += "-" + (++seq);
+    idMap[key] = clean;
+    return clean;
+  }
+  var out = {};
+  out.templateId = ["scrum","kanban","service"].indexOf(o.templateId) >= 0 ? o.templateId : "scrum";
+  out.spaceName = str(o.spaceName, 60) || "Untitled space";
+  out.spaceKey = str(o.spaceKey, 10).toUpperCase().replace(/[^A-Z0-9]/g, "") || "SPACE";
+  out.team = str(o.team, 40);
+  out.managed = o.managed === "team" ? "team" : "company";
+  out.statuses = (o.statuses || []).slice(0, 30).map(function(x){
+    return {id:safeId(x.id, "s"), name:str(x.name, 48) || "Status",
+      cat:["todo","progress","done"].indexOf(x.cat) >= 0 ? x.cat : "progress",
+      x:num(x.x, 7, 93, 50), y:num(x.y, 9, 91, 50), exit:str(x.exit, 220)};
+  });
+  out.transitions = (o.transitions || []).slice(0, 60).map(function(x){
+    return {id:safeId(x.id, "t"), from:safeId(x.from, "s"), to:safeId(x.to, "s"),
+      label:str(x.label, 48) || "Transition",
+      who:["team","assignee","stakeholder","anyone"].indexOf(x.who) >= 0 ? x.who : "team",
+      resolution:!!x.resolution, global:!!x.global};
+  }).filter(function(t){
+    return out.statuses.some(function(x){ return x.id === t.from; }) &&
+           out.statuses.some(function(x){ return x.id === t.to; });
+  });
+  out.columns = (o.columns || []).slice(0, 12).map(function(c){
+    return {id:safeId(c.id, "c"), name:str(c.name, 40) || "Column",
+      wip:c.wip ? Math.round(num(c.wip, 1, 99, 0)) || null : null,
+      statusIds:(c.statusIds || []).map(function(id){ return safeId(id, "s"); })
+        .filter(function(id){ return out.statuses.some(function(x){ return x.id === id; }); }),
+      cards:(c.cards || []).slice(0, 12).map(function(k){
+        return {key:str(k.key, 24), title:str(k.title, 120), type:str(k.type, 32)};
+      })};
+  });
+  out.workTypes = (o.workTypes || []).slice(0, 12).map(function(w){
+    return {id:safeId(w.id, "w"), name:str(w.name, 32) || "Work type", enabled:w.enabled !== false};
+  });
+  out.fields = (o.fields || []).slice(0, 40).map(function(f){
+    return {id:safeId(f.id, "f"), name:str(f.name, 48) || "Field",
+      type:FIELD_TYPES.indexOf(f.type) >= 0 ? f.type : "Short text",
+      required:!!f.required, applies:str(f.applies, 48) || "All work types"};
+  });
+  out.roles = (o.roles || []).slice(0, 16).map(function(r){
+    var perms = {};
+    PERMS.forEach(function(pp){ perms[pp[0]] = !!(r.perms && r.perms[pp[0]]); });
+    return {id:safeId(r.id, "r"), name:str(r.name, 40) || "Role",
+      kind:["role","individual","everyone"].indexOf(r.kind) >= 0 ? r.kind : "role",
+      viewer:!!r.viewer, perms:perms};
+  });
+  out.automations = (o.automations || []).slice(0, 20).map(function(a){
+    return {id:safeId(a.id, "a"), name:str(a.name, 56) || "Rule",
+      trigger:str(a.trigger, 60), condition:str(a.condition, 60),
+      action:str(a.action, 60), owner:str(a.owner, 40), enabled:a.enabled !== false};
+  });
+  out.notifications = notifDefaults();
+  if (o.notifications) NOTIF_EVENTS.forEach(function(e){
+    NOTIF_ROLES.forEach(function(r){
+      if (o.notifications[e[0]]) out.notifications[e[0]][r] = !!o.notifications[e[0]][r];
+    });
+  });
+  out.filters = (o.filters || filterDefaults(out.spaceKey)).slice(0, 16).map(function(f){
+    return {id:safeId(f.id, "flt"), name:str(f.name, 56) || "Filter",
+      shared:["Private","Team","Organisation"].indexOf(f.shared) >= 0 ? f.shared : "Private",
+      jql:str(f.jql, 500)};
+  });
+  return out;
+}
+function validSetup(o){
+  return o && Array.isArray(o.statuses) && Array.isArray(o.transitions) &&
+    Array.isArray(o.columns) && Array.isArray(o.fields) && Array.isArray(o.roles);
+}
+function applySetup(setup, notice){
+  pushHistory();
+  state = sanitizeSetup(setup);
+  tab = "workflow"; viewMode = "diagram";
+  selection = {kind:"status", id:(statusById("s-qa") || state.statuses[0] || {}).id};
+  renderAll();
+  if (notice) showNotice(notice);
+}
+function encodeSetup(){
+  var json = JSON.stringify(setupEnvelope());
+  return btoa(unescape(encodeURIComponent(json)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeSetup(code){
+  var b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  var parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+  return parsed.setup || parsed;
+}
+function copyText(text, msg){
+  function done(){ toast(msg); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+  else fallbackCopy(text, done);
+}
+function shareSetup(){
+  var code = "#s=" + encodeSetup();
+  var shareUrl = location.origin + location.pathname + code;
+  try { history.replaceState(null, "", code); } catch (e) { /* hash update is best-effort */ }
+  openModal(
+    '<div class="modal-h"><h2>Share this setup</h2><span class="muted small">' +
+    esc(state.spaceName) + " · " + validate().score + "/100</span>" +
+    '<span style="flex:1"></span><button type="button" class="iconbtn" id="mClose" aria-label="Close">×</button></div>' +
+    '<div class="modal-b prose">' +
+    "<p>This link carries the whole setup — workflow, board, fields, permissions, notifications, " +
+    "filters and automation. <b>Send the link</b>; whoever opens it lands on this exact design. " +
+    "The address bar already carries it now.</p>" +
+    '<textarea id="shareCode" readonly rows="5" style="width:100%;font-family:var(--mono);font-size:12px;' +
+    'background:var(--surface2);border:1px solid var(--line2);border-radius:9px;padding:10px">' +
+    esc(shareUrl) + "</textarea>" +
+    '<p class="small" id="shareState" role="status"></p></div>' +
+    '<div class="modal-f"><span style="flex:1"></span>' +
+    '<button type="button" class="btn primary" id="shareCopy" data-autofocus>Copy share link</button></div>');
+  $("#mClose").addEventListener("click", closeModal);
+  $("#shareCopy").addEventListener("click", function(){
+    function done(){ $("#shareState").textContent = "Copied — send the link to share this exact setup."; }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(shareUrl).then(done, function(){ fallbackCopy(shareUrl, done); });
+    else fallbackCopy(shareUrl, done);
+  });
+}
+function importSetupFile(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var parsed = JSON.parse(reader.result);
+      var setup = parsed.setup || parsed;
+      if (!validSetup(setup)) throw new Error("shape");
+      closeModal();
+      applySetup(setup, "Setup imported from JSON.");
+      toast("Setup imported.", true);
+    } catch (e) {
+      var cs = $("#copyState");
+      if (cs) cs.textContent = "That file is not a Jira Setup Lab JSON export.";
+      else toast("That file is not a Jira Setup Lab JSON export.");
+    }
+  };
+  reader.readAsText(file);
+}
+function populatePrintRoot(md){
+  $("#printRoot").innerHTML = "<h1>" + esc(state.spaceName) + " (" + esc(state.spaceKey) +
+    ") — Jira setup blueprint</h1>" +
+    '<p class="sub">Generated with Jira Setup Lab · Design tool only — not affiliated with Atlassian.</p>' +
+    "<pre>" + esc(md) + "</pre>";
+}
+function showNotice(msg){
+  $("#noticeRoot").innerHTML = '<div class="notice" role="status"><span>' + esc(msg) + "</span>" +
+    '<span style="flex:1"></span><button type="button" class="btn" id="noticeClose" ' +
+    'style="min-height:36px;padding:2px 12px">Dismiss</button></div>';
+  $("#noticeClose").addEventListener("click", function(){ $("#noticeRoot").innerHTML = ""; });
+}
+function loadInitial(){
+  try {
+    var ui0 = JSON.parse(localStorage.getItem(LS_UI) || "null");
+    if (ui0 && ui0.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  } catch (e) {}
+  var shared = location.hash.match(/^#s=([A-Za-z0-9_-]+)/);
+  if (shared){
+    try {
+      var setup = decodeSetup(shared[1]);
+      if (validSetup(setup)){
+        state = sanitizeSetup(setup);
+        selection = {kind:"status", id:(statusById("s-qa") || state.statuses[0] || {}).id};
+        setTimeout(function(){ showNotice("Shared setup loaded — edits save in this browser; Reset restores the template."); }, 0);
+        return;
+      }
+    } catch (e) { /* fall through to saved/template */ }
+  }
+  try {
+    var saved = localStorage.getItem(LS_STATE);
+    if (saved){
+      var parsed = JSON.parse(saved);
+      if (validSetup(parsed)){
+        state = sanitizeSetup(parsed);
+        selection = {kind:"status", id:(statusById("s-qa") || state.statuses[0] || {}).id};
+      }
+    }
+    var ui = JSON.parse(localStorage.getItem(LS_UI) || "null");
+    if (ui){
+      if (TABS.some(function(t){ return t[0] === ui.tab; })) tab = ui.tab;
+      if (ui.viewMode) viewMode = ui.viewMode;
+      if (ui.zoom) zoom = ui.zoom;
+      if (ui.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) { /* fresh template */ }
+}
+
+/* ============================== guided demo ============================== */
+var demo = {active:false, step:0, wasDone:false, lastDone:null, entering:false};
+function qaColumn(){
+  return state.columns.filter(function(c){ return c.statusIds.indexOf("s-qa") >= 0; })[0] ||
+    state.columns.filter(function(c){ return /qa/i.test(c.name); })[0];
+}
+function faultTransition(){
+  return state.transitions.filter(function(t){
+    var to = statusById(t.to);
+    return to && to.cat === "done" && (t.who === "stakeholder" || t.who === "anyone" || t.global);
+  })[0];
+}
+function demoStepDone(i){
+  if (i === 1){ var c = qaColumn(); return !!(c && c.wip); }
+  if (i === 2) return !faultTransition();
+  if (i === 3) return validate().score === 100;
+  return false;
+}
+function demoSteps(){
+  var v = validate(), c = qaColumn(), ft = faultTransition();
+  return [
+    {k:"Step 1 of 5 · The setup", t:"Two deliberate faults, " + v.score + "/100",
+     b:"This Scrum template opens with exactly two seeded mistakes. The validator rail lists them by severity — tap any warning and it jumps to the fault. Next, fix the first one."},
+    {k:"Step 2 of 5 · Fix the board", t:"Cap the QA column",
+     b:"QA is the bottleneck nobody capped. Use the + stepper on the " + (c ? c.name : "QA") +
+       " column to set a WIP limit of 3. Watch the warning clear and the score recover."},
+    {k:"Step 3 of 5 · Fix the workflow", t:"Only the team closes work",
+     b: ft ? "A stakeholder can currently move work to Done, skipping the team's Definition of Done. " +
+       "In the inspector, change “Who can transition” to Project team."
+       : "The final transition already belongs to the team. On a fresh template this is the second seeded fault."},
+    {k:"Step 4 of 5 · The score", t: v.score === 100 ? "100/100 — " + CHECKS.length + "/" + CHECKS.length + " checks" : v.score + "/100 so far",
+     b: v.score === 100
+       ? "Every check passes: workflow, board, fields, permissions, notifications, JQL and automation. The score is derived from the checks, not decoration."
+       : "Fix any remaining warnings in the rail — each one jumps to its fault — and the score reaches 100."},
+    {k:"Step 5 of 5 · Take it with you", t:"Export the blueprint",
+     b:"The blueprint is an ordered implementation checklist: naming conventions, workflow, board, fields, permissions, notifications, JQL, automation — plus the validator result and ACP-120 coverage. Copy it, print it, or share the setup link."}
+  ];
+}
+function demoHighlight(sel, scroll){
+  $all(".demo-hl").forEach(function(el){ el.classList.remove("demo-hl"); });
+  if (!sel) return;
+  var el = typeof sel === "string" ? document.querySelector(sel) : sel;
+  if (!el) return;
+  el.classList.add("demo-hl");
+  if (scroll !== false) el.scrollIntoView({block:"center", behavior:"smooth"});
+}
+function renderDemoBanner(){
+  var dismissed = false;
+  try { dismissed = localStorage.getItem(LS_DEMO) === "1"; } catch (e) {}
+  if (dismissed || demo.active){ $("#demoBannerRoot").innerHTML = ""; return; }
+  $("#demoBannerRoot").innerHTML = '<div class="demo-banner"><span class="t">First time here?</span>' +
+    '<span class="muted">Take the 60-second demo: find the two seeded faults, fix them, export the blueprint.</span>' +
+    '<span style="flex:1"></span>' +
+    '<button type="button" class="btn primary" id="demoStart">Start 60-second demo</button>' +
+    '<button type="button" class="iconbtn" id="demoDismiss" aria-label="Dismiss demo invitation">×</button></div>';
+  $("#demoStart").addEventListener("click", startDemo);
+  $("#demoDismiss").addEventListener("click", dismissDemo);
+}
+function dismissDemo(){
+  try { localStorage.setItem(LS_DEMO, "1"); } catch (e) {}
+  demo.active = false;
+  $("#demoRoot").innerHTML = "";
+  demoHighlight(null);
+  renderDemoBanner();
+}
+function startDemo(){
+  demo.active = true; demo.step = 0; demo.lastDone = null;
+  renderDemoBanner();
+  enterDemoStep(0);
+}
+function enterDemoStep(i){
+  demo.step = i; demo.entering = true;
+  demo.wasDone = demoStepDone(i); demo.lastDone = demo.wasDone;
+  if (i === 1){ tab = "board"; renderAll(); var c = qaColumn(); demoHighlight(c && '[data-hl="' + c.id + '"]'); }
+  else if (i === 2){
+    tab = "workflow"; viewMode = "diagram";
+    var ft = faultTransition();
+    if (ft) selection = {kind:"transition", id:ft.id};
+    renderAll();
+    demoHighlight("#insWho");
+  }
+  else if (i === 4){ demoHighlight("#exportBtn", false); }
+  else { renderAll(); demoHighlight("#validator", false); }
+  demo.entering = false;
+  renderDemoCard();
+}
+function renderDemoCard(){
+  if (!demo.active) return;
+  var st = demoSteps()[demo.step];
+  var done = demoStepDone(demo.step);
+  var dots = [0,1,2,3,4].map(function(i){
+    return '<i class="' + (i <= demo.step ? "on" : "") + '"></i>';
+  }).join("");
+  $("#demoRoot").innerHTML = '<div class="demo-card" role="dialog" aria-label="Guided demo">' +
+    '<div class="step-k">' + esc(st.k) + '</div><h3 tabindex="-1" id="demoTitle">' + esc(st.t) + "</h3>" +
+    "<p>" + esc(st.b) + "</p>" +
+    ((demo.step === 1 || demo.step === 2) && done ? '<p class="done-note" style="margin-top:8px">Fixed — warning cleared.</p>' : "") +
+    '<div class="row"><span class="demo-dots" aria-hidden="true">' + dots + "</span>" +
+    (demo.step > 0 ? '<button type="button" class="btn" id="demoBack">Back</button>' : "") +
+    '<button type="button" class="btn" id="demoExit">Exit</button>' +
+    (demo.step < 4
+      ? '<button type="button" class="btn primary" id="demoNext">' +
+        ((demo.step === 1 || demo.step === 2) && !done ? "Skip this fix" : "Next") + "</button>"
+      : '<button type="button" class="btn primary" id="demoExport">Open blueprint</button>') +
+    "</div></div>";
+  var back = $("#demoBack"), next = $("#demoNext"), exp = $("#demoExport");
+  if (back) back.addEventListener("click", function(){ enterDemoStep(demo.step - 1); });
+  $("#demoExit").addEventListener("click", dismissDemo);
+  if (next) next.addEventListener("click", function(){ enterDemoStep(demo.step + 1); });
+  if (exp) exp.addEventListener("click", function(){ dismissDemo(); exportModal(); });
+}
+function demoCheck(){
+  if (!demo.active || demo.entering) return;
+  var done = demoStepDone(demo.step);
+  if ((demo.step === 1 || demo.step === 2) && done && !demo.wasDone){
+    demo.wasDone = true;
+    renderDemoCard();
+    setTimeout(function(){ if (demo.active) enterDemoStep(demo.step + 1); }, 1100);
+    return;
+  }
+  if (done !== demo.lastDone){ demo.lastDone = done; renderDemoCard(); }
+}
+
+/* ============================== render & init ============================== */
+var lastTabRendered = null;
+function renderTab(){
+  var panel = $("#tabPanel");
+  panel.classList.toggle("tab-enter", lastTabRendered !== null && lastTabRendered !== tab);
+  lastTabRendered = tab;
+  if (tab === "workflow"){ panel.innerHTML = workflowHTML(); bindWorkflow(); }
+  else if (tab === "board"){ panel.innerHTML = boardHTML(); bindBoard(); }
+  else if (tab === "fields"){ panel.innerHTML = fieldsHTML(); bindFields(); }
+  else if (tab === "permissions"){ panel.innerHTML = permissionsHTML(); bindPermissions(); }
+  else if (tab === "notifications"){ panel.innerHTML = notificationsHTML(); bindNotifications(); }
+  else if (tab === "filters"){ panel.innerHTML = filtersHTML(); bindFilters(); }
+  else if (tab === "automation"){ panel.innerHTML = automationHTML(); bindAutomation(); }
+  var ph = panel.querySelector(".panel-h");
+  if (ph && ACP[tab]){
+    var tag = document.createElement("span");
+    tag.className = "acp-tag"; tag.textContent = ACP[tab];
+    ph.appendChild(tag);
+  }
+  var tabLabel = (TABS.filter(function(t){ return t[0] === tab; })[0] || [])[1] || "Setup";
+  document.title = tabLabel + " · " + state.spaceName + " — Jira Setup Lab";
+  renderValidator();
+}
+function renderSpacebar(){
+  $("#spaceName").value = state.spaceName;
+  $("#spaceKey").value = state.spaceKey;
+  $("#teamInfo").value = state.team;
+  $("#managedSel").value = state.managed;
+  $all("#templateSeg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-template") === state.templateId);
+  });
+}
+function renderAll(){
+  renderTabs(); renderSpacebar(); renderTab();
+}
+function loadTemplate(id, announce){
+  var t = TEMPLATES.filter(function(x){ return x.id === id; })[0];
+  if (!t) return;
+  pushHistory();
+  state = ensureModules(t.make());
+  tab = "workflow"; viewMode = "diagram";
+  selection = {kind:"status", id: state.statuses[4] ? state.statuses[4].id : state.statuses[0].id};
+  renderAll();
+  if (announce){
+    var v = validate();
+    toast(t.label + " template loaded — " + v.warnings.length +
+      (v.warnings.length === 1 ? " warning" : " warnings") + " to explore.", true);
+  }
+}
+function init(){
+  loadInitial();
+  $("#templateSeg").innerHTML = TEMPLATES.map(function(t){
+    return '<button type="button" data-template="' + t.id + '" aria-pressed="' +
+      (t.id === state.templateId) + '">' + t.label + "</button>";
+  }).join("");
+  $all("#templateSeg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-template");
+      if (id !== state.templateId) loadTemplate(id, true);
+    });
+  });
+  [["spaceName","spaceName"],["spaceKey","spaceKey"],["teamInfo","team"]].forEach(function(pair){
+    var inp = $("#" + pair[0]), snap = null;
+    inp.addEventListener("focus", function(){ snap = JSON.stringify(state); });
+    inp.addEventListener("input", function(){
+      state[pair[1]] = pair[1] === "spaceKey" ? inp.value.toUpperCase() : inp.value;
+      if (pair[1] === "spaceKey") inp.value = state.spaceKey;
+    });
+    inp.addEventListener("change", function(){
+      if (pair[1] === "spaceName" && !state.spaceName.trim()) state.spaceName = "Untitled space";
+      if (pair[1] === "spaceKey" && !state.spaceKey.trim()) state.spaceKey = "SPACE";
+      if (snap && snap !== JSON.stringify(state)){ undoStack.push(snap); syncUndo(); }
+      renderSpacebar();
+    });
+  });
+  $("#managedSel").addEventListener("change", function(){
+    pushHistory(); state.managed = this.value;
+    toast(this.value === "team"
+      ? "Team-managed: simpler, space-admin controlled, fewer shared schemes."
+      : "Company-managed: shared schemes across spaces, needs a Jira admin.");
+  });
+  $("#undoBtn").addEventListener("click", undo);
+  $("#resetBtn").addEventListener("click", function(){
+    confirmModal("Reset to the " + TEMPLATES.filter(function(t){
+        return t.id === state.templateId; })[0].label + " template?",
+      "Your edits and the saved copy in this browser are replaced with the seeded example. You can undo this.",
+      "Reset setup", function(){
+        try { localStorage.removeItem(LS_STATE); localStorage.removeItem(LS_UI); } catch (e) {}
+        try { history.replaceState(null, "", "#"); } catch (e) {}
+        $("#noticeRoot").innerHTML = "";
+        loadTemplate(state.templateId, false); toast("Template restored.", true);
+      });
+  });
+  $("#exportBtn").addEventListener("click", exportModal);
+  $("#shareBtn").addEventListener("click", shareSetup);
+  $("#spaceToggle").addEventListener("click", function(){
+    var bar = document.querySelector(".spacebar");
+    var open = bar.classList.toggle("expanded");
+    this.setAttribute("aria-expanded", open);
+    this.textContent = open ? "Hide" : "Details";
+  });
+  $("#helpBtn").addEventListener("click", helpModal);
+  $("#themeBtn").addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    this.textContent = dark ? "Light" : "Dark";
+    this.setAttribute("aria-pressed", dark);
+    persist();
+  });
+  $("#valHead").addEventListener("click", function(){
+    if (window.innerWidth > 900) return;
+    var open = $("#validator").classList.toggle("open");
+    this.setAttribute("aria-expanded", open);
+    this.querySelector(".chev").textContent = open ? "▾" : "▴";
+  });
+  var darkNow = document.documentElement.getAttribute("data-theme") === "dark";
+  $("#themeBtn").textContent = darkNow ? "Light" : "Dark";
+  $("#themeBtn").setAttribute("aria-pressed", darkNow);
+  syncUndo();
+  renderAll();
+  renderDemoBanner();
+}
+init();
+</script>
+</body>
+</html>
