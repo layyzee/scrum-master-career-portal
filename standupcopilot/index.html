@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("standupcopilot-theme");document.documentElement.dataset.theme=(t==="dark"||t==="light")?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){document.documentElement.dataset.theme="light";}</script>
 <link rel="icon" href="data:,">
 <title>StandupCopilot</title>
 <style>
 :root{
-  --bg:#f5f6f5; --panel:#ffffff; --ink:#18211b; --muted:#5d6a61; --faint:#849087;
+  --bg:#f5f6f5; --panel:#ffffff; --ink:#18211b; --muted:#5d6a61; --faint:#5f6d62;
   --line:#dde3dd; --line-soft:#e8ece8;
   --green:#177a3c; --green-bright:#30d158; --green-bg:#e9f6ec;
   --amber:#8a5a00; --amber-bg:#fdf3dd;
@@ -16,16 +17,16 @@
   --field:#ffffff; --hover:#eef1ee;
   --radius:10px;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#121613; --panel:#1a201c; --ink:#e8ede9; --muted:#a7b3aa; --faint:#7e8c82;
-    --line:#2c352e; --line-soft:#242c26;
-    --green:#4ade80; --green-bg:#17301f;
-    --amber:#f2c14e; --amber-bg:#33280f;
-    --red:#ff8a80; --red-bg:#3a1a17;
-    --field:#151a17; --hover:#222a24;
-  }
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000; --panel:#101312; --ink:#e8ede9; --muted:#a7b3aa; --faint:#93a398;
+  --line:#2c352e; --line-soft:#242c26;
+  --green:#4ade80; --green-bg:#17301f;
+  --amber:#f2c14e; --amber-bg:#33280f;
+  --red:#ff8a80; --red-bg:#3a1a17;
+  --field:#151a17; --hover:#222a24;
 }
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -35,7 +36,7 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-button,input,select{min-height:36px}
+button,input,select{min-height:44px}
 :focus-visible{outline:2px solid var(--green-bright);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 
@@ -43,7 +44,7 @@ button,input,select{min-height:36px}
 
 /* Header */
 header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:4px 0 14px}
-.wordmark{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.wordmark{font-size:19px;margin:0;font-weight:700;letter-spacing:-.02em}
 .wordmark .copilot{color:var(--green)}
 .example-note{color:var(--muted);font-size:13px}
 .date-nav{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -56,12 +57,12 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:4px
 }
 .btn:hover{background:var(--hover)}
 .btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
-@media (prefers-color-scheme:dark){.btn.primary{color:#0c1a10}}
+:root[data-theme="dark"] .btn.primary{color:#0c1a10}
 .btn.primary:hover{filter:brightness(1.07);background:var(--green)}
 .btn.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:7px 10px}
 .btn.quiet:hover{background:var(--hover);color:var(--ink)}
 .btn.danger{color:var(--red)}
-.btn.small{padding:5px 10px;font-size:13px;min-height:36px}
+.btn.small{padding:5px 10px;font-size:13px;min-height:44px}
 .btn[disabled]{opacity:.45;cursor:default}
 .btn[disabled]:hover{background:var(--panel)}
 
@@ -69,7 +70,7 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:4px
 nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}
 nav.tabs button{
   background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;
-  padding:9px 14px;font-size:14.5px;font-weight:500;color:var(--muted);min-height:40px;
+  padding:9px 14px;font-size:14.5px;font-weight:500;color:var(--muted);min-height:44px;
 }
 nav.tabs button:hover{color:var(--ink)}
 nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--green-bright);font-weight:600}
@@ -158,7 +159,7 @@ textarea:focus,select:focus,input:focus{border-color:var(--green);outline:none;b
 .list-head h2{font-size:17px;font-weight:650;margin:0}
 .list-head .spacer{flex:1}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{background:var(--panel);border:none;padding:7px 14px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.seg button{background:var(--panel);border:none;padding:7px 14px;min-height:44px;font-size:13.5px;font-weight:500;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--green-bg);color:var(--green);font-weight:650}
 table.plain{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 table.plain th{
@@ -189,7 +190,7 @@ pre.digest{
 .team-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--line-soft)}
 .team-row:first-of-type{border-top:none}
 .team-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.leave-label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);padding:8px 4px;cursor:pointer;white-space:nowrap}
+.leave-label{display:flex;align-items:center;gap:7px;min-height:44px;font-size:13.5px;color:var(--muted);padding:8px 4px;cursor:pointer;white-space:nowrap}
 .leave-label input{width:18px;height:18px;accent-color:var(--green)}
 .add-member{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:16px 18px;border-top:1px solid var(--line-soft);align-items:end}
 .add-member label.f{margin:0}
@@ -198,6 +199,15 @@ pre.digest{
 
 footer{margin-top:34px;color:var(--faint);font-size:13px;border-top:1px solid var(--line-soft);padding-top:14px}
 
+@media (max-width:700px){
+  input,select,textarea{font-size:16px}
+  td select{font-size:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+.view-heading:focus{outline:none}
+.form-error:focus{outline:2px solid var(--red);outline-offset:2px}
 @media (max-width:860px){
   .board-grid{grid-template-columns:minmax(0,1fr)}
   .wrap{padding:14px 14px 48px}
@@ -227,8 +237,9 @@ footer{margin-top:34px;color:var(--faint);font-size:13px;border-top:1px solid va
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="wordmark">Standup<span class="copilot">Copilot</span></div>
+    <h1 class="wordmark">Standup<span class="copilot">Copilot</span></h1>
     <div class="example-note" id="exampleNote">Example team — replace with yours in Team</div>
+    <button class="btn small" id="themeToggle" aria-pressed="false">Dark</button>
     <div class="date-nav">
       <button class="btn small" id="prevDay" aria-label="Previous day">← Prev</button>
       <input type="date" id="dateInput" aria-label="Standup date">
@@ -238,14 +249,14 @@ footer{margin-top:34px;color:var(--faint);font-size:13px;border-top:1px solid va
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Views">
-    <button role="tab" data-view="board" aria-selected="true">Board</button>
-    <button role="tab" data-view="blockers" aria-selected="false">Blockers <span class="count" id="blockerCount"></span></button>
-    <button role="tab" data-view="digest" aria-selected="false">Digest</button>
-    <button role="tab" data-view="history" aria-selected="false">History</button>
-    <button role="tab" data-view="team" aria-selected="false">Team</button>
+    <button role="tab" id="tab-board" aria-controls="viewRoot" tabindex="0" data-view="board" aria-selected="true">Board</button>
+    <button role="tab" id="tab-blockers" aria-controls="viewRoot" tabindex="-1" data-view="blockers" aria-selected="false">Blockers <span class="count" id="blockerCount"></span></button>
+    <button role="tab" id="tab-digest" aria-controls="viewRoot" tabindex="-1" data-view="digest" aria-selected="false">Digest</button>
+    <button role="tab" id="tab-history" aria-controls="viewRoot" tabindex="-1" data-view="history" aria-selected="false">History</button>
+    <button role="tab" id="tab-team" aria-controls="viewRoot" tabindex="-1" data-view="team" aria-selected="false">Team</button>
   </nav>
 
-  <main id="viewRoot"></main>
+  <main id="viewRoot" role="tabpanel" aria-labelledby="tab-board"></main>
 
   <footer>Check-ins, blockers and the digest all come from the same entries on this page. Dictation depends on your browser; voice is not recorded. <span id="footer-note" aria-live="polite">Changes save in this browser.</span></footer>
 </div>
@@ -519,7 +530,8 @@ function loadState(){
 /* ---------- UI state ---------- */
 var form={memberId:"m5",yesterday:"",today:"",blockers:"",error:"",feedback:"",editing:false};
 var lastField="today";
-var confirmAction=null; /* {kind, id, label} */
+var confirmAction=null; /* {kind, id, returnFocus} */
+var focusAfterRender=null;
 var timer={seconds:0,running:false,handle:null};
 var recognition=null,listening=false;
 
@@ -540,8 +552,12 @@ function render(){
   saveState();
   dateInput.value=state.date;
   document.querySelectorAll("nav.tabs button").forEach(function(btn){
-    btn.setAttribute("aria-selected",btn.dataset.view===state.view?"true":"false");
+    var sel=btn.dataset.view===state.view;
+    btn.setAttribute("aria-selected",sel?"true":"false");
+    btn.tabIndex=sel?0:-1;
   });
+  root.setAttribute("aria-labelledby","tab-"+state.view);
+  document.title=state.view.charAt(0).toUpperCase()+state.view.slice(1)+" · StandupCopilot";
   var open=state.blockers.filter(function(b){return b.status!=="Resolved";}).length;
   document.getElementById("blockerCount").textContent=open?"("+open+")":"";
   if(state.view==="board")renderBoard();
@@ -549,6 +565,21 @@ function render(){
   else if(state.view==="digest")renderDigest();
   else if(state.view==="history")renderHistory();
   else renderTeam();
+  if(focusAfterRender){
+    var target=document.querySelector(focusAfterRender);focusAfterRender=null;
+    if(target)target.focus();
+  }
+}
+function openConfirm(kind,id,trigger){
+  confirmAction={kind:kind,id:id,returnFocus:trigger};
+  focusAfterRender="[data-act='cancel-confirm']";
+  render();
+}
+function cancelConfirm(){
+  var back=confirmAction&&confirmAction.returnFocus;
+  confirmAction=null;
+  focusAfterRender=back||".view-heading";
+  render();
 }
 
 function summaryHTML(b){
@@ -570,17 +601,17 @@ function attentionHTML(b){
   b.missing.forEach(function(r){
     items.push("<li><span class='grow'><strong>"+esc(r.member.name)+"</strong> hasn't checked in"+(isToday()?" yet":"")+
       " <span class='meta'>"+esc(r.member.role)+"</span></span>"+
-      "<button class='btn small' data-act='add-for' data-id='"+r.member.id+"'>Add check-in</button></li>");
+      "<button class='btn small' data-act='add-for' data-id='"+r.member.id+"' aria-label='Add check-in for "+esc(r.member.name)+" (needs attention)'>Add check-in</button></li>");
   });
   b.unowned.forEach(function(bl){
     items.push("<li><span class='grow'><strong>No owner:</strong> "+esc(bl.text)+
       " <span class='meta'>raised by "+esc(bl.raisedByName)+", "+blockerAge(bl,state.date)+"d old</span></span>"+
-      "<button class='btn small' data-act='goto-blockers'>Assign owner</button></li>");
+      "<button class='btn small' data-act='goto-blockers' aria-label='Assign owner for blocker: "+esc(bl.text)+"'>Assign owner</button></li>");
   });
   b.untracked.forEach(function(u){
     items.push("<li><span class='grow'><strong>Not tracked:</strong> "+esc(u.text)+
       " <span class='meta'>from "+esc(u.member.name)+"'s check-in</span></span>"+
-      "<button class='btn small' data-act='track' data-entry='"+u.entry.id+"' data-text='"+esc(u.text)+"'>Track blocker</button></li>");
+      "<button class='btn small' data-act='track' data-entry='"+u.entry.id+"' data-text='"+esc(u.text)+"' aria-label='Track blocker from "+esc(u.member.name)+" (needs attention): "+esc(u.text)+"'>Track blocker</button></li>");
   });
   if(!items.length)return "";
   return "<section class='attention' aria-label='Needs attention'><h2>Needs attention</h2><ul>"+items.join("")+"</ul></section>";
@@ -607,22 +638,22 @@ function memberRowHTML(row){
         var tracked=isTrackedLine(state,e,line);
         html+="<div class='blocker-line'><span class='grow'>"+esc(line)+"</span>"+
           (tracked?"<span class='tracked-note'>Tracked</span>"
-                  :"<button class='btn small' data-act='track' data-entry='"+e.id+"' data-text='"+esc(line)+"'>Track blocker</button>")+
+                  :"<button class='btn small' data-act='track' data-entry='"+e.id+"' data-text='"+esc(line)+"' aria-label='Track blocker from "+esc(m.name)+": "+esc(line)+"'>Track blocker</button>")+
           "</div>";
       });
       html+="</div>";
     }
     html+="</div>";
     html+="<div class='row-actions'>"+
-      "<button class='btn quiet small' data-act='edit-entry' data-id='"+e.id+"'>Edit</button>"+
-      "<button class='btn quiet small danger' data-act='delete-entry' data-id='"+e.id+"'>Delete entry</button></div>";
+      "<button class='btn quiet small' data-act='edit-entry' data-id='"+e.id+"' aria-label='Edit "+esc(m.name)+"'s check-in'>Edit</button>"+
+      "<button class='btn quiet small danger' data-act='delete-entry' data-id='"+e.id+"' aria-label='Delete "+esc(m.name)+"'s check-in entry'>Delete entry</button></div>";
     if(confirmAction&&confirmAction.kind==="delete-entry"&&confirmAction.id===e.id){
-      html+="<div class='confirm-box'>Delete "+esc(m.name)+"'s check-in for "+esc(prettyDate(e.date))+"? Tracked blockers stay."+
+      html+="<div class='confirm-box' role='alertdialog' aria-label='Confirm destructive action'>Delete "+esc(m.name)+"'s check-in for "+esc(prettyDate(e.date))+"? Tracked blockers stay."+
         "<div class='actions'><button class='btn small danger' data-act='confirm-delete-entry' data-id='"+e.id+"'>Yes, delete</button>"+
         "<button class='btn small' data-act='cancel-confirm'>Keep it</button></div></div>";
     }
   }else if(!m.onLeave){
-    html+="<div class='row-actions'><button class='btn small' data-act='add-for' data-id='"+m.id+"'>Add check-in</button></div>";
+    html+="<div class='row-actions'><button class='btn small' data-act='add-for' data-id='"+m.id+"' aria-label='Add check-in for "+esc(m.name)+"'>Add check-in</button></div>";
   }
   return html+"</div>";
 }
@@ -655,7 +686,7 @@ function formHTML(){
   return "<section class='panel'><form class='checkin' id='checkinForm'>"+
     "<h2>"+(form.editing?"Edit check-in":"Add a check-in")+"</h2>"+
     "<p class='hint'>For "+esc(dayWord())+". Aim for 60 seconds — the timer guides, it doesn't enforce.</p>"+
-    (form.error?"<div class='form-error show' role='alert'>"+esc(form.error)+"</div>":"")+
+    (form.error?"<div class='form-error show' id='formError' tabindex='-1' role='alert'>"+esc(form.error)+"</div>":"")+
     "<label class='f'><span>Who</span><select id='fMember'>"+memberOptions+"</select></label>"+
     "<label class='f'><span>Yesterday</span><textarea id='fYesterday' data-field='yesterday' placeholder='What got done?'>"+esc(form.yesterday)+"</textarea></label>"+
     "<label class='f'><span>Today</span><textarea id='fToday' data-field='today' placeholder='What is the focus today?'>"+esc(form.today)+"</textarea></label>"+
@@ -676,7 +707,7 @@ function renderBoard(){
   rows=state.members.map(function(m){
     return {member:m,entry:entryFor(state,m.id,state.date)};
   });
-  var board="<section class='panel' aria-label='Check-ins'><h2>"+(isToday()?"Today":prettyDate(state.date))+"</h2>"+
+  var board="<section class='panel' aria-label='Check-ins'><h2 class='view-heading' tabindex='-1'>"+(isToday()?"Today":prettyDate(state.date))+"</h2>"+
     (state.members.length?rows.map(memberRowHTML).join("")
       :"<div class='empty-note'>No team members yet. Add people in Team, then check-ins appear here.</div>")+
     "</section>";
@@ -712,14 +743,14 @@ function wireForm(){
 
 function saveCheckin(){
   var member=state.members.find(function(m){return m.id===form.memberId;});
-  if(!member){form.error="Pick who this check-in is for.";render();return;}
+  if(!member){form.error="Pick who this check-in is for.";focusAfterRender="#formError";render();return;}
   if(member.onLeave){
     form.error=member.name+" is marked on leave. Mark them back in Team first, then add the check-in.";
-    render();return;
+    focusAfterRender="#formError";render();return;
   }
   if(!form.yesterday.trim()&&!form.today.trim()){
     form.error="Write at least Yesterday or Today — an empty check-in helps nobody.";
-    render();return;
+    focusAfterRender="#formError";render();return;
   }
   var now=new Date();
   var time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
@@ -759,15 +790,15 @@ function renderBlockers(){
       "<td class='no-label'><div class='blocker-text"+(resolved?" resolved-text":"")+"'>"+esc(bl.text)+"</div>"+
         "<div class='cell-meta'>Raised by "+esc(bl.raisedByName)+" · "+esc(bl.raisedDate)+
         (resolved&&bl.resolvedDate?" · resolved "+esc(bl.resolvedDate):"")+"</div></td>"+
-      "<td data-label='Owner'><select data-owner='"+bl.id+"' aria-label='Owner for blocker'>"+ownerOptions(bl.ownerId)+"</select>"+
+      "<td data-label='Owner'><select data-owner='"+bl.id+"' aria-label='Owner for blocker: "+esc(bl.text)+"'>"+ownerOptions(bl.ownerId)+"</select>"+
         (!bl.ownerId&&!resolved?"<div class='cell-meta unowned'>Needs an owner</div>":"")+"</td>"+
-      "<td data-label='Status'><select data-status='"+bl.id+"' aria-label='Status for blocker'>"+
+      "<td data-label='Status'><select data-status='"+bl.id+"' aria-label='Status for blocker: "+esc(bl.text)+"'>"+
         ["Open","Waiting","Resolved"].map(function(s){
           return "<option"+(bl.status===s?" selected":"")+">"+s+"</option>";}).join("")+"</select></td>"+
       "<td data-label='Age' class='num'>"+age+(age===1?" day":" days")+"</td>"+
-      "<td data-label=''><button class='btn quiet small danger' data-act='delete-blocker' data-id='"+bl.id+"'>Delete</button>"+
+      "<td data-label=''><button class='btn quiet small danger' data-act='delete-blocker' data-id='"+bl.id+"' aria-label='Delete tracked blocker: "+esc(bl.text)+"'>Delete</button>"+
         (confirmAction&&confirmAction.kind==="delete-blocker"&&confirmAction.id===bl.id
-          ?"<div class='confirm-box' style='margin:8px 0 0'>Delete this tracked blocker? The check-in text stays."+
+          ?"<div class='confirm-box' role='alertdialog' aria-label='Confirm destructive action' style='margin:8px 0 0'>Delete this tracked blocker? The check-in text stays."+
            "<div class='actions'><button class='btn small danger' data-act='confirm-delete-blocker' data-id='"+bl.id+"'>Yes, delete</button>"+
            "<button class='btn small' data-act='cancel-confirm'>Keep it</button></div></div>":"")+
       "</td></tr>";
@@ -775,10 +806,10 @@ function renderBlockers(){
   var untracked=b.untracked.map(function(u){
     return "<tr><td class='no-label'><div class='blocker-text'>"+esc(u.text)+"</div>"+
       "<div class='cell-meta'>From "+esc(u.member.name)+"'s check-in, "+esc(state.date)+"</div></td>"+
-      "<td data-label=''><button class='btn small' data-act='track' data-entry='"+u.entry.id+"' data-text='"+esc(u.text)+"'>Track blocker</button></td></tr>";
+      "<td data-label=''><button class='btn small' data-act='track' data-entry='"+u.entry.id+"' data-text='"+esc(u.text)+"' aria-label='Track blocker from "+esc(u.member.name)+": "+esc(u.text)+"'>Track blocker</button></td></tr>";
   }).join("");
   root.innerHTML=
-    "<div class='list-head'><h2>Blockers</h2><span class='cell-meta'>Oldest first · age as of "+esc(state.date)+"</span>"+
+    "<div class='list-head'><h2 class='view-heading' tabindex='-1'>Blockers</h2><span class='cell-meta'>Oldest first · age as of "+esc(state.date)+"</span>"+
     "<span class='spacer'></span><div class='seg' role='group' aria-label='Blocker filter'>"+
     "<button data-act='filter-open' aria-pressed='"+(state.blockerFilter==="open")+"'>Open</button>"+
     "<button data-act='filter-all' aria-pressed='"+(state.blockerFilter==="all")+"'>All</button></div></div>"+
@@ -814,7 +845,7 @@ var digestFeedback="";
 function renderDigest(){
   var text=buildDigest(state,state.date,digestFormat);
   root.innerHTML=
-    "<div class='list-head'><h2>Digest</h2><span class='cell-meta'>"+esc(prettyDate(state.date))+" · built from the board entries, counts included</span></div>"+
+    "<div class='list-head'><h2 class='view-heading' tabindex='-1'>Digest</h2><span class='cell-meta'>"+esc(prettyDate(state.date))+" · built from the board entries, counts included</span></div>"+
     "<div class='digest-actions'>"+
     "<div class='seg' role='group' aria-label='Digest format'>"+
     "<button data-act='digest-md' aria-pressed='"+(digestFormat==="md")+"'>Markdown</button>"+
@@ -836,7 +867,7 @@ function renderHistory(){
       "<td data-label='Open blockers owned' class='num'>"+r.owning+"</td></tr>";
   }).join("");
   root.innerHTML=
-    "<div class='list-head'><h2>History</h2><span class='cell-meta'>Participation ending "+esc(state.date)+"</span>"+
+    "<div class='list-head'><h2 class='view-heading' tabindex='-1'>History</h2><span class='cell-meta'>Participation ending "+esc(state.date)+"</span>"+
     "<span class='spacer'></span><div class='seg' role='group' aria-label='History range'>"+
     [7,14,30].map(function(n){
       return "<button data-act='history-days' data-days='"+n+"' aria-pressed='"+(state.historyDays===n)+"'>"+n+" days</button>";
@@ -848,13 +879,15 @@ function renderHistory(){
 
 /* ---------- Team view ---------- */
 var teamFeedback="";
+var teamError="";
+var newMemberDraft={name:"",role:""};
 function renderTeam(){
   var rows=state.members.map(function(m){
     var entryCount=state.entries.filter(function(e){return e.memberId===m.id;}).length;
     var openOwned=state.blockers.filter(function(b){return b.ownerId===m.id&&b.status!=="Resolved";}).length;
     var confirm="";
     if(confirmAction&&confirmAction.kind==="remove-member"&&confirmAction.id===m.id){
-      confirm="<div class='confirm-box' style='grid-column:1/-1;margin:4px 0 0'>Remove "+esc(m.name)+"? "+
+      confirm="<div class='confirm-box' role='alertdialog' aria-label='Confirm destructive action' style='grid-column:1/-1;margin:4px 0 0'>Remove "+esc(m.name)+"? "+
         (entryCount?"Their "+entryCount+" check-in"+(entryCount===1?"":"s")+" will be deleted. ":"")+
         (openOwned?"They own "+openOwned+" open blocker"+(openOwned===1?"":"s")+" — those become unowned. ":"")+
         "Blockers they raised stay, with their name on them."+
@@ -864,22 +897,23 @@ function renderTeam(){
     return "<div class='team-row'>"+
       "<div class='avatar' aria-hidden='true'>"+esc(initials(m.name).toUpperCase())+"</div>"+
       "<div class='team-edit'>"+
-        "<input type='text' data-name='"+m.id+"' value='"+esc(m.name)+"' aria-label='Name'>"+
-        "<input type='text' data-role='"+m.id+"' value='"+esc(m.role)+"' aria-label='Role'>"+
+        "<input type='text' data-name='"+m.id+"' value='"+esc(m.name)+"' aria-label='Name for "+esc(m.name)+"'>"+
+        "<input type='text' data-role='"+m.id+"' value='"+esc(m.role)+"' aria-label='Role for "+esc(m.name)+"'>"+
       "</div>"+
       "<div class='row-end' style='display:flex;gap:6px;align-items:center'>"+
-        "<label class='leave-label'><input type='checkbox' aria-label='On leave' data-leave='"+m.id+"'"+(m.onLeave?" checked":"")+"> On leave</label>"+
-        "<button class='btn quiet small danger' data-act='remove-member' data-id='"+m.id+"'>Remove</button>"+
+        "<label class='leave-label'><input type='checkbox' aria-label='On leave for "+esc(m.name)+"' data-leave='"+m.id+"'"+(m.onLeave?" checked":"")+"> On leave</label>"+
+        "<button class='btn quiet small danger' data-act='remove-member' data-id='"+m.id+"' aria-label='Remove "+esc(m.name)+" from team'>Remove</button>"+
       "</div>"+confirm+"</div>";
   }).join("");
   root.innerHTML=
-    "<div class='list-head'><h2>Team</h2><span class='cell-meta'>Example team — rename, remove, or clear it and add yours</span></div>"+
+    "<div class='list-head'><h2 class='view-heading' tabindex='-1'>Team</h2><span class='cell-meta'>Example team — rename, remove, or clear it and add yours</span></div>"+
     "<section class='panel'>"+(rows||"<div class='empty-note'>Nobody on the team yet. Add the first person below.</div>")+
     "<form class='add-member' id='addMemberForm'>"+
-      "<label class='f'><span>Name</span><input type='text' id='newName' placeholder='e.g. Ananya Rao' autocomplete='off'></label>"+
-      "<label class='f'><span>Role</span><input type='text' id='newRole' placeholder='e.g. Backend engineer' autocomplete='off'></label>"+
+      "<label class='f'><span>Name</span><input type='text' id='newName' value='"+esc(newMemberDraft.name)+"' placeholder='e.g. Ananya Rao' autocomplete='off' aria-describedby='teamError'></label>"+
+      "<label class='f'><span>Role</span><input type='text' id='newRole' value='"+esc(newMemberDraft.role)+"' placeholder='e.g. Backend engineer' autocomplete='off'></label>"+
       "<button class='btn primary' type='submit'>Add member</button>"+
     "</form></section>"+
+    (teamError?"<div class='form-error show' id='teamError' tabindex='-1' role='alert' style='margin-top:12px'>"+esc(teamError)+"</div>":"")+
     "<div class='feedback' aria-live='polite'>"+esc(teamFeedback)+"</div>"+
     "<div class='team-actions'>"+
       "<button class='btn' data-act='clear-example'>Clear example team &amp; data</button>"+
@@ -887,13 +921,18 @@ function renderTeam(){
       "<span class='note'>Clearing removes members, check-ins and blockers so you can start with your own team.</span>"+
     "</div>"+
     (confirmAction&&confirmAction.kind==="clear-example"
-      ?"<div class='confirm-box' style='margin:14px 0 0'>Clear the whole example — team, check-ins and blockers?"+
+      ?"<div class='confirm-box' role='alertdialog' aria-label='Confirm destructive action' style='margin:14px 0 0'>Clear the whole example — team, check-ins and blockers?"+
        "<div class='actions'><button class='btn small danger' data-act='confirm-clear-example'>Yes, clear it</button>"+
        "<button class='btn small' data-act='cancel-confirm'>Keep the example</button></div></div>":"");
   root.querySelectorAll("[data-name]").forEach(function(inp){
     inp.addEventListener("change",function(){
       var m=state.members.find(function(x){return x.id===inp.dataset.name;});
-      if(inp.value.trim()){m.name=inp.value.trim();teamFeedback="Renamed to "+m.name+".";}
+      var next=inp.value.trim();
+      var dup=next&&state.members.some(function(x){return x.id!==m.id&&x.name.trim().toLowerCase()===next.toLowerCase();});
+      if(dup){
+        teamError=next+" is already on the team. Names must be unique so check-ins and blockers stay unambiguous — rename kept as "+m.name+".";
+        teamFeedback="";focusAfterRender="[data-name='"+m.id+"']";
+      }else if(next){m.name=next;teamError="";teamFeedback="Renamed to "+m.name+".";}
       render();
     });
   });
@@ -915,8 +954,14 @@ function renderTeam(){
     ev.preventDefault();
     var name=document.getElementById("newName").value.trim();
     var role=document.getElementById("newRole").value.trim();
-    if(!name){teamFeedback="Give the new member a name first.";render();return;}
+    newMemberDraft={name:name,role:role};
+    if(!name){teamError="Give the new member a name first.";teamFeedback="";focusAfterRender="#teamError";render();return;}
+    if(state.members.some(function(x){return x.name.trim().toLowerCase()===name.toLowerCase();})){
+      teamError=name+" is already on the team. Names must be unique so check-ins and blockers stay unambiguous — add a distinguishing name if this is a different person.";
+      teamFeedback="";focusAfterRender="#teamError";render();return;
+    }
     state.members.push({id:nextId("m"),name:name,role:role||"Team member",onLeave:false});
+    newMemberDraft={name:"",role:""};teamError="";
     teamFeedback="Added "+name+" to the team.";
     render();
   });
@@ -979,31 +1024,31 @@ document.addEventListener("click",function(ev){
     else{form.yesterday="";form.today="";form.blockers="";form.editing=false;}
     state.view="board";render();
     var el=document.getElementById("fYesterday");
-    if(el){el.focus();el.scrollIntoView({block:"center",behavior:"smooth"});}
+    if(el){el.focus();el.scrollIntoView({block:"center",behavior:(matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth")});}
   }
   else if(act==="edit-entry"){
     var e=state.entries.find(function(x){return x.id===btn.dataset.id;});
     if(e){form.memberId=e.memberId;form.yesterday=e.yesterday;form.today=e.today;form.blockers=e.blockers;
       form.editing=true;form.error="";form.feedback="Editing — saving updates this entry.";render();
       var el2=document.getElementById("fYesterday");
-      if(el2){el2.focus();el2.scrollIntoView({block:"center",behavior:"smooth"});}}
+      if(el2){el2.focus();el2.scrollIntoView({block:"center",behavior:(matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth")});}}
   }
   else if(act==="cancel-edit"){
     form.yesterday="";form.today="";form.blockers="";form.editing=false;form.feedback="";render();
   }
-  else if(act==="delete-entry"){confirmAction={kind:"delete-entry",id:btn.dataset.id};render();}
+  else if(act==="delete-entry"){openConfirm("delete-entry",btn.dataset.id,"[data-act='delete-entry'][data-id='"+btn.dataset.id+"']");}
   else if(act==="confirm-delete-entry"){
     state.entries=state.entries.filter(function(x){return x.id!==btn.dataset.id;});
-    confirmAction=null;form.feedback="Check-in deleted.";render();
+    confirmAction=null;form.feedback="Check-in deleted.";focusAfterRender=".view-heading";render();
   }
   else if(act==="track"){trackBlocker(btn.dataset.entry,btn.dataset.text);render();}
-  else if(act==="goto-blockers"){state.view="blockers";render();}
+  else if(act==="goto-blockers"){state.view="blockers";focusAfterRender=".view-heading";render();}
   else if(act==="filter-open"){state.blockerFilter="open";render();}
   else if(act==="filter-all"){state.blockerFilter="all";render();}
-  else if(act==="delete-blocker"){confirmAction={kind:"delete-blocker",id:btn.dataset.id};render();}
+  else if(act==="delete-blocker"){openConfirm("delete-blocker",btn.dataset.id,"[data-act='delete-blocker'][data-id='"+btn.dataset.id+"']");}
   else if(act==="confirm-delete-blocker"){
     state.blockers=state.blockers.filter(function(x){return x.id!==btn.dataset.id;});
-    confirmAction=null;render();
+    confirmAction=null;focusAfterRender=".view-heading";render();
   }
   else if(act==="digest-md"){digestFormat="md";digestFeedback="";render();}
   else if(act==="digest-plain"){digestFormat="plain";digestFeedback="";render();}
@@ -1023,7 +1068,7 @@ document.addEventListener("click",function(ev){
     digestFeedback="Digest downloaded as Markdown.";render();
   }
   else if(act==="history-days"){state.historyDays=+btn.dataset.days;render();}
-  else if(act==="remove-member"){confirmAction={kind:"remove-member",id:btn.dataset.id};render();}
+  else if(act==="remove-member"){openConfirm("remove-member",btn.dataset.id,"[data-act='remove-member'][data-id='"+btn.dataset.id+"']");}
   else if(act==="confirm-remove-member"){
     var id=btn.dataset.id;
     var m=state.members.find(function(x){return x.id===id;});
@@ -1032,21 +1077,21 @@ document.addEventListener("click",function(ev){
     state.members=state.members.filter(function(x){return x.id!==id;});
     if(form.memberId===id&&state.members.length)form.memberId=state.members[0].id;
     teamFeedback="Removed "+(m?m.name:"member")+". Open blockers they owned now need a new owner.";
-    confirmAction=null;render();
+    confirmAction=null;focusAfterRender=".view-heading";render();
   }
-  else if(act==="clear-example"){confirmAction={kind:"clear-example"};render();}
+  else if(act==="clear-example"){openConfirm("clear-example",null,"[data-act='clear-example']");}
   else if(act==="confirm-clear-example"){
     state.members=[];state.entries=[];state.blockers=[];isExample=false;
     form.memberId="";form.yesterday="";form.today="";form.blockers="";form.editing=false;
     document.getElementById("exampleNote").textContent="Your team";
     teamFeedback="Example cleared. Add your team above.";
-    confirmAction=null;render();
+    confirmAction=null;focusAfterRender=".view-heading";render();
   }
   else if(act==="reset-example"){
     try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
     location.reload();
   }
-  else if(act==="cancel-confirm"){confirmAction=null;render();}
+  else if(act==="cancel-confirm"){cancelConfirm();}
   else if(act==="timer-toggle"){
     if(timer.running){stopTimer();}
     else{
@@ -1112,8 +1157,44 @@ function toggleDictation(){
 
 /* ---------- Header wiring ---------- */
 document.querySelectorAll("nav.tabs button").forEach(function(btn){
-  btn.addEventListener("click",function(){state.view=btn.dataset.view;confirmAction=null;render();});
+  btn.addEventListener("click",function(){state.view=btn.dataset.view;confirmAction=null;focusAfterRender=".view-heading";render();});
 });
+document.querySelector("nav.tabs").addEventListener("keydown",function(ev){
+  var tabs=Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+  var i=tabs.indexOf(document.activeElement);if(i<0)return;
+  var next=null;
+  if(ev.key==="ArrowRight")next=tabs[(i+1)%tabs.length];
+  else if(ev.key==="ArrowLeft")next=tabs[(i-1+tabs.length)%tabs.length];
+  else if(ev.key==="Home")next=tabs[0];
+  else if(ev.key==="End")next=tabs[tabs.length-1];
+  if(next){ev.preventDefault();state.view=next.dataset.view;confirmAction=null;render();next.focus();}
+});
+document.addEventListener("keydown",function(ev){
+  if(!confirmAction)return;
+  if(ev.key==="Escape"){ev.preventDefault();cancelConfirm();return;}
+  if(ev.key!=="Tab")return;
+  var box=document.querySelector(".confirm-box");if(!box)return;
+  var btns=Array.prototype.slice.call(box.querySelectorAll("button"));
+  if(!btns.length)return;
+  var first=btns[0],last=btns[btns.length-1];
+  if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus();}
+  else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}
+  else if(btns.indexOf(document.activeElement)<0){ev.preventDefault();last.focus();}
+});
+var themeToggle=document.getElementById("themeToggle");
+function syncThemeToggle(){
+  var dark=document.documentElement.dataset.theme==="dark";
+  themeToggle.textContent=dark?"Light":"Dark";
+  themeToggle.setAttribute("aria-pressed",dark?"true":"false");
+  themeToggle.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
+}
+themeToggle.addEventListener("click",function(){
+  var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem("standupcopilot-theme",next);}catch(e){}
+  syncThemeToggle();
+});
+syncThemeToggle();
 dateInput.addEventListener("change",function(){
   if(dateInput.value){state.date=dateInput.value;form.editing=false;form.feedback="";render();}
 });
