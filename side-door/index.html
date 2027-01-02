@@ -153,11 +153,10 @@ ctx.save();ctx.beginPath();ctx.roundRect(x+2,y+2,w-4,h-4,r-2);ctx.clip();
 function liquid(frac,color,phase,alpha){const baseY=y+h-h*Math.max(0,Math.min(1.06,frac));ctx.beginPath();ctx.moveTo(x,baseY);
 for(let px=0;px<=w;px+=6){const wave=reduced?0:Math.sin(px/w*Math.PI*3+now/420+phase)*3+Math.sin(px/w*Math.PI*7-now/300)*1.4+vel*22*Math.sin(px/w*Math.PI);
 ctx.lineTo(x+px,baseY+wave);}ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;}
-liquid(level,css.getPropertyValue("--blue").trim()||"#4c8dff",0,.88);
-if(shadow>0)liquid(shadow,css.getPropertyValue("--amber").trim()||"#f5a524",2,.95);
-/* shadow sits as top layer: redraw planned below shadow boundary */
+/* amber shadow layer on top of blue planned work */
 const plannedFrac=Math.max(0,level-shadow);
-if(shadow>0)liquid(plannedFrac,css.getPropertyValue("--blue").trim()||"#4c8dff",0,.92);
+if(shadow>0)liquid(level,css.getPropertyValue("--amber").trim()||"#f5a524",2,.95);
+liquid(plannedFrac,css.getPropertyValue("--blue").trim()||"#4c8dff",0,.92);
 if(!reduced){ctx.fillStyle="rgba(255,255,255,.5)";bubbles.forEach(b=>{b.y-=b.s*dt;if(b.y<0){b.y=1;b.x=Math.random();}
 const by=y+h-h*Math.min(level,1)*b.y;if(level>.04){ctx.beginPath();ctx.arc(x+8+b.x*(w-16),by,b.r,0,7);ctx.fill();}});}
 /* glass highlight */
