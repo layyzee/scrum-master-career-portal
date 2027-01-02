@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Side Door — shadow-work intake</title>
+<meta name="description" content="One link closes every side door. Stakeholders submit unplanned requests in 20 seconds; the Scrum Master triages with the capacity trade named before committing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='3' width='24' height='26' rx='3' fill='none' stroke='%23f5a524' stroke-width='2.5'/%3E%3Cpath d='M4 20h24v9H4z' fill='%23f5a524' opacity='.85'/%3E%3Ccircle cx='23' cy='15' r='2' fill='%23f5a524'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#000;--panel:#0b0b0c;--panel2:#121214;--line:#26262a;--text:#f4f4f5;--muted:#a1a1aa;--faint:#8b8b93;--amber:#f5a524;--amber-ink:#1a1205;--blue:#4c8dff;--green:#34c759;--red:#ff5c57;--shadow:0 18px 50px rgba(0,0,0,.55);--radius:14px}
+html[data-theme="light"]{--bg:#f7f5f0;--panel:#fffdf8;--panel2:#f1eee6;--line:#ddd8cc;--text:#1c1b18;--muted:#5c594f;--faint:#6f6a5e;--amber:#b96a00;--amber-ink:#fff8ec;--blue:#1d5fd6;--green:#147a3d;--red:#c62f2a;--shadow:0 18px 44px rgba(60,50,20,.14)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 15px/1.5 "General Sans",-apple-system,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 110px}
+header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topin{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:18px;letter-spacing:-.01em;text-align:left;min-height:44px}
+.logo svg{flex:none}.logo small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em}
+nav.main{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav.main button{padding:10px 13px;border-radius:9px;color:var(--muted);font-weight:550;min-height:44px;white-space:nowrap}
+nav.main button[aria-current="page"]{color:var(--text);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--amber);color:var(--amber-ink);font-size:11px;font-weight:700;text-align:center;margin-left:5px;vertical-align:1px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;padding:30px 0 8px;align-items:start}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.04;letter-spacing:-.025em;margin:10px 0 12px;font-weight:680}
+h2{font-size:22px;letter-spacing:-.015em;margin:0 0 6px;font-weight:650}
+h3{font-size:16px;margin:0 0 6px;font-weight:620}
+.lede{color:var(--muted);font-size:17px;max-width:56ch;margin:0}
+.notice{border:1px solid var(--line);border-left:3px solid var(--amber);background:var(--panel);border-radius:12px;padding:13px 15px;margin:18px 0;color:var(--muted);font-size:14px}
+.notice b{color:var(--text)}
+.grid{display:grid;gap:16px}.cols2{grid-template-columns:1fr 1fr}.cols3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.instrument{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative}
+.instrument:before{content:"";position:absolute;inset:7px;border:1px solid var(--line);border-radius:13px;pointer-events:none;opacity:.55}
+.big{font-size:64px;line-height:1;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:22px;color:var(--muted);font-weight:550}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv span:first-child{color:var(--muted)}
+canvas.tank{width:100%;height:300px;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-weight:600;white-space:nowrap}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.btn.danger{color:var(--red)}.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.req{border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--panel);text-align:left;width:100%}
+.req.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.req h3{margin:2px 0 4px}.meta{color:var(--muted);font-size:13px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tag.today{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.tag.amber{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
+.tag.green{color:var(--green);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-weight:650;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.split{display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
+.sticky{position:sticky;top:86px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber)}
+.pipe{display:grid;grid-template-columns:150px 1fr 86px;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 6px;border-top:1px solid var(--line);min-height:56px}
+.pipe .track{height:14px;background:var(--panel2);border-radius:99px;position:relative;overflow:hidden}
+.pipe .flow{position:absolute;inset:0 auto 0 0;background:var(--amber);border-radius:99px}
+.pipe[aria-pressed="true"]{background:var(--panel2);border-radius:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:13px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:min(92vw,560px);display:none}
+.toast.show{display:block}
+.tabbar{display:none}
+.struck{text-decoration:line-through;color:var(--muted)}
+.receipt{border:1.5px dashed var(--line);border-radius:14px;padding:20px;background:var(--panel);position:relative}
+.stamp{position:absolute;right:16px;top:14px;transform:rotate(6deg);border:2px solid var(--green);color:var(--green);padding:3px 9px;border-radius:6px;font-weight:800;letter-spacing:.12em;font-size:12px}
+input[type=range]{padding:0;accent-color:var(--amber)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{padding:10px 14px;min-height:44px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
+footer{color:var(--faint);font-size:13px;padding:34px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:900px){.hero,.split,.cols2,.cols3{grid-template-columns:1fr}.sticky{position:static}nav.main{display:none}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;min-height:52px;border-radius:10px;color:var(--muted);font-size:12px;font-weight:650;padding:6px 2px}
+.tabbar button[aria-current="page"]{color:var(--text);background:var(--panel2)}
+.pipe{grid-template-columns:104px 1fr 70px}.big{font-size:52px}canvas.tank{height:250px}.wrap{padding-bottom:130px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.tabbar,header.top,.noprint{display:none!important}body{background:#fff;color:#000}.wrap{padding-bottom:20px}.card,.instrument{box-shadow:none;border-color:#ccc}canvas.tank{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<button class="logo" data-go="inbox" aria-label="Side Door home">
+<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="3" width="24" height="26" rx="3" fill="none" stroke="var(--amber)" stroke-width="2.5"/><path d="M4 20h24v9H4z" fill="var(--amber)" opacity=".85"/><circle cx="23" cy="15" r="2" fill="var(--amber)"/></svg>
+<span>Side Door<small>ONE LINK CLOSES EVERY SIDE DOOR</small></span></button>
+<nav class="main" id="mainNav" aria-label="Main"></nav>
+</div></header>
+<main class="wrap" id="app" tabindex="-1"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="tabbar" id="tabBar" aria-label="Mobile"></nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHANNELS={slack_dm:"Slack DM",hallway:"Hallway",email:"Email",vp_escalation:"VP escalation",intake_link:"Intake link"};
+const KEY="side-door-v1";
+function seed(){const now=Date.now(),d=864e5;return{example:true,settings:{capacity:40,reservePct:15,theme:"dark",sprintName:"Sprint 24 · 29 Dec–9 Jan"},
+planned:[[1,"Payment retry flow for UPI failures",8],[2,"Onboarding checklist v2 — empty states",5],[3,"Search relevance tuning (Hindi queries)",5],[4,"Invoice PDF: GST breakup fix",3],[5,"Push notification quiet hours",3],[6,"Audit log export for enterprise pilot",3],[7,"Flaky checkout E2E — quarantine + fix",2],[8,"Accessibility pass: focus order on settings",2]].map(([id,title,points])=>({id,title,points,status:"planned"})),
+requests:[
+{id:2,ref:"SD-102",name:"Priya Nair",role:"Product",title:"Acme pilot: bulk export before Friday's steering committee",detail:"Acme's ops head asked on the call yesterday. Without the export they export by hand and the pilot review slips. CSV of orders + refunds, filtered by date. She said Friday, she means Thursday evening.",urgency:"today",neededBy:"2027-01-07",estimate:8,channel:"slack_dm",status:"inbox",reason:null,createdAt:now-8*36e5},
+{id:4,ref:"SD-104",name:"Rohit Sharma",role:"Sales",title:"SSO for one enterprise prospect — just the SAML basics, promise",detail:"Prospect's IT team blocks the deal without it. Rohit has already told them 'probably this sprint'. Needs a real answer either way.",urgency:"week",neededBy:"2027-01-09",estimate:null,channel:"hallway",status:"inbox",reason:null,createdAt:now-1.4*d},
+{id:3,ref:"SD-103",name:"Sneha Kulkarni",role:"Support Lead",title:"Support escalation: refunds stuck for 400+ orders since Tuesday",detail:"Tickets are piling up and two enterprise accounts are cc'ing leadership. Finance says the gateway settled; our ledger disagrees.",urgency:"today",neededBy:"2027-01-05",estimate:3,channel:"email",status:"inbox",reason:null,createdAt:now-2*d},
+{id:5,ref:"SD-105",name:"Ananya Iyer",role:"Legal",title:"DPDP consent copy update on signup + settings",detail:"Updated wording from external counsel. Small copy change, but it has to ship before the audit window opens.",urgency:"week",neededBy:"2027-01-12",estimate:2,channel:"email",status:"inbox",reason:null,createdAt:now-2.1*d},
+{id:1,ref:"SD-101",name:"Kabir Anand",role:"Chief of Staff",title:"CEO demo data refresh for board review",detail:"Board deck screenshots need current numbers, not last quarter's seed data.",urgency:"today",neededBy:null,estimate:3,channel:"vp_escalation",status:"accepted",reason:null,createdAt:now-3*d,decidedAt:now-3*d+36e5},
+{id:6,ref:"SD-106",name:"Vikram Mehta",role:"Finance",title:"Can someone look at the dashboard numbers? They feel off",detail:"Revenue card vs the sheet differ by ~2%. Might be timezone, might be refunds. No screenshot attached, obviously.",urgency:"whenever",neededBy:null,estimate:null,channel:"slack_dm",status:"inbox",reason:null,createdAt:now-4*d},
+{id:8,ref:"SD-108",name:"Meera Joshi",role:"Design",title:"Dark mode for admin console",detail:"Ops team works nights and keeps asking. Real work, wrong sprint.",urgency:"whenever",neededBy:null,estimate:5,channel:"intake_link",status:"deferred",reason:"Next sprint — design tokens land first.",createdAt:now-5*d,decidedAt:now-5*d+36e5},
+{id:9,ref:"SD-109",name:"Dev Patel",role:"Customer Success",title:"Custom weekly report build for one customer",detail:"One account wants a bespoke PDF every Monday.",urgency:"week",neededBy:null,estimate:3,channel:"intake_link",status:"rejected",reason:"Use the scheduled export — same data, no custom build.",createdAt:now-6*d,decidedAt:now-6*d+36e5},
+{id:7,ref:"SD-107",name:"Arjun Malhotra",role:"Marketing",title:"Quick one — rename plan tiers before the pricing page ships",detail:"Starter/Growth/Scale become Launch/Grow/Scale. 'Just text changes' across app, emails and invoices.",urgency:"whenever",neededBy:null,estimate:1,channel:"slack_dm",status:"inbox",reason:null,createdAt:now-9*d}],
+undo:null,nextRef:110,nextId:10};}
+function emptyState(){const s=seed();return{example:false,settings:s.settings,planned:[],requests:[],undo:null,nextRef:101,nextId:1};}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){S=seed();}
+let view=location.hash.replace("#","")||"inbox";if(!["inbox","whatif","forecast","report","more","sprint","leak","replay","intake","settings"].includes(view))view="inbox";
+let selId=null,leakFilter=null,receipt=null,scenarios={A:[],B:[],C:[]},activeSc="A";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const inbox=()=>S.requests.filter(r=>r.status==="inbox");
+const plannedPts=()=>S.planned.filter(p=>p.status==="planned").reduce((a,p)=>a+p.points,0);
+const shadowPts=()=>S.requests.filter(r=>r.status==="accepted").reduce((a,r)=>a+(r.estimate||0),0);
+const loaded=()=>plannedPts()+shadowPts();
+const reservePts=()=>Math.round(S.settings.capacity*S.settings.reservePct/100);
+const headroom=()=>S.settings.capacity-loaded();
+function displacement(extraPts,extraShadow=0){let over=loaded()+extraPts-S.settings.capacity;const out=[];if(over<=0)return out;
+const cands=[...S.planned.filter(p=>p.status==="planned")].sort((a,b)=>a.points-b.points||b.id-a.id);
+for(const p of cands){if(over<=0)break;out.push(p);over-=p.points;}return out;}
+function toast(msg){const t=$("#toast");t.innerHTML=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),5200);}
+function snapshot(){return JSON.stringify({planned:S.planned,requests:S.requests,nextRef:S.nextRef,nextId:S.nextId});}
+function restoreSnap(s){const o=JSON.parse(s);S.planned=o.planned;S.requests=o.requests;S.nextRef=o.nextRef;S.nextId=o.nextId;}
+function acceptReq(r){const disp=displacement(r.estimate||0);disp.forEach(p=>p.status="pushed");r.status="accepted";r.decidedAt=Date.now();return disp;}
+/* Liquid tank: canvas, spring slosh, waves, bubbles, amber shadow layer, reserve line */
+const tanks=new Set();
+function mountTank(cv,getLevels){if(!cv)return;const ctx=cv.getContext("2d");const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let level=0,vel=0,shadow=0,t0=performance.now(),bubbles=Array.from({length:26},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.2,s:.02+Math.random()*.05}));
+const init=getLevels();level=init.total;shadow=init.shadow;
+function frame(now){if(!cv.isConnected){tanks.delete(frame);return;}const dt=Math.min(.05,(now-t0)/1000);t0=now;
+const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+const L=getLevels();const target=L.total;
+if(reduced){level=target;shadow=L.shadow;}else{const k=26,c=7.5;vel+=((target-level)*k-vel*c)*dt;level+=vel*dt;shadow+=(L.shadow-shadow)*Math.min(1,dt*5);}
+const pad=26,x=pad,y=18,w=W-pad*2,h=H-52,r=14;
+const css=getComputedStyle(document.documentElement);
+ctx.strokeStyle=css.getPropertyValue("--line");ctx.lineWidth=2;
+ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.stroke();
+const reserveY=y+h*(1-L.reserve);
+ctx.save();ctx.beginPath();ctx.roundRect(x+2,y+2,w-4,h-4,r-2);ctx.clip();
+function liquid(frac,color,phase,alpha){const baseY=y+h-h*Math.max(0,Math.min(1.06,frac));ctx.beginPath();ctx.moveTo(x,baseY);
+for(let px=0;px<=w;px+=6){const wave=reduced?0:Math.sin(px/w*Math.PI*3+now/420+phase)*3+Math.sin(px/w*Math.PI*7-now/300)*1.4+vel*22*Math.sin(px/w*Math.PI);
+ctx.lineTo(x+px,baseY+wave);}ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;}
+liquid(level,css.getPropertyValue("--blue").trim()||"#4c8dff",0,.88);
+if(shadow>0)liquid(shadow,css.getPropertyValue("--amber").trim()||"#f5a524",2,.95);
+/* shadow sits as top layer: redraw planned below shadow boundary */
+const plannedFrac=Math.max(0,level-shadow);
+if(shadow>0)liquid(plannedFrac,css.getPropertyValue("--blue").trim()||"#4c8dff",0,.92);
+if(!reduced){ctx.fillStyle="rgba(255,255,255,.5)";bubbles.forEach(b=>{b.y-=b.s*dt;if(b.y<0){b.y=1;b.x=Math.random();}
+const by=y+h-h*Math.min(level,1)*b.y;if(level>.04){ctx.beginPath();ctx.arc(x+8+b.x*(w-16),by,b.r,0,7);ctx.fill();}});}
+/* glass highlight */
+const grad=ctx.createLinearGradient(x,0,x+w,0);grad.addColorStop(0,"rgba(255,255,255,.16)");grad.addColorStop(.22,"rgba(255,255,255,.02)");grad.addColorStop(1,"rgba(255,255,255,.07)");
+ctx.fillStyle=grad;ctx.fillRect(x,y,w,h);ctx.restore();
+ctx.setLineDash([5,5]);ctx.strokeStyle=css.getPropertyValue("--amber");ctx.lineWidth=1.5;
+ctx.beginPath();ctx.moveTo(x-6,reserveY);ctx.lineTo(x+w+6,reserveY);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle=css.getPropertyValue("--muted");ctx.font="11px ui-monospace,monospace";
+ctx.fillText("RESERVE",x+w-58,reserveY-6);
+ctx.fillText("0",x-16,y+h);ctx.fillText(String(S.settings.capacity),x-24,y+10);
+if(level>1){ctx.fillStyle=css.getPropertyValue("--red");ctx.font="700 12px ui-monospace,monospace";ctx.fillText("OVERFLOW — SPILLING",x+8,y+16);}
+requestAnimationFrame(frame);}
+tanks.add(frame);requestAnimationFrame(frame);}
+const levels=()=>({total:loaded()/S.settings.capacity,shadow:shadowPts()/S.settings.capacity,reserve:1-reservePts()/S.settings.capacity});
+function tankCard(extra=""){return `<section class="instrument" aria-label="Sprint capacity tank">
+<div class="row" style="justify-content:space-between"><span class="eyebrow">${esc(S.settings.sprintName)}</span><span class="tag ${headroom()<0?"today":headroom()<=reservePts()?"amber":"green"}">${headroom()<0?"Over capacity":headroom()<=reservePts()?"Inside reserve":"Headroom OK"}</span></div>
+<div class="big mono" style="margin-top:10px">${loaded()}<small> / ${S.settings.capacity} pts loaded</small></div>
+<canvas class="tank" data-tank aria-label="Liquid capacity tank: ${loaded()} of ${S.settings.capacity} points"></canvas>
+<div class="kv"><span>Planned work</span><b class="mono">${plannedPts()} pts</b></div>
+<div class="kv"><span>Shadow work accepted</span><b class="mono" style="color:var(--amber)">${shadowPts()} pts</b></div>
+<div class="kv"><span>Headroom</span><b class="mono">${headroom()} pts</b></div>
+<div class="kv"><span>Shadow reserve (${S.settings.reservePct}%)</span><b class="mono">${reservePts()} pts</b></div>${extra}</section>`;}
+function mountTanks(){$$("[data-tank]").forEach(cv=>mountTank(cv,levels));}
+const NAV=[["inbox","Inbox"],["whatif","What-if"],["forecast","Forecast"],["report","Report"],["more","More"]];
+function renderNav(){const ib=inbox().length;
+$("#mainNav").innerHTML=NAV.map(([v,l])=>`<button data-go="${v}" ${view===v||(v==="more"&&["sprint","leak","replay","intake","settings"].includes(view))?'aria-current="page"':""}>${l}${v==="inbox"&&ib?`<span class="badge">${ib}</span>`:""}</button>`).join("");
+$("#tabBar").innerHTML=NAV.map(([v,l])=>`<button data-go="${v}" ${view===v||(v==="more"&&["sprint","leak","replay","intake","settings"].includes(view))?'aria-current="page"':""}>${l}${v==="inbox"&&ib?`<span class="badge">${ib}</span>`:""}</button>`).join("");}
+function go(v){view=v;location.hash=v;render();window.scrollTo({top:0});}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go);});
+const age=ts=>{const d=Math.floor((Date.now()-ts)/864e5);return d<=0?"today":d===1?"1d old":d+"d old";};
+const urgTag=u=>`<span class="tag ${u==="today"?"today":""}">${u==="today"?"Today":u==="week"?"This week":"Whenever"}</span>`;
+function reqCard(r){return `<button class="req ${selId===r.id?"sel":""}" data-req="${r.id}" aria-pressed="${selId===r.id}">
+<div class="row" style="gap:6px">${urgTag(r.urgency)}<span class="tag">${CHANNELS[r.channel]}</span><span class="meta mono">${r.ref} · ${age(r.createdAt)}</span>
+<span class="meta mono" style="margin-left:auto">${r.estimate==null?"unestimated":r.estimate+" pts"}</span></div>
+<h3>${esc(r.title)}</h3><div class="meta">${esc(r.name)} · ${esc(r.role)}${r.neededBy?" · needed by "+esc(r.neededBy):""}</div></button>`;}
+function detailPanel(r){if(!r)return `<section class="card"><h2>Pick a request</h2><p class="meta">Select one from the inbox. The trade is named before you commit — nothing is accepted silently.</p></section>`;
+const est=r.estimate,disp=est!=null?displacement(est):[],over=est!=null?loaded()+est-S.settings.capacity:0;
+return `<section class="card" aria-label="Request detail">
+<div class="row" style="gap:6px">${urgTag(r.urgency)}<span class="tag">${CHANNELS[r.channel]}</span><span class="meta mono">${r.ref}</span></div>
+<h2 style="margin-top:10px">${esc(r.title)}</h2>
+<p class="meta">${esc(r.name)} · ${esc(r.role)}${r.neededBy?" · needed by "+esc(r.neededBy):""} · arrived via ${CHANNELS[r.channel]}</p>
+<p>${esc(r.detail)}</p>
+<label>Estimate (points)</label>
+<div class="chips" role="group" aria-label="Estimate">${[1,2,3,5,8,13].map(n=>`<button class="chip" data-est="${n}" aria-pressed="${est===n}">${n}</button>`).join("")}</div>
+<label style="margin-top:14px">Arrived via (correct the door)</label>
+<select id="chanSel">${Object.entries(CHANNELS).map(([k,v])=>`<option value="${k}" ${r.channel===k?"selected":""}>${v}</option>`).join("")}</select>
+<div class="notice" style="margin-bottom:0">${est==null?"<b>Estimate first.</b> Accept unlocks once this has a size — no silent yes.":over>0?`<b>Trade named:</b> accepting ${est} pts goes ${over} over capacity and pushes out <b>${disp.map(p=>esc(p.title)+" ("+p.points+")").join(", ")||"nothing left to push"}</b>.`:`<b>Fits.</b> Headroom after: ${headroom()-est} pts${headroom()-est<reservePts()?" — inside the "+reservePts()+"-pt reserve":""}. Nothing planned is displaced.`}</div>
+<label style="margin-top:14px">Reason (requester sees this — required to defer/reject)</label>
+<input id="reasonIn" maxlength="300" placeholder="e.g. Next sprint — design tokens land first.">
+<div class="row" style="margin-top:14px">
+<button class="btn primary" id="acceptBtn" ${est==null?"disabled":""}>Accept${est!=null?" · "+est+" pts":""}</button>
+<button class="btn" id="deferBtn">Defer</button>
+<button class="btn danger" id="rejectBtn">Reject</button></div>
+<p class="meta" style="margin-top:10px">Keyboard: j/k move · a accept · d defer · x reject · u undo</p></section>`;}
+function vInbox(){const ib=inbox(),decided=S.requests.filter(r=>r.status!=="inbox");
+if(selId==null&&ib.length)selId=ib[0].id;const sel=ib.find(r=>r.id===selId)||null;
+return `<section class="hero"><div><div class="eyebrow">Shadow-work intake</div>
+<h1>Close every<br>side door.</h1>
+<p class="lede">Stakeholders stop DMing engineers. They use one link, you triage in one inbox, and every accept names exactly which planned work it displaces.</p>
+<div class="notice"><b>Live v1, honest limits:</b> this runs entirely in your browser (localStorage) — no backend, no account, ₹0. Guest intake works on this device; a guest submitting on another phone won't reach this inbox yet. Multi-user submission, auth and Apex sync are phase 2. ${S.example?"You're looking at <b>labelled example data</b> — reset to empty in Settings to start your own sprint.":""}</div>
+<div class="row"><button class="btn primary" data-go="intake">Open guest intake</button>
+<button class="btn" data-go="leak">Leak Map</button><button class="btn" data-go="replay">Sprint Replay</button>
+${S.undo?`<button class="btn" id="undoBtn">Undo last decision</button>`:""}</div></div>
+${tankCard()}</section>
+<section style="margin-top:26px"><div class="row" style="justify-content:space-between"><h2>Inbox · ${ib.length} waiting</h2><span class="meta">${decided.length} decided · doors counted, people never scored</span></div>
+${ib.length?`<div class="split" style="margin-top:14px"><div class="grid">${ib.map(reqCard).join("")}</div><div class="sticky">${detailPanel(sel)}</div></div>`
+:`<div class="card" style="margin-top:14px"><h3>Inbox zero. The side doors are quiet.</h3><p class="meta">New requests arrive through the guest intake. Try it — submit one as a stakeholder.</p><button class="btn primary" data-go="intake">Open guest intake</button></div>`}
+${decided.length?`<h2 style="margin-top:30px">Decided · ${decided.length}</h2><div class="card" style="margin-top:12px;padding:6px 18px">${decided.map(r=>`<div class="kv"><span><span class="tag ${r.status==="accepted"?"amber":r.status==="deferred"?"":"today"}">${r.status}</span> ${esc(r.title)}${r.reason?`<br><span class="meta">“${esc(r.reason)}”</span>`:""}</span><b class="mono">${r.estimate??"—"} pts</b></div>`).join("")}</div>`:""}
+</section>`;}
+function bindInbox(){$$("[data-req]").forEach(b=>b.onclick=()=>{selId=+b.dataset.req;render();});
+const sel=inbox().find(r=>r.id===selId);
+$$("[data-est]").forEach(b=>b.onclick=()=>{if(sel){sel.estimate=+b.dataset.est;save();render();}});
+const cs=$("#chanSel");if(cs)cs.onchange=()=>{sel.channel=cs.value;save();toast("Door corrected to <b>"+CHANNELS[cs.value]+"</b>. Leak Map updated.");render();};
+const reason=()=>($("#reasonIn")?.value||"").trim();
+const ab=$("#acceptBtn");if(ab)ab.onclick=()=>{S.undo=snapshot();const disp=acceptReq(sel);save();selId=null;render();
+toast(`Accepted <b>${esc(sel.title)}</b> (${sel.estimate} pts).${disp.length?" Pushed out: <b>"+disp.map(p=>esc(p.title)).join(", ")+"</b>.":" Nothing displaced."} <button class="btn" style="min-height:36px;margin-left:8px" onclick="doUndo()">Undo</button>`);};
+const decide=(status)=>{if(!reason()){toast("<b>Reason required.</b> The requester sees it — a silent no is how side doors reopen.");$("#reasonIn")?.focus();return;}
+S.undo=snapshot();sel.status=status;sel.reason=reason();sel.decidedAt=Date.now();save();const t=sel.title;selId=null;render();
+toast(`${status==="deferred"?"Deferred":"Rejected"} <b>${esc(t)}</b> with reason sent to requester.`);};
+const db=$("#deferBtn");if(db)db.onclick=()=>decide("deferred");
+const rb=$("#rejectBtn");if(rb)rb.onclick=()=>decide("rejected");
+const ub=$("#undoBtn");if(ub)ub.onclick=doUndo;}
+window.doUndo=function(){if(!S.undo)return;restoreSnap(S.undo);S.undo=null;save();render();toast("Undone. Sprint restored exactly.");};
+function vIntake(){if(receipt)return `<section style="max-width:640px;margin:34px auto"><div class="receipt"><div class="stamp">RECEIVED</div>
+<div class="eyebrow">Side Door receipt</div><h2 style="margin-top:8px">${receipt.ref} · queue #${receipt.queue}</h2>
+<p><b>${esc(receipt.title)}</b></p><p class="meta">Started as: ${CHANNELS[receipt.channel]} · ${esc(receipt.name)} · urgency: ${receipt.urgency}</p>
+<p class="meta">It's in the triage inbox with a reference — no need to chase anyone on chat. You'll get an accept, defer or reject with a reason.</p>
+<div class="row"><button class="btn primary" data-go="inbox">See it in the inbox</button><button class="btn" id="againBtn">Submit another</button></div></div></section>`;
+return `<section style="max-width:640px;margin:30px auto"><div class="eyebrow">Guest intake · 20 seconds</div>
+<h1 style="font-size:38px">Ask through<br>the front door.</h1>
+<p class="lede" style="margin-bottom:20px">No account. Your request gets a reference and a queue position, and a real answer with a reason.</p>
+<form id="guestForm" class="card grid">
+<div><label for="gName">Your name</label><input id="gName" required maxlength="60" autocomplete="name" placeholder="Priya Nair"></div>
+<div><label for="gRole">Team / role</label><input id="gRole" maxlength="60" placeholder="Product"></div>
+<div><label for="gTitle">What do you need?</label><input id="gTitle" required minlength="4" maxlength="140" placeholder="Acme pilot: bulk export before Friday"></div>
+<div><label for="gDetail">Why, and what breaks without it?</label><textarea id="gDetail" rows="3" maxlength="600"></textarea></div>
+<div class="grid cols2"><div><label for="gUrg">Urgency</label><select id="gUrg"><option value="today">Today</option><option value="week" selected>This week</option><option value="whenever">Whenever</option></select></div>
+<div><label for="gNeed">Needed by</label><input id="gNeed" type="date"></div></div>
+<div><label for="gChan">Where did this ask start?</label><select id="gChan">${Object.entries(CHANNELS).map(([k,v])=>`<option value="${k}" ${k==="intake_link"?"selected":""}>${v}</option>`).join("")}</select></div>
+<button class="btn primary" type="submit">Submit request</button>
+<p class="meta" style="margin:0">v1 honesty: this saves in this browser only. Cross-device guest submission arrives with the phase-2 backend.</p>
+</form></section>`;}
+function bindIntake(){const f=$("#guestForm");if(f)f.onsubmit=e=>{e.preventDefault();
+const r={id:S.nextId++,ref:"SD-"+(S.nextRef++),name:$("#gName").value.trim(),role:$("#gRole").value.trim()||"Stakeholder",
+title:$("#gTitle").value.trim(),detail:$("#gDetail").value.trim(),urgency:$("#gUrg").value,neededBy:$("#gNeed").value||null,
+estimate:null,channel:$("#gChan").value,status:"inbox",reason:null,createdAt:Date.now()};
+S.requests.unshift(r);save();receipt={...r,queue:inbox().length};render();};
+const a=$("#againBtn");if(a)a.onclick=()=>{receipt=null;render();};}
+function vSprint(){const pushed=S.planned.filter(p=>p.status==="pushed");
+return `<section style="padding-top:28px"><div class="eyebrow">Sprint view</div><h1 style="font-size:38px">${esc(S.settings.sprintName)}</h1>
+<div class="split"><div class="grid">
+<section class="card"><h2>Planned work · ${plannedPts()} pts</h2>
+${S.planned.filter(p=>p.status==="planned").map(p=>`<div class="kv"><span>${esc(p.title)}</span><b class="mono">${p.points} pts</b></div>`).join("")||'<p class="meta">Nothing planned yet.</p>'}
+${pushed.length?`<h3 style="margin-top:18px;color:var(--red)">Pushed out by shadow work</h3>${pushed.map(p=>`<div class="kv"><span class="struck">${esc(p.title)}</span><span class="tag today">Pushed out</span></div>`).join("")}`:""}</section>
+<section class="card"><h2>Shadow work accepted · ${shadowPts()} pts</h2>
+${S.requests.filter(r=>r.status==="accepted").map(r=>`<div class="kv"><span>${esc(r.title)}<br><span class="meta">via ${CHANNELS[r.channel]} · ${esc(r.name)}</span></span><b class="mono" style="color:var(--amber)">${r.estimate} pts</b></div>`).join("")||'<p class="meta">None accepted yet. The tank is all planned work.</p>'}</section>
+<section class="card"><h2>Add planned work</h2><form id="planForm" class="row">
+<input id="planTitle" required maxlength="140" placeholder="Planned item title" style="flex:2;min-width:200px">
+<select id="planPts" style="flex:0 0 110px">${[1,2,3,5,8,13].map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("")}</select>
+<button class="btn primary" type="submit">Add</button></form></section>
+</div><div class="sticky">${tankCard()}</div></div></section>`;}
+function bindSprint(){const f=$("#planForm");if(f)f.onsubmit=e=>{e.preventDefault();
+S.planned.push({id:Math.max(0,...S.planned.map(p=>p.id))+1,title:$("#planTitle").value.trim(),points:+$("#planPts").value,status:"planned"});
+save();render();toast("Planned work added. Tank updated.");};}
+function channelStats(){return Object.keys(CHANNELS).map(k=>{const rs=S.requests.filter(r=>r.channel===k);
+return{k,pts:rs.reduce((a,r)=>a+(r.estimate||0),0),count:rs.length,inbox:rs.filter(r=>r.status==="inbox").length,unest:rs.filter(r=>r.estimate==null).length};}).sort((a,b)=>b.pts-a.pts);}
+function vLeak(){const st=channelStats(),total=st.reduce((a,c)=>a+c.pts,0),top=st[0];
+const list=leakFilter?S.requests.filter(r=>r.channel===leakFilter):[];
+return `<section style="padding-top:28px"><div class="eyebrow">Leak Map</div><h1 style="font-size:38px">Which door<br>to close first.</h1>
+<p class="lede">Every side door as a pipe into the tank. Thickness follows estimated shadow points. Doors counted, never people.</p>
+${top&&top.pts?`<div class="notice"><b>Close this door first: ${CHANNELS[top.k]}</b> — ${top.pts} of ${total} estimated pts (${Math.round(top.pts/total*100)}%). Route those asks to the intake link and the leak becomes a queue.</div>`:""}
+<div class="split"><section class="card"><h2>Side doors</h2>
+${st.map(c=>`<button class="pipe" data-pipe="${c.k}" aria-pressed="${leakFilter===c.k}">
+<span><b>${CHANNELS[c.k]}</b><br><span class="meta">${c.count} requests · ${c.inbox} in triage${c.unest?" · "+c.unest+" unestimated":""}</span></span>
+<span class="track"><span class="flow" style="width:${total?Math.round(c.pts/total*100):0}%"></span></span>
+<b class="mono">${c.pts} pts</b></button>`).join("")}
+<p class="meta">Tap a pipe to filter its requests. Tap again to clear.</p></section>
+<div class="sticky">${tankCard()}</div></div>
+${leakFilter?`<h2 style="margin-top:26px">${CHANNELS[leakFilter]} · ${list.length} requests</h2><div class="grid" style="margin-top:12px">${list.map(r=>`<div class="req"><div class="row" style="gap:6px"><span class="tag ${r.status==="accepted"?"amber":""}">${r.status}</span><span class="meta mono">${r.ref} · ${age(r.createdAt)}</span><span class="meta mono" style="margin-left:auto">${r.estimate==null?"unestimated":r.estimate+" pts"}</span></div><h3>${esc(r.title)}</h3><div class="meta">${esc(r.name)} · ${esc(r.role)}</div></div>`).join("")}</div>`:""}
+</section>`;}
+function bindLeak(){$$("[data-pipe]").forEach(b=>b.onclick=()=>{leakFilter=leakFilter===b.dataset.pipe?null:b.dataset.pipe;render();});}
+/* Replay: frames derived from createdAt/decidedAt; end frame = current state */
+let replay={t:1,playing:false,speed:1};
+function replayFrames(){const ev=[];
+ev.push({at:0,label:"Sprint planned",planned:plannedPts()+S.planned.filter(p=>p.status==="pushed").reduce((a,p)=>a+p.points,0),shadow:0,inbox:0,displaced:0});
+const times=[...new Set(S.requests.flatMap(r=>[r.createdAt,r.decidedAt].filter(Boolean)))].sort((a,b)=>a-b);
+const t0=Math.min(...times,Date.now()),t1=Math.max(...times,Date.now());
+times.forEach(ts=>{const arrived=S.requests.filter(r=>r.createdAt<=ts);
+const accepted=S.requests.filter(r=>r.status==="accepted"&&r.decidedAt&&r.decidedAt<=ts);
+const shadow=accepted.reduce((a,r)=>a+(r.estimate||0),0);
+const basePlanned=S.planned.reduce((a,p)=>a+p.points,0);
+let over=basePlanned+shadow-S.settings.capacity,displaced=0,dispPts=0;
+[...S.planned].sort((a,b)=>a.points-b.points||b.id-a.id).forEach(p=>{if(over>0){displaced++;dispPts+=p.points;over-=p.points;}});
+const decided=S.requests.filter(r=>r.decidedAt&&r.decidedAt<=ts).length;
+const last=[...S.requests].filter(r=>r.createdAt===ts||r.decidedAt===ts)[0];
+ev.push({at:t1>t0?(ts-t0)/(t1-t0):1,label:last?(last.decidedAt===ts?last.status+": ":"arrived: ")+last.title:"",planned:basePlanned-dispPts,shadow,inbox:arrived.length-decided,displaced});});
+ev.push({at:1,label:"Now — current sprint state",planned:plannedPts(),shadow:shadowPts(),inbox:inbox().length,displaced:S.planned.filter(p=>p.status==="pushed").length});
+return ev;}
+function vReplay(){const frames=replayFrames();
+return `<section style="padding-top:28px"><div class="eyebrow">Sprint Replay</div><h1 style="font-size:38px">Where the<br>sprint went.</h1>
+<p class="lede">A 10-second time-lapse from planning to now. The end frame is the current state, exactly.</p>
+<div class="split" style="margin-top:20px"><section class="instrument">
+<canvas class="tank" id="replayTank" aria-label="Replay tank"></canvas>
+<div id="replayStats"></div>
+<input type="range" id="replayScrub" min="0" max="1000" value="${Math.round(replay.t*1000)}" aria-label="Replay scrubber">
+<div class="row" style="margin-top:10px">
+<button class="btn primary" id="replayPlay">${replay.playing?"Pause":"Play"}</button>
+<button class="btn" id="replayPrev">Prev event</button><button class="btn" id="replayNext">Next event</button>
+<span class="seg" role="group" aria-label="Speed">${[.5,1,2].map(s=>`<button data-speed="${s}" aria-pressed="${replay.speed===s}">${s}×</button>`).join("")}</span>
+</div><p class="meta" id="replayLabel" aria-live="polite"></p></section>
+<section class="card"><h2>Events</h2>${frames.map((f,i)=>`<button class="kv" style="width:100%;text-align:left;min-height:44px" data-frame="${i}"><span>${esc(f.label)}</span><b class="mono">${f.planned+f.shadow}/${S.settings.capacity}</b></button>`).join("")}</section>
+</div></section>`;}
+function bindReplay(){const frames=replayFrames();let cur={total:0,shadow:0,reserve:1-reservePts()/S.settings.capacity};
+mountTank($("#replayTank"),()=>cur);
+function show(){const f=[...frames].reverse().find(fr=>fr.at<=replay.t)||frames[0];
+cur={total:(f.planned+f.shadow)/S.settings.capacity,shadow:f.shadow/S.settings.capacity,reserve:1-reservePts()/S.settings.capacity};
+$("#replayStats").innerHTML=`<div class="kv"><span>Planned</span><b class="mono">${f.planned} pts</b></div><div class="kv"><span>Shadow</span><b class="mono" style="color:var(--amber)">${f.shadow} pts</b></div><div class="kv"><span>In triage</span><b class="mono">${f.inbox}</b></div><div class="kv"><span>Displaced</span><b class="mono">${f.displaced}</b></div>`;
+$("#replayLabel").textContent=f.label;const sc=$("#replayScrub");if(sc)sc.value=Math.round(replay.t*1000);}
+show();
+let last=performance.now();
+function tick(now){if(view!=="replay"||!replay.playing)return;replay.t+=((now-last)/1000)*replay.speed/10;last=now;
+if(replay.t>=1){replay.t=1;replay.playing=false;const p=$("#replayPlay");if(p)p.textContent="Play";}
+show();if(replay.playing)requestAnimationFrame(tick);}
+$("#replayPlay").onclick=e=>{if(replay.t>=1)replay.t=0;replay.playing=!replay.playing;e.target.textContent=replay.playing?"Pause":"Play";last=performance.now();if(replay.playing)requestAnimationFrame(tick);};
+$("#replayScrub").oninput=e=>{replay.t=e.target.value/1000;replay.playing=false;$("#replayPlay").textContent="Play";show();};
+$$("[data-speed]").forEach(b=>b.onclick=()=>{replay.speed=+b.dataset.speed;$$("[data-speed]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+$$("[data-frame]").forEach(b=>b.onclick=()=>{replay.t=frames[+b.dataset.frame].at;show();});
+$("#replayPrev").onclick=()=>{const prev=[...frames].reverse().find(f=>f.at<replay.t-.001);replay.t=prev?prev.at:0;show();};
+$("#replayNext").onclick=()=>{const next=frames.find(f=>f.at>replay.t+.001);replay.t=next?next.at:1;show();};}
+function scenarioCalc(ids){const rs=ids.map(id=>S.requests.find(r=>r.id===id)).filter(Boolean);
+const pts=rs.reduce((a,r)=>a+(r.estimate||0),0);const disp=displacement(pts);
+const dispPts=disp.reduce((a,p)=>a+p.points,0);
+return{rs,pts,disp,projected:loaded()+pts-dispPts,headroom:S.settings.capacity-(loaded()+pts-dispPts)};}
+function vWhatif(){const ib=inbox().filter(r=>r.estimate!=null),unest=inbox().filter(r=>r.estimate==null);
+const calc=scenarioCalc(scenarios[activeSc]);
+return `<section style="padding-top:28px"><div class="eyebrow">What-if simulator</div><h1 style="font-size:38px">Try the trade<br>before you make it.</h1>
+<p class="lede">Build accept-scenarios. Ghost displacement shows what falls out. Apply accepts for real — one Undo reverses the whole scenario. Discard touches nothing.</p>
+<div class="row" style="margin:18px 0"><span class="seg">${["A","B","C"].map(s=>`<button data-sc="${s}" aria-pressed="${activeSc===s}">Scenario ${s} · ${scenarios[s].length}</button>`).join("")}</span></div>
+<div class="split"><div class="grid">
+${ib.map(r=>`<button class="req ${scenarios[activeSc].includes(r.id)?"sel":""}" data-wi="${r.id}" aria-pressed="${scenarios[activeSc].includes(r.id)}">
+<div class="row" style="gap:6px">${urgTag(r.urgency)}<span class="tag">${CHANNELS[r.channel]}</span><span class="meta mono" style="margin-left:auto">${r.estimate} pts</span></div>
+<h3>${esc(r.title)}</h3><div class="meta">${esc(r.name)} · tap to ${scenarios[activeSc].includes(r.id)?"remove from":"add to"} scenario ${activeSc}</div></button>`).join("")||'<div class="card">No estimated inbox requests to simulate.</div>'}
+${unest.length?`<p class="meta">${unest.length} unestimated request(s) excluded — estimate them in the inbox first.</p>`:""}
+<section class="card"><h2>Compare scenarios</h2><div style="overflow-x:auto"><table>
+<tr><th></th>${["A","B","C"].map(s=>`<th>Scenario ${s}</th>`).join("")}</tr>
+${[["Requests",s=>scenarios[s].length],["Shadow pts added",s=>scenarioCalc(scenarios[s]).pts],["Projected load",s=>scenarioCalc(scenarios[s]).projected+" / "+S.settings.capacity],["Headroom after",s=>scenarioCalc(scenarios[s]).headroom],["Reserve",s=>scenarioCalc(scenarios[s]).headroom<reservePts()?"BREACHED":"intact"],["Displaced",s=>scenarioCalc(scenarios[s]).disp.map(p=>esc(p.title)).join(", ")||"—"]].map(([l,f])=>`<tr><th>${l}</th>${["A","B","C"].map(s=>`<td>${f(s)}</td>`).join("")}</tr>`).join("")}
+</table></div></section></div>
+<div class="sticky"><section class="instrument"><div class="eyebrow">Scenario ${activeSc} preview</div>
+<div class="big mono" style="margin-top:10px">${calc.projected}<small> / ${S.settings.capacity} projected</small></div>
+<canvas class="tank" id="wiTank" aria-label="What-if projected tank"></canvas>
+<div class="kv"><span>Adding</span><b class="mono">${calc.pts} shadow pts</b></div>
+<div class="kv"><span>Headroom after</span><b class="mono">${calc.headroom} pts</b></div>
+<div class="kv"><span>Reserve (${reservePts()} pts)</span><b class="mono" style="color:${calc.headroom<reservePts()?"var(--red)":"var(--green)"}">${calc.headroom<reservePts()?"BREACHED":"intact"}</b></div>
+${calc.disp.length?`<p class="meta">Ghost displacement: <b>${calc.disp.map(p=>esc(p.title)+" ("+p.points+")").join(", ")}</b> falls out.</p>`:'<p class="meta">Nothing displaced in this scenario.</p>'}
+<div class="row"><button class="btn primary" id="wiApply" ${calc.rs.length?"":"disabled"}>Apply scenario ${activeSc}</button>
+<button class="btn" id="wiDiscard" ${calc.rs.length?"":"disabled"}>Discard</button></div>
+</section></div></div></section>`;}
+function bindWhatif(){const calc=scenarioCalc(scenarios[activeSc]);
+mountTank($("#wiTank"),()=>({total:calc.projected/S.settings.capacity,shadow:(shadowPts()+calc.pts)/S.settings.capacity,reserve:1-reservePts()/S.settings.capacity}));
+$$("[data-sc]").forEach(b=>b.onclick=()=>{activeSc=b.dataset.sc;render();});
+$$("[data-wi]").forEach(b=>b.onclick=()=>{const id=+b.dataset.wi,i=scenarios[activeSc].indexOf(id);
+if(i>=0)scenarios[activeSc].splice(i,1);else scenarios[activeSc].push(id);render();});
+const ap=$("#wiApply");if(ap)ap.onclick=()=>{S.undo=snapshot();const disp=[];
+calc.rs.forEach(r=>{disp.push(...acceptReq(r));});save();scenarios[activeSc]=[];render();
+toast(`Scenario applied: ${calc.rs.length} accepted.${disp.length?" Pushed out: <b>"+[...new Set(disp.map(p=>esc(p.title)))].join(", ")+"</b>.":""} One Undo reverses all of it.`);};
+const di=$("#wiDiscard");if(di)di.onclick=()=>{scenarios[activeSc]=[];render();toast("Scenario discarded. Sprint untouched.");};}
+function forecast(){const week=S.requests.filter(r=>Date.now()-r.createdAt<7*864e5&&r.estimate!=null);
+const intakePerDay=week.reduce((a,r)=>a+r.estimate,0)/7;
+const decided=S.requests.filter(r=>r.status!=="inbox");
+const accShare=decided.length?decided.filter(r=>r.status==="accepted").length/decided.length:0;
+const unest=inbox().filter(r=>r.estimate==null).length;
+const dailyLoad=intakePerDay*accShare;
+const daysToOverflow=dailyLoad>0?headroom()/dailyLoad:Infinity;
+const risk=headroom()<=0?97:daysToOverflow===Infinity?4:Math.max(4,Math.min(96,Math.round(100*Math.exp(-daysToOverflow/6))));
+return{intakePerDay,accShare,unest,dailyLoad,daysToOverflow,risk};}
+function vForecast(){const f=forecast();
+const label=f.risk>=70?"Overflow likely":f.risk>=35?"Overflow Watch":"Calm";
+const overflowDate=isFinite(f.daysToOverflow)?new Date(Date.now()+f.daysToOverflow*864e5):null;
+const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+return `<section style="padding-top:28px"><div class="eyebrow">Capacity forecast · estimate</div><h1 style="font-size:38px">${label}.</h1>
+<p class="lede">Weather-style readout from intake rate vs headroom. An estimate from ${S.example?"example":"your"} data — assumptions below, not a proven model.</p>
+<div class="split" style="margin-top:20px"><div class="grid">
+<section class="instrument"><div class="eyebrow">Overflow risk</div>
+<div class="big mono" style="margin-top:10px">${f.risk}<small>%</small></div>
+<div class="bar" style="margin:14px 0"><i style="width:${f.risk}%;background:${f.risk>=70?"var(--red)":f.risk>=35?"var(--amber)":"var(--green)"}"></i></div>
+<div class="kv"><span>Headroom now</span><b class="mono">${headroom()} pts</b></div>
+<div class="kv"><span>Headroom runs out</span><b class="mono">${overflowDate?days[overflowDate.getDay()]+" "+overflowDate.getDate()+" "+overflowDate.toLocaleString("en",{month:"short"}):"not at current rate"}</b></div>
+<div class="kv"><span>Intake rate (7-day)</span><b class="mono">${f.intakePerDay.toFixed(1)} pts/day</b></div>
+<div class="kv"><span>Acceptance share</span><b class="mono">${Math.round(f.accShare*100)}%</b></div></section>
+<section class="card"><h2>7-day projected load</h2>
+${[1,2,3,4,5,6,7].map(i=>{const d=new Date(Date.now()+i*864e5);const proj=Math.min(S.settings.capacity,loaded()+f.dailyLoad*i);
+return `<div class="kv"><span>${days[d.getDay()]} ${d.getDate()}</span><span style="flex:1;margin:0 14px" class="bar"><i style="width:${Math.round(proj/S.settings.capacity*100)}%"></i></span><b class="mono">${proj.toFixed(0)}/${S.settings.capacity}</b></div>`;}).join("")}</section>
+<section class="card"><h2>Assumptions, plainly</h2><p class="meta">
+Rate window: estimated requests created in the last 7 days (${f.intakePerDay.toFixed(1)} pts/day). Acceptance share from decided requests (${Math.round(f.accShare*100)}%).
+${f.unest} unestimated inbox request(s) excluded — they can only raise the risk. Poisson-style decay on days-to-overflow; no seasonality, no team velocity model.
+Triage changes recompute this live.</p></section>
+</div><div class="sticky">${tankCard()}</div></div></section>`;}
+function reportText(){const st=channelStats(),top=st[0];
+return `Side Door — Shadow Report (${S.settings.sprintName})
+Shadow work: ${shadowPts()} of ${S.settings.capacity} pts (${Math.round(shadowPts()/S.settings.capacity*100)}% of capacity)
+Loaded: ${loaded()}/${S.settings.capacity} · headroom ${headroom()} · reserve ${reservePts()} pts
+Decisions: ${S.requests.filter(r=>r.status==="accepted").length} accepted · ${S.requests.filter(r=>r.status==="deferred").length} deferred · ${S.requests.filter(r=>r.status==="rejected").length} rejected · ${inbox().length} waiting
+Top side door: ${top?CHANNELS[top.k]+" ("+top.pts+" pts)":"—"} — route those asks to the intake link.
+Pushed out: ${S.planned.filter(p=>p.status==="pushed").map(p=>p.title+" ("+p.points+")").join(", ")||"nothing"}
+Doors counted, people never scored.${S.example?" Example data.":""}`;}
+function vReport(){const st=channelStats(),top=st[0],pushed=S.planned.filter(p=>p.status==="pushed");
+return `<section style="padding-top:28px"><div class="eyebrow">Shadow Report · weekly</div><h1 style="font-size:38px">The sprint,<br>on one page.</h1>
+<div class="split" style="margin-top:20px"><div class="grid">
+<section class="instrument"><div class="eyebrow">${esc(S.settings.sprintName)}${S.example?" · example data":""}</div>
+<div class="big mono" style="margin-top:10px">${Math.round(shadowPts()/S.settings.capacity*100)}<small>% shadow</small></div>
+<p class="meta">${shadowPts()} of ${S.settings.capacity} pts is accepted shadow work. Loaded ${loaded()}/${S.settings.capacity}, headroom ${headroom()}, reserve ${reservePts()} pts.</p>
+<div class="kv"><span>Accepted</span><b class="mono">${S.requests.filter(r=>r.status==="accepted").length}</b></div>
+<div class="kv"><span>Deferred</span><b class="mono">${S.requests.filter(r=>r.status==="deferred").length}</b></div>
+<div class="kv"><span>Rejected</span><b class="mono">${S.requests.filter(r=>r.status==="rejected").length}</b></div>
+<div class="kv"><span>Waiting in triage</span><b class="mono">${inbox().length}</b></div></section>
+<section class="card"><h2>Top side door</h2>
+<p>${top&&top.pts?`<b>${CHANNELS[top.k]}</b> — ${top.pts} estimated pts. Advice: route those asks to the intake link; the leak becomes a queue with references.`:"No shadow work yet."}</p>
+<h3 style="margin-top:16px">Displaced work</h3>
+${pushed.length?pushed.map(p=>`<div class="kv"><span class="struck">${esc(p.title)}</span><b class="mono">${p.points} pts</b></div>`).join(""):'<p class="meta">Nothing pushed out. Planned work intact.</p>'}
+<p class="meta" style="margin-top:14px">Doors counted, people never scored.</p>
+<div class="row noprint"><button class="btn primary" id="copyReport">Copy summary</button>
+<button class="btn" onclick="window.print()">Print / PDF</button></div></section>
+</div><div class="sticky">${tankCard()}</div></div></section>`;}
+function bindReport(){const b=$("#copyReport");if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(reportText());b.textContent="Copied ✓";}
+catch(e){toast("Clipboard blocked here — select the report text manually.");}};}
+function vSettings(){const link=location.href.split("#")[0]+"#intake";
+return `<section style="padding-top:28px;max-width:760px"><div class="eyebrow">Settings</div><h1 style="font-size:38px">Your sprint,<br>your rules.</h1>
+<div class="grid" style="margin-top:20px">
+<section class="card grid"><div><label for="sName">Sprint name</label><input id="sName" maxlength="60" value="${esc(S.settings.sprintName)}"></div>
+<div class="grid cols2"><div><label for="sCap">Capacity (pts, 5–200)</label><input id="sCap" type="number" min="5" max="200" value="${S.settings.capacity}"></div>
+<div><label for="sRes">Shadow reserve % (0–50)</label><input id="sRes" type="number" min="0" max="50" value="${S.settings.reservePct}"></div></div>
+<div><label>Theme</label><span class="seg">${[["dark","True black"],["light","Porcelain"],["system","System"]].map(([v,l])=>`<button data-theme="${v}" aria-pressed="${S.settings.theme===v}">${l}</button>`).join("")}</span></div>
+<button class="btn primary" id="saveSettings" style="justify-self:start">Save settings</button></section>
+<section class="card"><h2>Guest intake link</h2>
+<p class="meta">Same-device link for v1. Share it in this browser to demo the guest flow; cross-device submission needs the phase-2 backend (Render + Neon, ₹0 tiers, setup by you — no account exists yet).</p>
+<div class="row"><input readonly value="${esc(link)}" style="flex:1;min-width:220px" aria-label="Intake link">
+<button class="btn" id="copyLink">Copy link</button><button class="btn" data-go="intake">Open intake</button></div></section>
+<section class="card"><h2>Apex connection · <span class="tag amber">Phase 2</span></h2>
+<p class="meta">Not connected. When the backend exists, accepted shadow work will push to Apex Agile with a scoped, revocable token you create — never pasted in chat. No token exists today and nothing syncs.</p></section>
+<section class="card"><h2>Data</h2>
+<p class="meta">${S.example?"Currently showing <b>labelled example data</b>.":"Your own workspace."} Everything lives in this browser's localStorage. Clearing site data deletes it — export before you switch devices.</p>
+<div class="row"><button class="btn" id="exportBtn">Export JSON</button>
+<button class="btn" id="emptyBtn">Start empty workspace</button>
+<button class="btn danger" id="resetBtn">Reset to example data</button></div></section>
+<section class="card"><h2>What v1 is, honestly</h2><p class="meta">
+Live static app on GitHub Pages, ₹0 forever. Single-browser workspace: triage, tank, Leak Map, Replay, What-if, Forecast and Report all work here.
+Not yet: multi-user guest submission, accounts/auth, Apex sync, notifications. Those need a backend you set up (phase 2) — this page will never pretend they exist.</p></section>
+</div></section>`;}
+function bindSettings(){$$("[data-theme]").forEach(b=>b.onclick=()=>{S.settings.theme=b.dataset.theme;save();applyTheme();render();});
+$("#saveSettings").onclick=()=>{const cap=Math.max(5,Math.min(200,+$("#sCap").value||40));
+const res=Math.max(0,Math.min(50,+$("#sRes").value||0));
+S.settings={...S.settings,sprintName:$("#sName").value.trim().slice(0,60)||S.settings.sprintName,capacity:cap,reservePct:res};
+save();render();toast("Settings saved. Tank and reserve updated.");};
+$("#copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(location.href.split("#")[0]+"#intake");toast("Intake link copied.");}catch(e){toast("Clipboard blocked — copy the link manually.");}};
+$("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="side-door-export.json";a.click();};
+$("#emptyBtn").onclick=()=>{if(confirm("Start an empty workspace? Current data in this browser is replaced. Export first if you need it.")){S=emptyState();selId=null;receipt=null;save();render();toast("Empty workspace. Add planned work in Sprint view, then open guest intake.");}};
+$("#resetBtn").onclick=()=>{if(confirm("Reset to labelled example data?")){S=seed();selId=null;receipt=null;save();render();toast("Example data restored.");}};}
+function vMore(){const items=[["sprint","Sprint","Planned vs shadow, pushed-out work"],["leak","Leak Map","Which door to close first"],["replay","Sprint Replay","Where the sprint went, in 10 seconds"],["intake","Guest intake","The 20-second front door"],["settings","Settings","Capacity, reserve, theme, data"]];
+return `<section style="padding-top:28px;max-width:760px"><div class="eyebrow">More</div><h1 style="font-size:38px">Everything else.</h1>
+<div class="grid" style="margin-top:18px">${items.map(([v,t,d])=>`<button class="req" data-go="${v}"><h3>${t}</h3><div class="meta">${d}</div></button>`).join("")}</div></section>`;}
+function applyTheme(){const t=S.settings.theme;const dark=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=dark?"dark":"light";}
+const VIEWS={inbox:[vInbox,bindInbox],intake:[vIntake,bindIntake],sprint:[vSprint,bindSprint],leak:[vLeak,bindLeak],
+replay:[vReplay,bindReplay],whatif:[vWhatif,bindWhatif],forecast:[vForecast,null],report:[vReport,bindReport],
+settings:[vSettings,bindSettings],more:[vMore,null]};
+function render(){applyTheme();renderNav();const[v,b]=VIEWS[view]||VIEWS.inbox;
+$("#app").innerHTML=v()+`<footer>Side Door v1 · live static app, ₹0 · data stays in this browser · doors counted, people never scored${S.example?" · example data":""}</footer>`;
+mountTanks();if(b)b();}
+document.addEventListener("keydown",e=>{if(view!=="inbox"||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+const ib=inbox();if(!ib.length&&e.key!=="u")return;const i=ib.findIndex(r=>r.id===selId);
+if(e.key==="j"&&i<ib.length-1){selId=ib[i+1].id;render();}
+else if(e.key==="k"&&i>0){selId=ib[i-1].id;render();}
+else if(e.key==="a")$("#acceptBtn")?.click();
+else if(e.key==="d")$("#deferBtn")?.click();
+else if(e.key==="x")$("#rejectBtn")?.click();
+else if(e.key==="u")doUndo();});
+addEventListener("hashchange",()=>{const h=location.hash.replace("#","");if(VIEWS[h]&&h!==view){view=h;render();window.scrollTo({top:0});}});
+save();render();
+</script>
+</body>
+</html>
